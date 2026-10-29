@@ -38,7 +38,7 @@ body {
             rgba(8, 8, 17, 0.86) 45%,
             rgba(8, 8, 17, 0.96) 100%
     ),
-    url("../photo/GameNetPanel.png");
+    url("/static/photo/GameNetPanel.png");
     background-size: cover;
     background-position: center top;
     background-repeat: no-repeat;
