@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود | Game Net Panel</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .auth-card {
+            max-width: 440px;
+            width: 100%;
+            padding: 40px 32px;
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            backdrop-filter: blur(12px) saturate(140%);
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
+        }
+
+        .auth-card__header {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .auth-card__header h1 {
+            font-size: 1.6rem;
+            color: var(--color-text-white);
+            margin-bottom: 8px;
+        }
+
+        .auth-card__header p {
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 0.92rem;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .auth-form .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .auth-form label {
+            font-size: 0.92rem;
+            font-weight: 650;
+            color: rgba(255, 255, 255, 0.92);
+        }
+
+        .auth-form input[type="text"],
+        .auth-form input[type="password"] {
+            width: 100%;
+            padding: 11px 14px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--color-text-light);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: var(--radius-md);
+            transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+        }
+
+        .auth-form input:focus {
+            outline: none;
+            border-color: var(--color-violet);
+            background: rgba(255, 255, 255, 0.10);
+            box-shadow: 0 0 0 3px rgba(121, 85, 232, 0.22);
+        }
+
+        .auth-error {
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            border-radius: var(--radius-md);
+            font-size: 0.88rem;
+            text-align: center;
+            color: #ffd7dd;
+            background: rgba(220, 53, 69, 0.18);
+            border: 1px solid rgba(220, 53, 69, 0.45);
+        }
+
+        .auth-success {
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            border-radius: var(--radius-md);
+            font-size: 0.88rem;
+            text-align: center;
+            color: #d7ffe4;
+            background: rgba(46, 160, 67, 0.18);
+            border: 1px solid rgba(46, 160, 67, 0.45);
+        }
+
+        .auth-form .btn {
+            width: 100%;
+            margin-top: 6px;
+        }
+
+        .auth-footer {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.72);
+        }
+
+        .auth-footer a {
+            color: #cbb8ff;
+            font-weight: 700;
+            transition: color 160ms ease;
+        }
+
+        .auth-footer a:hover {
+            color: #e0d4ff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-page">
+        <div class="auth-card">
+
+            <div class="auth-card__header">
+                <h1>🎮 ورود به پنل</h1>
+                <p>نام کاربری و رمز عبورت رو وارد کن</p>
+            </div>
+
+            {% if error %}
+                <div class="auth-error">{{ error }}</div>
+            {% endif %}
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="{% if message.tags == 'success' %}auth-success{% else %}auth-error{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" class="auth-form" novalidate>
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="username">نام کاربری</label>
+                    <input type="text" id="username" name="username" required autofocus
+                           placeholder="نام کاربری">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">رمز عبور</label>
+                    <input type="password" id="password" name="password" required
+                           placeholder="رمز عبور">
+                </div>
+
+                <button type="submit" class="btn btn--primary">ورود</button>
+            </form>
+
+            <div class="auth-footer">
+                حساب نداری؟ <a href="{% url 'register_gamenet' %}">ثبت‌نام کن</a>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

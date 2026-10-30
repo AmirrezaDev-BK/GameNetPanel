@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خروج | Game Net Panel</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .logout-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .logout-card {
+            max-width: 420px;
+            width: 100%;
+            padding: 40px 32px;
+            text-align: center;
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            backdrop-filter: blur(12px) saturate(140%);
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
+        }
+
+        .logout-card .icon {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+            line-height: 1;
+        }
+
+        .logout-card h1 {
+            font-size: 1.5rem;
+            color: var(--color-text-white);
+            margin-bottom: 10px;
+        }
+
+        .logout-card p {
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 0.95rem;
+            margin-bottom: 26px;
+        }
+
+        .logout-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .logout-actions .btn {
+            min-width: 120px;
+        }
+
+        @media (max-width: 480px) {
+            .logout-card {
+                padding: 30px 20px;
+            }
+
+            .logout-card h1 {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="logout-page">
+    <div class="logout-card">
+        <div class="icon">🚪</div>
+        <h1>خروج از پنل</h1>
+        <p>آیا مطمئنی می‌خوای خارج بشی؟</p>
+
+        <div class="logout-actions">
+            <a href="{% url 'panel_dashboard' %}" class="btn btn--outline">انصراف</a>
+            <a href="{% url 'logout_confirm' %}" class="btn btn--primary">بله، خروج</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1053 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل گیم‌نت — {{ gamenet.name }}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding-bottom: 72px;
+            font-family: 'Vazir', Tahoma, sans-serif;
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .top h1 {
+            font-size: 1.2rem;
+            color: #fff;
+            margin: 0;
+        }
+
+        .top .logout {
+            color: #ff8fb0;
+            font-size: .85rem;
+            text-decoration: none;
+        }
+
+        .shop-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            background: linear-gradient(120deg, rgba(121, 85, 232, .35), rgba(192, 82, 213, .25));
+            border: 1px solid rgba(121, 85, 232, .45);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .shop-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-size: .95rem;
+            font-weight: 700;
+        }
+
+        .shop-status small {
+            color: rgba(255, 255, 255, .6);
+            font-weight: 400;
+            font-size: .78rem;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot.open {
+            background: #2ea043;
+            box-shadow: 0 0 8px #2ea043;
+        }
+
+        .dot.closed {
+            background: #dc3545;
+            box-shadow: 0 0 8px #dc3545;
+        }
+
+        .income-box {
+            text-align: left;
+        }
+
+        .income-label {
+            font-size: .85rem;
+            color: rgba(255, 255, 255, .8);
+        }
+
+        .income-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.2;
+            transition: color .3s;
+        }
+
+        .income-unit {
+            font-size: .75rem;
+            color: rgba(255, 255, 255, .6);
+        }
+
+        .net-status {
+            font-size: .85rem;
+            color: #fff;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .net-status.offline {
+            color: #ff8fb0;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 9px 16px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.75);
+            font-size: .88rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 0;
+            font-family: inherit;
+        }
+
+        .tab.active {
+            background: linear-gradient(120deg, #7955e8, #c052d5);
+            color: #fff;
+        }
+
+        .pane {
+            display: none;
+        }
+
+        .pane.active {
+            display: block;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            padding: 18px;
+            text-align: center;
+            background: rgba(22, 26, 48, .88);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+        }
+
+        .stat .num {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #cbb8ff;
+        }
+
+        .stat .lbl {
+            font-size: .8rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 4px;
+        }
+
+        .tbl-wrap {
+            background: rgba(22, 26, 48, .88);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .88rem;
+        }
+
+        th, td {
+            padding: 11px 14px;
+            text-align: right;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        th {
+            background: rgba(121, 85, 232, .12);
+            color: #cbb8ff;
+            font-weight: 700;
+            font-size: .82rem;
+        }
+
+        td {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        tr:last-child td {
+            border: 0;
+        }
+
+        .iform {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            padding: 16px;
+            margin-bottom: 18px;
+            background: rgba(22, 26, 48, .88);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+        }
+
+        .iform .g {
+            flex: 1 1 140px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .iform label {
+            font-size: .8rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .iform input, .iform select {
+            padding: 9px 12px;
+            font-family: inherit;
+            font-size: .88rem;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+        }
+
+        .iform select option {
+            color: #111;
+            background: #fff;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 0;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: .88rem;
+        }
+
+        .btn-p {
+            background: linear-gradient(120deg, #7955e8, #c052d5);
+            color: #fff;
+        }
+
+        .btn-d {
+            background: rgba(220, 53, 69, .2);
+            color: #ff8fb0;
+            padding: 5px 10px;
+            font-size: .78rem;
+        }
+
+        .btn-s {
+            background: rgba(46, 160, 67, .22);
+            color: #7ee2a0;
+            padding: 5px 10px;
+            font-size: .78rem;
+        }
+
+        .btn-v {
+            background: rgba(121, 85, 232, .28);
+            color: #e0d4ff;
+            padding: 5px 10px;
+            font-size: .78rem;
+        }
+
+        .btn-w {
+            background: rgba(255, 193, 7, .2);
+            color: #ffd166;
+            padding: 5px 10px;
+            font-size: .78rem;
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: .82rem;
+        }
+
+        .btn-success {
+            background: rgba(46, 160, 67, .25);
+            color: #7ee2a0;
+        }
+
+        .btn-danger {
+            background: rgba(220, 53, 69, .25);
+            color: #ff8fb0;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-size: .88rem;
+            color: #fff;
+            background: #2ea043;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .toast.err {
+            background: #dc3545;
+        }
+
+        .session-card {
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            background: rgba(22, 26, 48, .88);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .session-card .info {
+            font-size: .9rem;
+            color: #fff;
+        }
+
+        .session-card .price {
+            color: #cbb8ff;
+            font-weight: 700;
+        }
+
+        .device-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .device-box {
+            padding: 16px;
+            text-align: center;
+            border-radius: 14px;
+            background: rgba(22, 26, 48, .88);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .device-box.busy {
+            border-color: rgba(220, 53, 69, .5);
+            background: rgba(220, 53, 69, .08);
+        }
+
+        .device-box .dname {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .device-box .dprice {
+            font-size: .8rem;
+            color: rgba(255, 255, 255, .6);
+            margin-bottom: 8px;
+        }
+
+        .device-box .dstatus {
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        .device-box .dstatus.busy {
+            color: #ff8fb0;
+        }
+
+        .device-box .dstatus.free {
+            color: #7ee2a0;
+        }
+
+        @media (max-width: 600px) {
+            .top h1 {
+                font-size: 1rem;
+            }
+
+            .tab {
+                padding: 7px 12px;
+                font-size: .8rem;
+            }
+
+            .income-value {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrap">
+
+    <div class="top">
+        <h1>🎮 {{ gamenet.name }}</h1>
+        <a href="{% url 'logout' %}" class="logout">خروج 🚪</a>
+    </div>
+
+    <!-- کارت وضعیت + درآمد -->
+    <div class="shop-bar">
+        <div class="shop-status">
+            {% if shop_status.is_open %}
+                <span class="dot open"></span>
+                <span>مغازه باز است</span>
+                {% if shop_status.opened_at %}
+                    <small>(از {{ shop_status.opened_at|date:"H:i" }})</small>
+                {% endif %}
+            {% else %}
+                <span class="dot closed"></span>
+                <span>مغازه بسته است</span>
+            {% endif %}
+            <button class="btn btn-sm {% if shop_status.is_open %}btn-danger{% else %}btn-success{% endif %}"
+                    onclick="toggleShop()">
+                {% if shop_status.is_open %}بستن مغازه{% else %}باز کردن مغازه{% endif %}
+            </button>
+        </div>
+
+        <div class="income-box">
+            <div class="income-label">💰 درآمد امروز</div>
+            <div class="income-value" id="todayIncome">{{ today_income }}</div>
+            <div class="income-unit">تومان</div>
+        </div>
+    </div>
+
+    <div class="net-status" id="netStatus">🟢 آنلاین</div>
+
+    <!-- تب‌ها -->
+    <div class="tabs">
+        <button class="tab active" data-tab="dash">داشبورد</button>
+        <button class="tab" data-tab="cat">دسته‌بندی</button>
+        <button class="tab" data-tab="dev">دستگاه‌ها</button>
+        <button class="tab" data-tab="prod">بوفه</button>
+        <button class="tab" data-tab="sess">نشست‌ها</button>
+        <button class="tab" data-tab="hist">تاریخچه درآمد</button>
+    </div>
+
+    <!-- ===== داشبورد ===== -->
+    <div class="pane active" id="pane-dash">
+        <div class="stats">
+            <div class="stat">
+                <div class="num">{{ devices|length }}</div>
+                <div class="lbl">دستگاه</div>
+            </div>
+            <div class="stat">
+                <div class="num">{{ categories|length }}</div>
+                <div class="lbl">دسته‌بندی</div>
+            </div>
+            <div class="stat">
+                <div class="num">{{ products|length }}</div>
+                <div class="lbl">محصول بوفه</div>
+            </div>
+            <div class="stat">
+                <div class="num">{{ active_sessions|length }}</div>
+                <div class="lbl">نشست فعال</div>
+            </div>
+        </div>
+
+        <h3 style="color:#cbb8ff; font-size:1rem; margin:16px 0 10px;">دستگاه‌های در حال استفاده</h3>
+        {% if busy_devices %}
+            <div class="device-grid">
+                {% for d in busy_devices %}
+                    <div class="device-box busy">
+                        <div class="dname">{{ d.name }}</div>
+                        <div class="dprice">{{ d.hourly_price }} تومان/ساعت</div>
+                        <div class="dstatus busy">🔴 مشغول</div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color:rgba(255,255,255,.5);">دستگاهی مشغول نیست.</p>
+        {% endif %}
+
+        <h3 style="color:#cbb8ff; font-size:1rem; margin:16px 0 10px;">دستگاه‌های آزاد</h3>
+        {% if free_devices %}
+            <div class="device-grid">
+                {% for d in free_devices %}
+                    <div class="device-box">
+                        <div class="dname">{{ d.name }}</div>
+                        <div class="dprice">{{ d.hourly_price }} تومان/ساعت</div>
+                        <div class="dstatus free">🟢 آزاد</div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color:rgba(255,255,255,.5);">دستگاه آزادی نیست.</p>
+        {% endif %}
+    </div>
+
+    <!-- ===== دسته‌بندی ===== -->
+    <div class="pane" id="pane-cat">
+        <div class="iform">
+            <div class="g"><label>نام دسته‌بندی</label><input id="catName" placeholder="مثلاً VIP"></div>
+            <button class="btn btn-p" onclick="addCategory()">افزودن</button>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>نام</th>
+                    <th>تعداد دستگاه</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for c in categories %}
+                    <tr>
+                        <td>{{ c.name }}</td>
+                        <td>{{ c.devices.count }}</td>
+                        <td>
+                            <button class="btn btn-d" onclick="delCategory({{ c.pk }})">حذف</button>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="3" style="text-align:center; color:rgba(255,255,255,.5);">دسته‌بندی‌ای نیست.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== دستگاه‌ها ===== -->
+    <div class="pane" id="pane-dev">
+        <div class="iform">
+            <div class="g"><label>نام دستگاه</label><input id="devName" placeholder="PC-01"></div>
+            <div class="g"><label>دسته</label>
+                <select id="devCat">
+                    <option value="">— بدون دسته —</option>
+                    {% for c in categories %}
+                        <option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="g"><label>قیمت هر ساعت</label><input id="devPrice" type="number" min="0" value="0"></div>
+            <button class="btn btn-p" onclick="addDevice()">افزودن</button>
+        </div>
+
+        <h3 style="color:#cbb8ff; font-size:1rem; margin:16px 0 10px;">مشغول</h3>
+        {% if busy_devices %}
+            <div class="device-grid">
+                {% for d in busy_devices %}
+                    <div class="device-box busy">
+                        <div class="dname">{{ d.name }}</div>
+                        <div class="dprice">{{ d.hourly_price }} تومان/ساعت</div>
+                        <div class="dstatus busy">🔴 مشغول</div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color:rgba(255,255,255,.5);">دستگاهی مشغول نیست.</p>
+        {% endif %}
+
+        <h3 style="color:#cbb8ff; font-size:1rem; margin:16px 0 10px;">همه دستگاه‌ها</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>نام</th>
+                    <th>دسته</th>
+                    <th>قیمت/ساعت</th>
+                    <th>وضعیت</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for d in devices %}
+                    <tr>
+                        <td>{{ d.name }}</td>
+                        <td>{{ d.category.name|default:"—" }}</td>
+                        <td>{{ d.hourly_price }}</td>
+                        <td>{% if d.is_active %}<span style="color:#7ee2a0;">فعال</span>{% else %}
+                            <span style="color:#ff8fb0;">غیرفعال</span>{% endif %}</td>
+                        <td>
+                            <button class="btn btn-d" onclick="delDevice({{ d.pk }})">حذف</button>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align:center; color:rgba(255,255,255,.5);">دستگاهی نیست.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== بوفه ===== -->
+    <div class="pane" id="pane-prod">
+        <div class="iform">
+            <div class="g"><label>نام محصول</label><input id="prodName" placeholder="نوشابه"></div>
+            <div class="g"><label>قیمت</label><input id="prodPrice" type="number" min="0" value="0"></div>
+            <div class="g"><label>موجودی</label><input id="prodStock" type="number" min="0" value="0"></div>
+            <button class="btn btn-p" onclick="addProduct()">افزودن</button>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>نام</th>
+                    <th>قیمت</th>
+                    <th>موجودی</th>
+                    <th>تغییر موجودی</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for p in products %}
+                    <tr>
+                        <td>{{ p.name }}</td>
+                        <td>{{ p.price }}</td>
+                        <td><span id="stock-{{ p.pk }}">{{ p.stock }}</span></td>
+                        <td>
+                            <button class="btn btn-s" onclick="changeStock({{ p.pk }}, 1)">+1</button>
+                            <button class="btn btn-w" onclick="changeStock({{ p.pk }}, -1)">-1</button>
+                        </td>
+                        <td>
+                            <button class="btn btn-d" onclick="delProduct({{ p.pk }})">حذف</button>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align:center; color:rgba(255,255,255,.5);">محصولی نیست.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== نشست‌ها ===== -->
+    <div class="pane" id="pane-sess">
+        <h3 style="color:#cbb8ff; font-size:1rem; margin:0 0 10px;">شروع نشست</h3>
+        <div class="iform">
+            <div class="g"><label>دستگاه آزاد</label>
+                <select id="sessDev">
+                    {% for d in free_devices %}
+                        <option value="{{ d.pk }}">{{ d.name }} — {{ d.hourly_price }}/ساعت</option>
+                    {% empty %}
+                        <option value="">همه دستگاه‌ها مشغولن</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="btn btn-p" onclick="startSession()">▶ شروع</button>
+        </div>
+
+        <h3 style="color:#cbb8ff; font-size:1rem; margin:16px 0 10px;">نشست‌های فعال</h3>
+        {% for s in active_sessions %}
+            <div class="session-card">
+                <div class="info"><b>{{ s.device.name }}</b> — شروع {{ s.started_at|date:"H:i" }}</div>
+                <div>
+                    <span class="price">{{ s.device_cost }} تومان</span>
+                    <button class="btn btn-s" onclick="openSession({{ s.pk }})">جزئیات</button>
+                </div>
+            </div>
+        {% empty %}
+            <p style="color:rgba(255,255,255,.5);">نشست فعالی نیست.</p>
+        {% endfor %}
+
+        <h3 style="color:#cbb8ff; font-size:1rem; margin:16px 0 10px;">نشست‌های پایان‌یافته</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>دستگاه</th>
+                    <th>شروع</th>
+                    <th>پایان</th>
+                    <th>جمع</th>
+                    <th>وضعیت</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for s in finished_sessions %}
+                    <tr>
+                        <td>{{ s.device.name }}</td>
+                        <td>{{ s.started_at|date:"m/d H:i" }}</td>
+                        <td>{{ s.ended_at|date:"H:i" }}</td>
+                        <td>{{ s.total_cost }}</td>
+                        <td>{% if s.is_paid %}<span style="color:#7ee2a0;">تسویه</span>{% else %}
+                            <span style="color:#ff8fb0;">بدهکار</span>{% endif %}</td>
+                        <td>
+                            <button class="btn btn-v" onclick="openSession({{ s.pk }})">جزئیات</button>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align:center; color:rgba(255,255,255,.5);">نشستی پایان نیافته.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== تاریخچه درآمد ===== -->
+    <div class="pane" id="pane-hist">
+        <h3 style="color:#cbb8ff; font-size:1rem; margin:0 0 10px;">تاریخچه درآمد</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>تاریخ</th>
+                    <th>مبلغ</th>
+                    <th>دستگاه</th>
+                    <th>بوفه</th>
+                    <th>توضیح</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for r in income_history %}
+                    <tr>
+                        <td>{{ r.paid_at|date:"Y/m/d H:i" }}</td>
+                        <td style="color:#7ee2a0; font-weight:700;">{{ r.amount }}</td>
+                        <td>{{ r.device_cost }}</td>
+                        <td>{{ r.cafe_cost }}</td>
+                        <td>{{ r.description }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align:center; color:rgba(255,255,255,.5);">تاریخچه‌ای نیست.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align:center; margin-top:20px;">
+            <button class="btn btn-d" onclick="resetIncome()">🔄 صفر کردن درآمد امروز</button>
+        </div>
+    </div>
+
+    <!-- ===== مودال ===== -->
+    <div id="modal"
+         style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:1000; padding:20px; overflow:auto;">
+        <div style="max-width:600px; margin:0 auto; background:#161a30; border-radius:16px; padding:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h3 id="modalTitle" style="color:#fff; margin:0;">جزئیات نشست</h3>
+                <button onclick="closeModal()"
+                        style="background:0; border:0; color:#ff8fb0; font-size:1.2rem; cursor:pointer;">✕
+                </button>
+            </div>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== بخش ۲ (JavaScript) اینجا قرار می‌گیرد ===== -->
+</body>
+</html>
+<script>
+    const csrf = '{{ csrf_token }}';
+    let currentSession = null;
+
+    // ===== توست =====
+    function toast(msg, isErr = false) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'toast show' + (isErr ? ' err' : '');
+        setTimeout(() => el.className = 'toast', 2500);
+    }
+
+    // ===== POST: اگه آفلاین بود، صف کن =====
+    async function post(url, data) {
+        if (!navigator.onLine) {
+            if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                navigator.serviceWorker.controller.postMessage({
+                    type: 'QUEUE_REQUEST',
+                    url: url,
+                    body: data,
+                });
+                toast('📥 آفلاین — در صف ذخیره شد');
+                return {ok: true, queued: true};
+            }
+            return {ok: false, error: 'آفلاین و SW فعال نیست.'};
+        }
+
+        const fd = new FormData();
+        for (const k in data) fd.append(k, data[k]);
+        fd.append('csrfmiddlewaretoken', csrf);
+        const res = await fetch(url, {method: 'POST', body: fd});
+        return await res.json();
+    }
+
+    // ===== تب‌ها =====
+    document.querySelectorAll('.tab').forEach(t => {
+        t.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+            document.querySelectorAll('.pane').forEach(x => x.classList.remove('active'));
+            t.classList.add('active');
+            document.getElementById('pane-' + t.dataset.tab).classList.add('active');
+        });
+    });
+
+    // ===== مغازه =====
+    async function toggleShop() {
+        const r = await post('/panel/api/shop/toggle/', {});
+        if (!r.ok) return toast(r.error, true);
+        toast(r.is_open ? '✅ مغازه باز شد' : '🔒 مغازه بسته شد');
+        setTimeout(() => location.reload(), 700);
+    }
+
+    // ===== ریست درآمد =====
+    async function resetIncome() {
+        if (!confirm('درآمد امروز صفر شود؟')) return;
+        const r = await post('/panel/api/income/reset/', {});
+        if (!r.ok) return toast(r.error, true);
+        document.getElementById('todayIncome').textContent = 0;
+        toast('✅ درآمد صفر شد');
+        setTimeout(() => location.reload(), 700);
+    }
+
+    // ===== دسته‌بندی =====
+    async function addCategory() {
+        const name = document.getElementById('catName').value.trim();
+        if (!name) return toast('نام را وارد کن', true);
+        const r = await post('/panel/api/category/add/', {name});
+        if (!r.ok) return toast(r.error, true);
+        toast('اضافه شد');
+        setTimeout(() => location.reload(), 600);
+    }
+
+    async function delCategory(id) {
+        if (!confirm('حذف شود؟')) return;
+        const r = await post(`/panel/api/category/${id}/delete/`, {});
+        if (r.ok) {
+            toast('حذف شد');
+            setTimeout(() => location.reload(), 600);
+        }
+    }
+
+    // ===== دستگاه =====
+    async function addDevice() {
+        const name = document.getElementById('devName').value.trim();
+        const price = document.getElementById('devPrice').value;
+        const catId = document.getElementById('devCat').value;
+        if (!name) return toast('نام را وارد کن', true);
+        const r = await post('/panel/api/device/add/', {name, hourly_price: price, category_id: catId});
+        if (!r.ok) return toast(r.error, true);
+        toast('اضافه شد');
+        setTimeout(() => location.reload(), 600);
+    }
+
+    async function delDevice(id) {
+        if (!confirm('حذف شود؟')) return;
+        const r = await post(`/panel/api/device/${id}/delete/`, {});
+        if (r.ok) {
+            toast('حذف شد');
+            setTimeout(() => location.reload(), 600);
+        }
+    }
+
+    // ===== محصول =====
+    async function addProduct() {
+        const name = document.getElementById('prodName').value.trim();
+        const price = document.getElementById('prodPrice').value;
+        const stock = document.getElementById('prodStock').value;
+        if (!name) return toast('نام را وارد کن', true);
+        const r = await post('/panel/api/product/add/', {name, price, stock});
+        if (!r.ok) return toast(r.error, true);
+        toast('اضافه شد');
+        setTimeout(() => location.reload(), 600);
+    }
+
+    async function delProduct(id) {
+        if (!confirm('حذف شود؟')) return;
+        const r = await post(`/panel/api/product/${id}/delete/`, {});
+        if (r.ok) {
+            toast('حذف شد');
+            setTimeout(() => location.reload(), 600);
+        }
+    }
+
+    async function changeStock(id, delta) {
+        const r = await post(`/panel/api/product/${id}/stock/`, {delta});
+        if (!r.ok) return toast(r.error, true);
+        document.getElementById('stock-' + id).textContent = r.stock;
+        toast('موجودی: ' + r.stock);
+    }
+
+    // ===== نشست =====
+    async function startSession() {
+        const dev = document.getElementById('sessDev').value;
+        if (!dev) return toast('دستگاه انتخاب کن', true);
+        const r = await post('/panel/api/session/start/', {device_id: dev});
+        if (!r.ok) return toast(r.error, true);
+        toast('شروع شد');
+        setTimeout(() => location.reload(), 600);
+    }
+
+    function openSession(id) {
+        currentSession = id;
+        document.getElementById('modal').style.display = 'block';
+        document.getElementById('modalTitle').textContent = 'نشست #' + id;
+        document.getElementById('modalContent').innerHTML = `
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:16px;">
+            <div class="stat"><div class="num" id="mDeviceCost">—</div><div class="lbl">دستگاه</div></div>
+            <div class="stat"><div class="num" id="mCafeCost">—</div><div class="lbl">بوفه</div></div>
+            <div class="stat"><div class="num" id="mTotalCost">—</div><div class="lbl">جمع</div></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+            <select id="mProduct" style="flex:1; padding:9px; border-radius:10px; background:rgba(255,255,255,.06); color:#fff; border:1px solid rgba(255,255,255,.14);">
+                {% for p in products %}<option value="{{ p.pk }}">{{ p.name }} — {{ p.price }}</option>{% endfor %}
+            </select>
+            <input id="mQty" type="number" value="1" min="1" style="width:70px; padding:9px; border-radius:10px; background:rgba(255,255,255,.06); color:#fff; border:1px solid rgba(255,255,255,.14);">
+            <button class="btn btn-s" onclick="addItemToSession()">افزودن محصول</button>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:center;">
+            <button class="btn btn-v" onclick="endSession()">پایان نشست</button>
+            <button class="btn btn-s" onclick="paySession()">تسویه</button>
+        </div>
+    `;
+    }
+
+    function closeModal() {
+        document.getElementById('modal').style.display = 'none';
+    }
+
+    async function addItemToSession() {
+        const productId = document.getElementById('mProduct').value;
+        const qty = document.getElementById('mQty').value;
+        if (!productId) return toast('محصول انتخاب کن', true);
+        const r = await post(`/panel/api/session/${currentSession}/add-item/`, {
+            product_id: productId, quantity: qty
+        });
+        if (!r.ok) return toast(r.error, true);
+        document.getElementById('mDeviceCost').textContent = r.device_cost;
+        document.getElementById('mCafeCost').textContent = r.cafe_cost;
+        document.getElementById('mTotalCost').textContent = r.total_cost;
+        toast('محصول اضافه شد');
+    }
+
+    async function endSession() {
+        if (!confirm('نشست پایان یابد؟')) return;
+        const r = await post(`/panel/api/session/${currentSession}/end/`, {});
+        if (!r.ok) return toast(r.error, true);
+        document.getElementById('mDeviceCost').textContent = r.device_cost;
+        document.getElementById('mCafeCost').textContent = r.cafe_cost;
+        document.getElementById('mTotalCost').textContent = r.total_cost;
+        toast('پایان یافت');
+    }
+
+    async function paySession() {
+        if (!confirm('تسویه شود؟')) return;
+        const r = await post(`/panel/api/session/${currentSession}/pay/`, {});
+        if (!r.ok) return toast(r.error, true);
+
+        if (r.today_income !== undefined) {
+            const el = document.getElementById('todayIncome');
+            el.textContent = r.today_income;
+            el.style.color = '#7ee2a0';
+            setTimeout(() => el.style.color = '#fff', 800);
+        }
+
+        toast('تسویه شد');
+        setTimeout(() => location.reload(), 700);
+    }
+
+    // ===== Service Worker =====
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js', {scope: '/'})
+            .then(() => console.log('SW registered'))
+            .catch((e) => console.log('SW error', e));
+    }
+
+    // ===== وضعیت آنلاین/آفلاین =====
+    function updateNetStatus() {
+        const el = document.getElementById('netStatus');
+        if (!el) return;
+        if (navigator.onLine) {
+            el.textContent = '🟢 آنلاین';
+            el.classList.remove('offline');
+            // وقتی آنلاین شد، صف رو بفرست
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.ready.then(reg => {
+                    if ('sync' in reg) {
+                        reg.sync.register('sync-queue').catch(() => {
+                        });
+                    }
+                });
+            }
+        } else {
+            el.textContent = '🔴 آفلاین (کش)';
+            el.classList.add('offline');
+        }
+    }
+
+    window.addEventListener('online', updateNetStatus);
+    window.addEventListener('offline', updateNetStatus);
+    updateNetStatus();
+
+    // ===== آپدیت درآمد هر ۳۰ ثانیه =====
+    async function refreshIncome() {
+        if (!navigator.onLine) return;
+        try {
+            const res = await fetch('/panel/api/today-income/');
+            const data = await res.json();
+            if (data.ok) {
+                document.getElementById('todayIncome').textContent = data.today_income;
+            }
+        } catch (e) {
+        }
+    }
+
+    setInterval(refreshIncome, 30000);
+
+    // ===== پیام از SW: صف ارسال شد =====
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', (event) => {
+            if (event.data.type === 'QUEUE_SENT') {
+                toast('✅ درخواست‌های آفلاین ارسال شد');
+                refreshIncome();
+            }
+        });
+    }
+</script>

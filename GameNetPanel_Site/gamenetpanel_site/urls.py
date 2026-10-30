@@ -17,7 +17,17 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
+from panel.views import service_worker
+
 urlpatterns = [
+    # ادمین
     path('admin/', admin.site.urls),
-    path("", include("page.urls"))
+
+    # Service Worker (برای scope=/)
+    path('sw.js', service_worker, name='service_worker'),
+
+    # اپ‌ها
+    path('gamenet/', include('gamenet_info.urls')),
+    path('panel/', include('panel.urls')),
+    path('', include('page.urls')),
 ]

@@ -21,7 +21,8 @@
             <a href="#features">ویژگی‌ها</a>
             <a href="#owners">صاحبان گیم نت</a>
             <a href="#users">کاربران</a>
-            <a href="#signup" class="btn btn--outline btn--sm">ثبت‌نام</a>
+            <a href="{% url 'login' %}" class="btn btn--primary btn--sm">ورود</a>
+            <a href="{% url 'register_gamenet' %}" class="btn btn--outline btn--sm">ثبت‌نام</a>
         </nav>
     </div>
 </header>
@@ -36,8 +37,8 @@
                 مناسب گیم نت‌های شلوغ — مدیریت دستگاه‌ها، بوفه و تجربه‌ای حرفه‌ای برای صاحبان و کاربران، همه در یک پنل.
             </p>
             <div class="hero__actions">
-                <a href="#signup" class="btn btn--primary">شروع کنید</a>
-                <a href="#features" class="btn btn--outline">مشاهده ویژگی‌ها</a>
+                <a href="{% url 'register_gamenet' %}" class="btn btn--primary">شروع کنید</a>
+                <a href="{% url 'login' %}" class="btn btn--primary btn--sm">ورود</a>
             </div>
         </div>
     </section>
@@ -134,15 +135,11 @@
         <span class="nav__icon" aria-hidden="true">✨</span>
         <span class="nav__label">ویژگی‌ها</span>
     </a>
-    <a href="#owners">
-        <span class="nav__icon" aria-hidden="true">🖥️</span>
-        <span class="nav__label">گیم نت‌ها</span>
+    <a href="{% url 'login' %}">
+        <span class="nav__icon" aria-hidden="true">🔑</span>
+        <span class="nav__label">ورود</span>
     </a>
-    <a href="#users">
-        <span class="nav__icon" aria-hidden="true">🔍</span>
-        <span class="nav__label">جستجو</span>
-    </a>
-    <a href="#signup" class="nav__cta">
+    <a href="{% url 'register_gamenet' %}" class="nav__cta">
         <span class="nav__icon" aria-hidden="true">🚀</span>
         <span class="nav__label">شروع</span>
     </a>

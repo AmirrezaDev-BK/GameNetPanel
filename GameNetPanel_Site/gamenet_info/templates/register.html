@@ -1,0 +1,451 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ثبت گیم‌نت | Game Net Panel</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .form-page {
+            padding-block: 48px 72px;
+        }
+
+        .form-card {
+            max-width: 760px;
+            margin-inline: auto;
+            padding: 36px 32px;
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            backdrop-filter: blur(12px) saturate(140%);
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
+        }
+
+        .form-card__header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .form-card__header h1 {
+            font-size: 1.7rem;
+            color: var(--color-text-white);
+            margin-bottom: 8px;
+        }
+
+        .form-card__header p {
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 0.95rem;
+        }
+
+        .form-section-title {
+            grid-column: 1 / -1;
+            margin-top: 8px;
+            padding-bottom: 8px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #cbb8ff;
+            border-bottom: 1px solid rgba(121, 85, 232, 0.25);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group--full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 0.92rem;
+            font-weight: 650;
+            color: rgba(255, 255, 255, 0.92);
+        }
+
+        .form-group label .req {
+            color: #ff6b9a;
+            margin-right: 2px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="tel"],
+        .form-group input[type="time"],
+        .form-group input[type="password"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px 14px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--color-text-light);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: var(--radius-md);
+            transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--color-violet);
+            background: rgba(255, 255, 255, 0.10);
+            box-shadow: 0 0 0 3px rgba(121, 85, 232, 0.22);
+        }
+
+        /* متن منوی کشویی سیاه */
+        .form-group select option {
+            color: #111111;
+            background: #ffffff;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .form-group .help {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        .form-group .error {
+            font-size: 0.80rem;
+            color: #ff8fb0;
+        }
+
+        .check-row {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+            padding-top: 4px;
+        }
+
+        .check-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.92rem;
+            color: rgba(255, 255, 255, 0.88);
+            cursor: pointer;
+        }
+
+        .check-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--color-violet);
+            cursor: pointer;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 28px;
+        }
+
+        .form-actions .btn {
+            min-width: 220px;
+        }
+
+        .alert {
+            padding: 14px 18px;
+            margin-bottom: 22px;
+            border-radius: var(--radius-md);
+            font-size: 0.92rem;
+            text-align: center;
+        }
+
+        .alert-success {
+            color: #d7ffe4;
+            background: rgba(46, 160, 67, 0.18);
+            border: 1px solid rgba(46, 160, 67, 0.45);
+        }
+
+        .alert-error {
+            color: #ffd7dd;
+            background: rgba(220, 53, 69, 0.18);
+            border: 1px solid rgba(220, 53, 69, 0.45);
+        }
+
+        @media (max-width: 640px) {
+            .form-card {
+                padding: 26px 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container header__inner">
+        <a href="/" class="logo">🎮 Game Net Panel</a>
+        <nav class="header-nav">
+            <a href="/">خانه</a>
+            <a href="{% url 'login' %}" class="btn btn--primary btn--sm">ورود</a>
+        </nav>
+    </div>
+</header>
+
+<main class="form-page">
+    <div class="container">
+        <div class="form-card">
+
+            <div class="form-card__header">
+                <h1>ثبت گیم‌نت جدید</h1>
+                <p>نام کاربری و رمز عبور برای ورود به پنل + اطلاعات گیم‌نت را وارد کنید.</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-error{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {% for err in form.non_field_errors %}{{ err }}<br>{% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" novalidate id="registerForm">
+                {% csrf_token %}
+
+                <div class="form-grid">
+
+                    <!-- ===== اطلاعات ورود ===== -->
+                    <div class="form-section-title">🔐 اطلاعات ورود (یوزرنیم / پسورد)</div>
+
+                    <div class="form-group form-group--full">
+                        <label for="id_username">نام کاربری <span class="req">*</span></label>
+                        {{ form.username }}
+                        <span class="help">انگلیسی، حداقل ۴ کاراکتر (حروف، عدد، آندرلاین)</span>
+                        <span class="error" id="err_username" style="display:none;"></span>
+                        {% if form.username.errors %}<span class="error">{{ form.username.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_password1">رمز عبور <span class="req">*</span></label>
+                        {{ form.password1 }}
+                        <span class="help">حداقل ۴ کاراکتر</span>
+                        <span class="error" id="err_password1" style="display:none;"></span>
+                        {% if form.password1.errors %}
+                            <span class="error">{{ form.password1.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_password2">تکرار رمز عبور <span class="req">*</span></label>
+                        {{ form.password2 }}
+                        <span class="error" id="err_password2" style="display:none;"></span>
+                        {% if form.password2.errors %}
+                            <span class="error">{{ form.password2.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <!-- ===== اطلاعات گیم‌نت ===== -->
+                    <div class="form-section-title">🎮 مشخصات گیم‌نت</div>
+
+                    <div class="form-group form-group--full">
+                        <label for="id_name">نام گیم‌نت <span class="req">*</span></label>
+                        {{ form.name }}
+                        <span class="help">نام باید یکتا باشد (تکراری مجاز نیست)</span>
+                        <span class="error" id="err_name" style="display:none;"></span>
+                        {% if form.name.errors %}<span class="error">{{ form.name.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="form-group form-group--full">
+                        <label for="id_address">آدرس <span class="req">*</span></label>
+                        {{ form.address }}
+                        {% if form.address.errors %}<span class="error">{{ form.address.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_week_day_from">باز از روز <span class="req">*</span></label>
+                        {{ form.week_day_from }}
+                        {% if form.week_day_from.errors %}
+                            <span class="error">{{ form.week_day_from.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_week_day_to">تا روز <span class="req">*</span></label>
+                        {{ form.week_day_to }}
+                        {% if form.week_day_to.errors %}
+                            <span class="error">{{ form.week_day_to.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_time_open">ساعت باز شدن <span class="req">*</span></label>
+                        {{ form.time_open }}
+                        {% if form.time_open.errors %}
+                            <span class="error">{{ form.time_open.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_time_close">ساعت بسته شدن <span class="req">*</span></label>
+                        {{ form.time_close }}
+                        {% if form.time_close.errors %}
+                            <span class="error">{{ form.time_close.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="form-group form-group--full">
+                        <label for="id_phone">شماره تلفن گیم‌نت <span class="req">*</span></label>
+                        {{ form.phone }}
+                        <span class="help">مثلاً 09123456789</span>
+                        {% if form.phone.errors %}<span class="error">{{ form.phone.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="form-group form-group--full">
+                        <label for="id_instagram">آیدی اینستاگرام</label>
+                        {{ form.instagram }}
+                        {% if form.instagram.errors %}
+                            <span class="error">{{ form.instagram.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="form-group form-group--full">
+                        <label for="id_bio">درباره ما</label>
+                        {{ form.bio }}
+                        {% if form.bio.errors %}<span class="error">{{ form.bio.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="form-group form-group--full">
+                        <label for="id_extra_info">اطلاعات تکمیلی</label>
+                        {{ form.extra_info }}
+                        {% if form.extra_info.errors %}
+                            <span class="error">{{ form.extra_info.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="form-group form-group--full">
+                        <label>امکانات</label>
+                        <div class="check-row">
+                            <label class="check-item">{{ form.cafe }} کافه دارد</label>
+                            <label class="check-item">{{ form.shop }} فروشگاه دارد</label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary">ثبت گیم‌نت</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    ساخته شده با <span>♥</span> برای گیمرها
+</footer>
+
+<!-- ===== اعتبارسنجی سمت فرانت ===== -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('registerForm');
+
+        const username = document.getElementById('id_username');
+        const password1 = document.getElementById('id_password1');
+        const password2 = document.getElementById('id_password2');
+        const name = document.getElementById('id_name');
+        const timeOpen = document.getElementById('id_time_open');
+        const timeClose = document.getElementById('id_time_close');
+
+        const errUsername = document.getElementById('err_username');
+        const errPassword1 = document.getElementById('err_password1');
+        const errPassword2 = document.getElementById('err_password2');
+        const errName = document.getElementById('err_name');
+
+        function showError(el, msg) {
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        function hideError(el) {
+            el.textContent = '';
+            el.style.display = 'none';
+        }
+
+        username.addEventListener('input', function () {
+            const val = this.value.trim();
+            if (val === '') {
+                hideError(errUsername);
+            } else if (!/^[a-zA-Z0-9_]+$/.test(val)) {
+                showError(errUsername, 'فقط حروف انگلیسی، عدد و آندرلاین مجاز است.');
+            } else if (val.length < 4) {
+                showError(errUsername, 'حداقل ۴ کاراکتر.');
+            } else {
+                hideError(errUsername);
+            }
+        });
+
+        password1.addEventListener('input', function () {
+            if (this.value.length > 0 && this.value.length < 4) {
+                showError(errPassword1, 'حداقل ۴ کاراکتر.');
+            } else {
+                hideError(errPassword1);
+            }
+        });
+
+        password2.addEventListener('input', function () {
+            if (this.value && this.value !== password1.value) {
+                showError(errPassword2, 'با رمز عبور یکسان نیست.');
+            } else {
+                hideError(errPassword2);
+            }
+        });
+
+        name.addEventListener('input', function () {
+            if (this.value.trim() === '') {
+                showError(errName, 'نام گیم‌نت الزامی است.');
+            } else {
+                hideError(errName);
+            }
+        });
+
+        form.addEventListener('submit', function (e) {
+            let ok = true;
+
+            const u = username.value.trim();
+            if (!/^[a-zA-Z0-9_]+$/.test(u) || u.length < 4) {
+                showError(errUsername, 'نام کاربری معتبر نیست (انگلیسی، حداقل ۴ کاراکتر).');
+                ok = false;
+            }
+
+            if (password1.value.length < 4) {
+                showError(errPassword1, 'رمز عبور حداقل ۴ کاراکتر.');
+                ok = false;
+            }
+
+            if (password1.value !== password2.value) {
+                showError(errPassword2, 'رمز عبور و تکرار یکسان نیستند.');
+                ok = false;
+            }
+
+            if (name.value.trim() === '') {
+                showError(errName, 'نام گیم‌نت الزامی است.');
+                ok = false;
+            }
+
+
+            if (!ok) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
