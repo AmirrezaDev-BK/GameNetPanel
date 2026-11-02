@@ -22,6 +22,8 @@ from panel.views import service_worker
 urlpatterns = [
     # ادمین
     path('admin/', admin.site.urls),
+    #صفحه اصلی
+    path('', include('page.urls')),
 
     # Service Worker (برای scope=/)
     path('sw.js', service_worker, name='service_worker'),
@@ -29,5 +31,7 @@ urlpatterns = [
     # اپ‌ها
     path('gamenet/', include('gamenet_info.urls')),
     path('panel/', include('panel.urls')),
-    path('', include('page.urls')),
+
+
+    path('search/', include('search.urls')),
 ]

@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-g@z&ezj5u5f$e)*kkifzisppobok1*4g(s#n-u*y&dxgjmibeo
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['192.168.93.118', '127.0.0.1', 'localhost']
 
 # Application definition
 
@@ -39,7 +39,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'gamenet_info',
     'page',
-    'panel'
+    'panel',
+    'search',
 ]
 
 MIDDLEWARE = [

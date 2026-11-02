@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f1226">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>پنل مدیریت گیم‌نت | Game Net Panel</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .tab-view { display:none; padding-block:24px 40px; }
+        .tab-view.active { display:block; animation:fadeIn 240ms ease-out; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+        .tab-header { margin-bottom:20px; }
+        .tab-header h1 { font-size:1.35rem; color:#fff; margin-bottom:4px; }
+        .tab-header p { font-size:.88rem; color:rgba(255,255,255,.65); margin:0; }
+
+        .header-nav a.active { color:var(--color-violet); }
+        .header-nav a.active::after { width:100%; }
+        .nav a.active { color:var(--color-violet); background:rgba(121,85,232,.08); }
+        .nav a.active::before { transform:translateX(-50%) scaleX(1); }
+        .nav a.active .nav__icon { transform:translateY(-2px) scale(1.08); }
+
+        .save-status { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; font-size:.76rem; font-weight:700; border-radius:999px; border:1px solid transparent; color:#34d399; background:rgba(52,211,153,.14); border-color:rgba(52,211,153,.3); white-space:nowrap; }
+        .save-status::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+        .save-status[data-status="saving"] { color:#fbbf24; background:rgba(251,191,36,.12); border-color:rgba(251,191,36,.3); }
+        .save-status[data-status="saving"]::before { animation:pulse 1.2s infinite; }
+        .save-status[data-status="error"] { color:#f87171; background:rgba(248,113,113,.12); border-color:rgba(248,113,113,.3); }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+        .form-group { margin-bottom:16px; }
+        .form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        .form-group > label { display:block; font-size:.84rem; font-weight:700; color:rgba(255,255,255,.78); margin-bottom:6px; }
+        .form-group .required { color:#f87171; }
+        .form-group input, .form-group textarea, .form-group select { width:100%; padding:12px 14px; font-family:inherit; font-size:.92rem; color:#fff; background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.1); border-radius:var(--radius-md); outline:none; -webkit-appearance:none; appearance:none; }
+        .form-group textarea { resize:vertical; min-height:70px; line-height:1.7; }
+        .form-group select { cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23a9a8c9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left 12px center; padding-left:34px; }
+        .form-group select option { color:#111; background:#fff; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color:var(--color-violet); box-shadow:0 0 0 3px rgba(121,85,232,.22); }
+        .form-group input::placeholder, .form-group textarea::placeholder { color:rgba(255,255,255,.38); }
+        .form-group select:disabled { opacity:.5; cursor:not-allowed; }
+        .form-actions { margin-top:20px; }
+
+        .check-row { display:flex; align-items:center; gap:10px; padding:14px 16px; background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.09); border-radius:var(--radius-md); cursor:pointer; user-select:none; }
+        .check-row:hover { border-color:var(--border-violet); }
+        .check-row input[type="checkbox"] { width:18px; height:18px; flex-shrink:0; accent-color:var(--color-violet); cursor:pointer; }
+        .check-row strong { display:block; font-size:.9rem; color:#fff; }
+        .check-row span.hint { display:block; font-size:.75rem; color:rgba(255,255,255,.55); line-height:1.5; }
+
+        .amenities-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px,1fr)); gap:8px; }
+        .amenity-toggle { display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 8px; background:rgba(0,0,0,.2); border:1.5px solid rgba(255,255,255,.09); border-radius:var(--radius-md); color:rgba(255,255,255,.72); cursor:pointer; font-family:inherit; font-size:.76rem; font-weight:700; text-align:center; }
+        .amenity-toggle:hover { background:rgba(255,255,255,.05); border-color:var(--border-violet); }
+        .amenity-toggle.is-active { background:rgba(121,85,232,.18); border-color:var(--color-violet); color:#fff; box-shadow:inset 0 0 0 1px var(--color-violet); }
+        .amenity-toggle__icon { font-size:1.35rem; }
+
+        .counter-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+        .counter-card { display:flex; flex-direction:column; align-items:center; gap:8px; padding:16px 10px; background:rgba(0,0,0,.2); border:1px solid rgba(255,255,255,.09); border-radius:var(--radius-md); }
+        .counter-card__icon { font-size:1.4rem; }
+        .counter-card__label { font-size:.8rem; font-weight:700; color:rgba(255,255,255,.72); }
+        .counter { display:inline-flex; align-items:center; background:rgba(0,0,0,.32); border:1px solid rgba(255,255,255,.1); border-radius:var(--radius-sm); overflow:hidden; }
+        .counter button { width:36px; height:36px; background:transparent; border:0; color:#fff; font-size:1.05rem; font-weight:700; cursor:pointer; }
+        .counter button:hover { background:rgba(255,255,255,.08); }
+        .counter__value { min-width:44px; padding-inline:6px; text-align:center; font-weight:800; font-size:.98rem; line-height:36px; border-inline:1px solid rgba(255,255,255,.1); }
+
+        .price-inputs { display:flex; flex-direction:column; gap:8px; }
+        .price-input { display:flex; align-items:center; gap:12px; padding:12px 14px; background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.09); border-radius:var(--radius-md); }
+        .price-input:focus-within { border-color:var(--color-violet); }
+        .price-input__icon { font-size:1.2rem; width:26px; text-align:center; flex-shrink:0; }
+        .price-input__label { flex:1; font-size:.9rem; font-weight:700; }
+        .price-input input { width:130px; padding:8px 10px; background:rgba(0,0,0,.32); border:1px solid rgba(255,255,255,.1); border-radius:var(--radius-sm); color:#fff; font-family:inherit; font-size:.88rem; text-align:center; outline:none; -moz-appearance:textfield; }
+        .price-input input::-webkit-outer-spin-button, .price-input input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+        .price-input input:focus { border-color:var(--color-violet); }
+
+        .hours-list { display:flex; flex-direction:column; gap:10px; }
+        .hours-day { padding:14px; background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.09); border-radius:var(--radius-md); }
+        .hours-day__header { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+        .hours-day__name { font-size:.92rem; font-weight:800; color:#fff; min-width:70px; }
+        .hours-day__toggles { display:flex; gap:6px; flex-wrap:wrap; }
+        .hours-day__toggles label { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; font-size:.75rem; font-weight:700; color:rgba(255,255,255,.72); background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:var(--radius-sm); cursor:pointer; user-select:none; }
+        .hours-day__toggles input[type="checkbox"] { accent-color:var(--color-violet); }
+        .hours-day__toggles label.is-active { background:rgba(121,85,232,.2); border-color:var(--color-violet); color:#fff; }
+        .hours-day__shifts { display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+        .shift-row { display:flex; align-items:center; gap:8px; }
+        .shift-row input[type="time"] { flex:1; min-width:0; padding:8px 10px; background:rgba(0,0,0,.32); border:1px solid rgba(255,255,255,.1); border-radius:var(--radius-sm); color:#fff; font-family:inherit; font-size:.88rem; text-align:center; outline:none; }
+        .shift-row input[type="time"]:focus { border-color:var(--color-violet); }
+        .shift-row > span { color:rgba(255,255,255,.55); font-size:.8rem; }
+        .shift-row button { width:30px; height:30px; flex-shrink:0; background:rgba(248,113,113,.14); border:1px solid rgba(248,113,113,.3); color:#f87171; border-radius:50%; cursor:pointer; font-size:.75rem; }
+        .shift-row button:hover { background:rgba(248,113,113,.28); }
+        .add-shift-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 12px; font-family:inherit; font-size:.78rem; font-weight:700; color:var(--color-violet); background:rgba(121,85,232,.12); border:1px solid rgba(121,85,232,.3); border-radius:var(--radius-sm); cursor:pointer; }
+        .add-shift-btn:hover { background:rgba(121,85,232,.22); }
+        .hours-day__note { width:100%; padding:8px 12px; background:rgba(0,0,0,.32); border:1px solid rgba(255,255,255,.1); border-radius:var(--radius-sm); color:#fff; font-family:inherit; font-size:.84rem; outline:none; }
+        .hours-day__note:focus { border-color:var(--color-violet); }
+
+        .photo-upload { display:flex; flex-direction:column; align-items:center; gap:6px; padding:28px 16px; background:rgba(0,0,0,.18); border:2px dashed rgba(255,255,255,.12); border-radius:var(--radius-md); cursor:pointer; text-align:center; }
+        .photo-upload:hover, .photo-upload.is-dragover { background:rgba(121,85,232,.08); border-color:var(--border-violet); }
+        .photo-upload__icon { font-size:1.8rem; }
+        .photo-upload p { margin:0; font-size:.88rem; font-weight:700; color:#fff; }
+        .photo-upload__hint { font-size:.72rem; color:rgba(255,255,255,.5); }
+        .photo-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
+        .photo-thumb { position:relative; aspect-ratio:1; border-radius:var(--radius-sm); overflow:hidden; background:var(--gradient-brand); display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:#fff; }
+        .photo-thumb__remove { position:absolute; top:4px; left:4px; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(0,0,0,.65); border:0; color:#fff; font-size:.7rem; cursor:pointer; }
+        .photo-thumb__remove:hover { background:rgba(239,68,68,.9); }
+
+        .switch { position:relative; display:inline-block; width:48px; height:28px; flex-shrink:0; }
+        .switch input { opacity:0; width:0; height:0; }
+        .switch__slider { position:absolute; inset:0; background:rgba(255,255,255,.15); border-radius:999px; cursor:pointer; transition:background 240ms ease; }
+        .switch__slider::before { content:""; position:absolute; height:22px; width:22px; right:3px; bottom:3px; background:#fff; border-radius:50%; transition:transform 240ms cubic-bezier(.16,1,.3,1); box-shadow:0 1px 3px rgba(0,0,0,.25); }
+        .switch input:checked + .switch__slider { background:var(--gradient-brand); }
+        .switch input:checked + .switch__slider::before { transform:translateX(-20px); }
+
+        .welcome-card { padding:22px; background:linear-gradient(135deg, rgba(121,85,232,.22), rgba(57,120,246,.14)); border:1px solid var(--border-violet); border-radius:var(--radius-lg); margin-bottom:16px; box-shadow:var(--shadow-card); }
+        .welcome-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; }
+        .welcome-header h1 { font-size:1.15rem; color:#fff; margin-bottom:2px; }
+        .welcome-header p { font-size:.82rem; color:rgba(255,255,255,.7); margin:0; }
+        .avatar-large { width:52px; height:52px; border-radius:14px; background:var(--gradient-brand); display:inline-flex; align-items:center; justify-content:center; font-size:1.5rem; flex-shrink:0; box-shadow:0 6px 18px rgba(103,86,220,.35); }
+        .completion-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:.82rem; color:rgba(255,255,255,.7); }
+        .completion-header strong { color:#fff; }
+        .progress-bar { height:8px; border-radius:999px; background:rgba(0,0,0,.3); overflow:hidden; }
+        .progress-fill { height:100%; border-radius:999px; background:var(--gradient-brand); transition:width 500ms cubic-bezier(.16,1,.3,1); }
+        .completion-hint { margin:8px 0 0; font-size:.75rem; color:rgba(255,255,255,.55); }
+
+        .quick-actions { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px,1fr)); gap:10px; }
+        .quick-action { display:flex; flex-direction:column; align-items:center; gap:8px; padding:16px 10px; background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.09); border-radius:var(--radius-md); color:#fff; font-family:inherit; font-size:.82rem; font-weight:700; cursor:pointer; }
+        .quick-action:hover { border-color:var(--border-violet); background:rgba(121,85,232,.1); transform:translateY(-2px); }
+        .quick-action span:first-child { font-size:1.4rem; }
+
+        .block-title { font-size:.96rem; color:#fff; margin:0 0 12px; }
+        .section-block { margin-bottom:20px; }
+
+        dialog.preview-dialog { border:0; padding:0; max-width:520px; width:100%; max-height:90vh; background:transparent; color:#fff; }
+        dialog.preview-dialog::backdrop { background:rgba(5,8,22,.75); backdrop-filter:blur(6px); }
+        .preview-dialog__inner { background:var(--surface-dark); border:1px solid var(--border-violet); border-radius:var(--radius-lg); overflow:hidden; display:flex; flex-direction:column; max-height:90vh; }
+        .preview-dialog__header { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid rgba(255,255,255,.08); }
+        .preview-dialog__header h3 { margin:0; font-size:1rem; }
+        .preview-dialog__header button { width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.1); color:#fff; cursor:pointer; font-size:.85rem; }
+        .preview-dialog__body { padding:18px; overflow-y:auto; }
+
+        .public-card { background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.08); border-radius:var(--radius-md); overflow:hidden; }
+        .public-card__media { position:relative; aspect-ratio:16/8; background:var(--gradient-brand); display:flex; align-items:center; justify-content:center; font-size:2.6rem; }
+        .public-card__status { position:absolute; top:10px; right:10px; padding:4px 10px; font-size:.7rem; font-weight:800; border-radius:999px; color:#34d399; background:rgba(16,185,129,.25); border:1px solid rgba(16,185,129,.45); }
+        .public-card__body { padding:14px; }
+        .public-card__name { font-size:1.05rem; font-weight:800; color:#fff; margin:0 0 4px; }
+        .public-card__meta { font-size:.8rem; color:rgba(255,255,255,.65); margin-bottom:4px; }
+        .public-card__address { font-size:.78rem; color:rgba(255,255,255,.45); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-bottom:10px; }
+        .public-card__chips { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
+        .public-card__chip { display:inline-flex; padding:3px 9px; font-size:.7rem; font-weight:700; color:#d9d1ff; background:rgba(121,85,232,.16); border:1px solid rgba(121,85,232,.3); border-radius:999px; }
+        .public-card__notice { padding:8px 10px; margin-bottom:10px; background:rgba(251,191,36,.12); border:1px solid rgba(251,191,36,.32); border-radius:var(--radius-sm); font-size:.78rem; color:#fbbf24; }
+        .public-card__footer { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+        .public-card__price { display:inline-flex; padding:5px 12px; font-size:.74rem; font-weight:800; color:#fff; background:var(--gradient-brand); border-radius:999px; }
+
+        .toast-stack { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:8px; width:calc(100% - 32px); max-width:400px; pointer-events:none; }
+        .toast { display:flex; align-items:center; gap:10px; padding:12px 16px; background:var(--surface-dark-hover); border:1px solid var(--border-violet); border-radius:var(--radius-md); box-shadow:var(--shadow-card-hover); color:#fff; font-size:.88rem; font-weight:700; opacity:0; transform:translateY(-10px); transition:opacity 240ms, transform 240ms; pointer-events:auto; }
+        .toast.is-show { opacity:1; transform:translateY(0); }
+        .toast__icon { width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:.8rem; flex-shrink:0; background:rgba(52,211,153,.2); color:#34d399; }
+        .toast--error .toast__icon { background:rgba(248,113,113,.2); color:#f87171; }
+        .toast--info .toast__icon { background:rgba(121,85,232,.25); color:#d9d1ff; }
+
+        .btn--danger { color:#fff; background:linear-gradient(120deg,#ef4444,#dc2626); border:0; box-shadow:0 6px 16px rgba(239,68,68,.3); }
+        .btn--danger:hover { box-shadow:0 10px 22px rgba(239,68,68,.4); }
+        .btn--ghost { color:#fff; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); }
+        .btn--ghost:hover { background:rgba(255,255,255,.12); border-color:var(--border-violet); }
+        .danger-block { border-top:1px solid rgba(255,255,255,.08); padding-top:16px; margin-top:16px; }
+        .block-title.danger { color:#f87171; }
+        .char-count { display:block; text-align:left; font-size:.7rem; color:rgba(255,255,255,.4); margin-top:4px; }
+
+        @media (max-width:480px) {
+            .form-row { grid-template-columns:1fr; }
+            .photo-grid { grid-template-columns:repeat(3,1fr); }
+            .amenities-grid { grid-template-columns:repeat(2,1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container header__inner">
+        <div class="logo">🎮 Game Net Panel</div>
+        <nav class="header-nav" aria-label="ناوبری اصلی">
+            <a href="#dashboard" data-nav="dashboard" class="active">داشبورد</a>
+            <a href="#info" data-nav="info">اطلاعات</a>
+            <a href="#amenities" data-nav="amenities">امکانات</a>
+            <a href="#pricing" data-nav="pricing">قیمت‌ها</a>
+            <a href="#settings" data-nav="settings">تنظیمات</a>
+            <a href="#settings" id="headerSaveStatus" class="save-status" data-status="saved" role="status" aria-live="polite">ذخیره شده</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+
+<section class="tab-view active" data-tab="dashboard" aria-label="داشبورد">
+    <div class="container">
+        <div class="welcome-card">
+            <div class="welcome-header">
+                <div>
+                    <h1 id="welcomeName">سلام 👋</h1>
+                    <p>به پنل مدیریت گیم‌نت خوش آمدید</p>
+                </div>
+                <div class="avatar-large" aria-hidden="true">🎮</div>
+            </div>
+            <div class="completion-header">
+                <span>تکمیل پروفایل</span>
+                <strong id="completionPercent">۰٪</strong>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="completionFill" style="width:0%"></div></div>
+            <p class="completion-hint" id="completionHint">برای افزایش دیده شدن، پروفایل خود را کامل کنید</p>
+        </div>
+        <div class="section-block">
+            <h2 class="block-title">دسترسی سریع</h2>
+            <div class="quick-actions">
+                <button type="button" class="quick-action" data-jump="info"><span>🏢</span><span>ویرایش اطلاعات</span></button>
+                <button type="button" class="quick-action" data-jump="amenities"><span>⚡</span><span>امکانات</span></button>
+                <button type="button" class="quick-action" data-jump="pricing"><span>💰</span><span>قیمت‌ها</span></button>
+                <button type="button" class="quick-action" id="previewBtnDash"><span>👁️</span><span>پیش‌نمایش</span></button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="tab-view" data-tab="info" aria-label="اطلاعات">
+    <div class="container">
+        <div class="tab-header"><h1>اطلاعات گیم‌نت</h1><p>اطلاعات پایه کسب‌وکار خود را وارد کنید</p></div>
+        <form id="infoForm" novalidate>
+            <div class="form-group">
+                <label for="field-name">نام گیم‌نت <span class="required">*</span></label>
+                <input type="text" id="field-name" data-field="name" maxlength="60" required placeholder="مثلا Game Zone">
+            </div>
+            <div class="form-group">
+                <label for="field-description">توضیحات کوتاه</label>
+                <textarea id="field-description" data-field="description" rows="3" maxlength="300" placeholder="درباره گیم‌نت خود بنویسید..."></textarea>
+                <span class="char-count"><span data-count="description">۰</span> / ۳۰۰</span>
+            </div>
+            <div class="form-group">
+                <label for="field-phone">شماره تماس <span class="required">*</span></label>
+                <input type="tel" id="field-phone" data-field="phone" required placeholder="۰۲۱-۱۲۳۴۵۶۷۸">
+            </div>
+            <div class="form-group">
+                <label for="field-address">آدرس کامل <span class="required">*</span></label>
+                <textarea id="field-address" data-field="address" rows="2" required placeholder="استان، شهر، محله، خیابان، پلاک"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="field-province">استان <span class="required">*</span></label>
+                    <select id="field-province" data-field="province" required><option value="">انتخاب کنید</option></select>
+                </div>
+                <div class="form-group">
+                    <label for="field-city">شهر <span class="required">*</span></label>
+                    <select id="field-city" data-field="city" disabled required><option value="">انتخاب کنید</option></select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="field-neighborhood">محله</label>
+                <select id="field-neighborhood" data-field="neighborhood" disabled><option value="">انتخاب کنید</option></select>
+            </div>
+            <div class="form-group">
+                <label class="check-row" for="field-closed-holidays">
+                    <input type="checkbox" id="field-closed-holidays" data-field="closed_on_public_holidays">
+                    <span>
+                        <strong>در روزهای تعطیل تقویم بسته است</strong>
+                        <span class="hint">اگر فعال باشد، به مشتری نمایش داده می‌شود: «در روزهای تعطیل تقویم مغازه بسته است».</span>
+                    </span>
+                </label>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn--primary" style="width:100%">💾 ذخیره اطلاعات</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="tab-view" data-tab="amenities" aria-label="امکانات">
+    <div class="container">
+        <div class="tab-header"><h1>امکانات و دستگاه‌ها</h1><p>امکانات و تعداد دستگاه‌ها را وارد کنید</p></div>
+        <div class="section-block">
+            <h2 class="block-title">امکانات</h2>
+            <div class="amenities-grid" id="amenitiesGrid" role="group" aria-label="انتخاب امکانات"></div>
+        </div>
+        <div class="section-block">
+            <h2 class="block-title">تعداد دستگاه‌ها</h2>
+            <div class="counter-grid">
+                <div class="counter-card">
+                    <span class="counter-card__icon">💻</span>
+                    <span class="counter-card__label">کامپیوتر</span>
+                    <div class="counter">
+                        <button type="button" data-counter="computer_count" data-delta="-1" aria-label="کاهش">−</button>
+                        <span class="counter__value" data-counter-value="computer_count">۰</span>
+                        <button type="button" data-counter="computer_count" data-delta="1" aria-label="افزایش">+</button>
+                    </div>
+                </div>
+                <div class="counter-card">
+                    <span class="counter-card__icon">🎮</span>
+                    <span class="counter-card__label">کنسول</span>
+                    <div class="counter">
+                        <button type="button" data-counter="console_count" data-delta="-1" aria-label="کاهش">−</button>
+                        <span class="counter__value" data-counter-value="console_count">۰</span>
+                        <button type="button" data-counter="console_count" data-delta="1" aria-label="افزایش">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn--primary" style="width:100%" id="saveAmenitiesBtn">💾 ذخیره امکانات</button>
+    </div>
+</section>
+
+<section class="tab-view" data-tab="pricing" aria-label="قیمت‌ها">
+    <div class="container">
+        <div class="tab-header"><h1>قیمت‌ها و ساعات کاری</h1><p>قیمت هر ساعت و ساعات فعالیت خود را وارد کنید</p></div>
+        <div class="section-block">
+            <h2 class="block-title">قیمت هر ساعت (تومان)</h2>
+            <div class="price-inputs">
+                <div class="price-input"><span class="price-input__icon">💻</span><span class="price-input__label">کامپیوتر</span><input type="number" data-price="price_pc" placeholder="۴۵۰۰۰" min="0" inputmode="numeric"></div>
+                <div class="price-input"><span class="price-input__icon">🎮</span><span class="price-input__label">PS5</span><input type="number" data-price="price_ps5" placeholder="۶۰۰۰۰" min="0" inputmode="numeric"></div>
+                <div class="price-input"><span class="price-input__icon">🕹️</span><span class="price-input__label">PS4</span><input type="number" data-price="price_ps4" placeholder="۴۰۰۰۰" min="0" inputmode="numeric"></div>
+                <div class="price-input"><span class="price-input__icon">👑</span><span class="price-input__label">اتاق VIP</span><input type="number" data-price="price_vip" placeholder="۹۰۰۰۰" min="0" inputmode="numeric"></div>
+            </div>
+        </div>
+        <div class="section-block">
+            <h2 class="block-title">ساعات کاری هفته</h2>
+            <div class="hours-list" id="hoursList"></div>
+        </div>
+        <button type="button" class="btn btn--primary" style="width:100%" id="savePricingBtn">💾 ذخیره قیمت‌ها و ساعات</button>
+    </div>
+</section>
+
+<section class="tab-view" data-tab="settings" aria-label="تنظیمات">
+    <div class="container">
+        <div class="tab-header"><h1>تنظیمات</h1><p>مدیریت تصاویر و وضعیت انتشار</p></div>
+        <div class="section-block">
+            <h2 class="block-title">تصاویر گیم‌نت</h2>
+            <div class="photo-upload" id="photoUpload" tabindex="0" role="button" aria-label="آپلود تصویر">
+                <span class="photo-upload__icon">📸</span>
+                <p>برای آپلود کلیک کنید یا عکس را اینجا رها کنید</p>
+                <span class="photo-upload__hint">حداکثر ۵ عکس</span>
+                <input type="file" accept="image/*" multiple hidden id="photoInput">
+            </div>
+            <div class="photo-grid" id="photoGrid"></div>
+        </div>
+        <div class="section-block">
+            <h2 class="block-title">وضعیت انتشار</h2>
+            <div class="check-row" style="justify-content:space-between;cursor:default;">
+                <div>
+                    <strong>انتشار گیم‌نت</strong>
+                    <span class="hint">اگر خاموش باشد، گیم‌نت شما در نتایج جستجو نمایش داده نمی‌شود.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="publishToggle">
+                    <span class="switch__slider"></span>
+                </label>
+            </div>
+        </div>
+        <div class="section-block">
+            <button type="button" class="btn btn--ghost" style="width:100%" id="previewBtnSettings">👁️ پیش‌نمایش صفحه عمومی</button>
+        </div>
+        <div class="section-block danger-block">
+            <h2 class="block-title danger">منطقه خطر</h2>
+            <button type="button" class="btn btn--danger" style="width:100%" id="logoutBtn">🚪 خروج از حساب</button>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<nav class="nav" role="navigation" aria-label="ناوبری اصلی">
+    <a href="#dashboard" data-nav="dashboard" class="active"><span class="nav__icon">🏠</span><span class="nav__label">داشبورد</span></a>
+    <a href="#info" data-nav="info"><span class="nav__icon">🏢</span><span class="nav__label">اطلاعات</span></a>
+    <a href="#amenities" data-nav="amenities"><span class="nav__icon">⚡</span><span class="nav__label">امکانات</span></a>
+    <a href="#pricing" data-nav="pricing"><span class="nav__icon">💰</span><span class="nav__label">قیمت‌ها</span></a>
+    <a href="#settings" data-nav="settings"><span class="nav__icon">⚙️</span><span class="nav__label">تنظیمات</span></a>
+</nav>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<dialog id="previewDialog" class="preview-dialog">
+    <div class="preview-dialog__inner">
+        <div class="preview-dialog__header">
+            <h3>پیش‌نمایش عمومی</h3>
+            <button type="button" id="closePreviewBtn" aria-label="بستن">✕</button>
+        </div>
+        <div class="preview-dialog__body" id="previewBody"></div>
+    </div>
+</dialog>
+
+<!-- ⭐ داده اولیه از دیتابیس -->
+{{ gamenet_json|json_script:"gamenet-data" }}
+
+<script>
+(function () {
+    'use strict';
+
+    const SAVE_URL = '{% url "panel_save" %}';
+    const CSRF_TOKEN = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+    const MAX_PHOTOS = 5;
+    const DAYS = ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+
+    const AMENITIES = [
+        { key:'ps5',           icon:'🎮', label:'PS5' },
+        { key:'ps4',           icon:'🕹️', label:'PS4' },
+        { key:'pc-gaming',     icon:'💻', label:'کامپیوتر Gaming' },
+        { key:'fast-internet', icon:'⚡', label:'اینترنت پرسرعت' },
+        { key:'vip-room',      icon:'👑', label:'اتاق VIP' },
+        { key:'buffet',        icon:'🍔', label:'بوفه' },
+        { key:'group-play',    icon:'👥', label:'بازی گروهی' },
+        { key:'ventilation',   icon:'🌬️', label:'تهویه مناسب' },
+        { key:'reservation',   icon:'📅', label:'رزرو دستگاه' }
+    ];
+    const LOCATIONS = {
+        'تهران':  { 'تهران':['سعادت‌آباد','ونک','نیاوران','ولنجک','شریعتی','تجریش'], 'کرج':['گوهردشت','مهرشهر','فردیس'] },
+        'البرز':  { 'کرج':['گوهردشت','مهرشهر','فردیس'], 'نظرآباد':['مرکزی'] },
+        'اصفهان': { 'اصفهان':['چهارباغ','سی‌وسه پل','جلفا','میرداماد'] }
+    };
+
+    function makeDefaultDay(name) {
+        return { day:name, is_closed:false, is_24h:false, shifts:[{open:'10:00',close:'23:59'}], note:'' };
+    }
+    const DEFAULT_DATA = {
+        id: null,
+        name:'', description:'', phone:'', address:'', closed_on_public_holidays:false,
+        province:'', city:'', neighborhood:'',
+        amenities:[], computer_count:0, console_count:0,
+        price_pc:0, price_ps5:0, price_ps4:0, price_vip:0,
+        working_hours: DAYS.map(makeDefaultDay),
+        publish:true, photos:[]
+    };
+
+    const state = { data:null, saveTimer:null };
+
+    const $  = (s, r=document) => r.querySelector(s);
+    const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+    const toFa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    const clone = o => JSON.parse(JSON.stringify(o));
+    const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    function el(tag, opts={}) {
+        const n = document.createElement(tag);
+        if (opts.className) n.className = opts.className;
+        if (opts.text != null) n.textContent = opts.text;
+        if (opts.attrs) for (const [k,v] of Object.entries(opts.attrs)) if (v!=null) n.setAttribute(k,v);
+        if (opts.children) opts.children.forEach(c => c && n.appendChild(c));
+        return n;
+    }
+
+    /* ⭐ بارگذاری از دیتابیس */
+    function loadData() {
+        const node = document.getElementById('gamenet-data');
+        if (node) {
+            try {
+                const parsed = JSON.parse(node.textContent);
+                if (parsed && typeof parsed === 'object') {
+                    return { ...clone(DEFAULT_DATA), ...parsed };
+                }
+            } catch (e) { console.error('Failed to parse gamenet-data:', e); }
+        }
+        return clone(DEFAULT_DATA);
+    }
+
+    /* ⭐ ذخیره به دیتابیس (async) */
+    async function persist(silent) {
+        try {
+            const res = await fetch(SAVE_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': CSRF_TOKEN,
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify(state.data),
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const result = await res.json();
+            if (!result.ok) throw new Error(result.error || 'Save failed');
+            if (result.gamenet) {
+                state.data.id = result.gamenet.id;
+            }
+            if (!silent) setSaveStatus('saved');
+            return true;
+        } catch (err) {
+            console.error('Save error:', err);
+            setSaveStatus('error');
+            return false;
+        }
+    }
+
+    function markDirty() {
+        setSaveStatus('saving');
+        clearTimeout(state.saveTimer);
+        state.saveTimer = setTimeout(async () => {
+            const ok = await persist();
+            if (ok) renderDashboard();
+        }, 900);
+    }
+    function setSaveStatus(st) {
+        $$('.save-status, #headerSaveStatus').forEach(n => {
+            n.dataset.status = st;
+            if (st === 'saving') n.textContent = 'در حال ذخیره...';
+            else if (st === 'error') n.textContent = 'خطا';
+            else n.textContent = 'ذخیره شده';
+        });
+    }
+
+    function showToast(msg, type='success') {
+        const stack = $('#toastStack');
+        const icons = { success:'✓', error:'✕', info:'ℹ' };
+        const t = el('div', { className:'toast toast--'+type, children:[
+            el('span', { className:'toast__icon', text:icons[type]||'ℹ' }),
+            el('span', { text:msg })
+        ]});
+        stack.appendChild(t);
+        requestAnimationFrame(() => t.classList.add('is-show'));
+        setTimeout(() => { t.classList.remove('is-show'); setTimeout(() => t.remove(), 260); }, 2800);
+    }
+
+    function switchTab(tab) {
+        $$('.tab-view').forEach(v => v.classList.toggle('active', v.dataset.tab === tab));
+        $$('.header-nav a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === tab));
+        $$('.nav a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === tab));
+        window.scrollTo({ top:0, behavior:'smooth' });
+    }
+    function bindNav() {
+        $$('.header-nav a[data-nav], .nav a[data-nav]').forEach(a => {
+            a.addEventListener('click', e => { e.preventDefault(); switchTab(a.dataset.nav); });
+        });
+        $$('[data-jump]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.jump)));
+    }
+
+    function calcCompletion() {
+        const d = state.data;
+        const checks = [
+            !!d.name, !!d.description, !!d.phone, !!d.address,
+            !!d.province, !!d.city,
+            (d.amenities||[]).length >= 3,
+            (d.computer_count > 0 || d.console_count > 0),
+            (d.price_pc > 0 || d.price_ps5 > 0 || d.price_ps4 > 0 || d.price_vip > 0),
+            (d.photos||[]).length > 0
+        ];
+        return Math.round(checks.filter(Boolean).length / checks.length * 100);
+    }
+    function renderDashboard() {
+        const w = $('#welcomeName');
+        if (w) w.textContent = state.data.name ? 'سلام، ' + state.data.name + ' 👋' : 'سلام 👋';
+        const pct = calcCompletion();
+        $('#completionPercent').textContent = toFa(pct) + '٪';
+        $('#completionFill').style.width = pct + '%';
+        const hint = $('#completionHint');
+        if (pct === 100) hint.textContent = 'پروفایل شما کامل است ✨';
+        else if (pct >= 70) hint.textContent = 'نزدیک به تکمیل! فقط چند قدم باقی مانده.';
+        else hint.textContent = 'برای افزایش دیده شدن، پروفایل خود را کامل کنید';
+    }
+
+    function fillProvinces() {
+        const p = $('#field-province');
+        Object.keys(LOCATIONS).forEach(prov => p.appendChild(el('option', { text:prov, attrs:{ value:prov } })));
+    }
+    function onProvinceChange() {
+        const prov = $('#field-province').value;
+        const citySel = $('#field-city'), neighSel = $('#field-neighborhood');
+        citySel.innerHTML = '<option value="">انتخاب کنید</option>';
+        neighSel.innerHTML = '<option value="">انتخاب کنید</option>';
+        neighSel.disabled = true;
+        state.data.province = prov; state.data.city = ''; state.data.neighborhood = '';
+        markDirty();
+        if (!prov || !LOCATIONS[prov]) { citySel.disabled = true; return; }
+        citySel.disabled = false;
+        Object.keys(LOCATIONS[prov]).forEach(c => citySel.appendChild(el('option', { text:c, attrs:{ value:c } })));
+    }
+    function onCityChange() {
+        const prov = $('#field-province').value, city = $('#field-city').value;
+        const neighSel = $('#field-neighborhood');
+        neighSel.innerHTML = '<option value="">انتخاب کنید</option>';
+        state.data.city = city; state.data.neighborhood = '';
+        markDirty();
+        if (!prov || !city || !LOCATIONS[prov] || !LOCATIONS[prov][city]) { neighSel.disabled = true; return; }
+        neighSel.disabled = false;
+        LOCATIONS[prov][city].forEach(n => neighSel.appendChild(el('option', { text:n, attrs:{ value:n } })));
+    }
+    function hydrateInfo() {
+        const d = state.data;
+        ['name','description','phone','address'].forEach(k => {
+            const inp = $(`[data-field="${k}"]`);
+            if (inp && d[k] != null) inp.value = d[k];
+        });
+        const chk = $('[data-field="closed_on_public_holidays"]');
+        if (chk) chk.checked = !!d.closed_on_public_holidays;
+
+        if (d.province) {
+            const provEl = $('#field-province');
+            provEl.value = d.province;
+            const citySel = $('#field-city');
+            if (LOCATIONS[d.province]) {
+                citySel.innerHTML = '<option value="">انتخاب کنید</option>';
+                citySel.disabled = false;
+                Object.keys(LOCATIONS[d.province]).forEach(c => citySel.appendChild(el('option', { text:c, attrs:{ value:c } })));
+                if (d.city) {
+                    citySel.value = d.city;
+                    const neighSel = $('#field-neighborhood');
+                    if (LOCATIONS[d.province][d.city]) {
+                        neighSel.innerHTML = '<option value="">انتخاب کنید</option>';
+                        neighSel.disabled = false;
+                        LOCATIONS[d.province][d.city].forEach(n => neighSel.appendChild(el('option', { text:n, attrs:{ value:n } })));
+                        if (d.neighborhood) neighSel.value = d.neighborhood;
+                    }
+                }
+            }
+        }
+        const desc = $('#field-description');
+        if (desc) $('[data-count="description"]').textContent = toFa(desc.value.length);
+    }
+    function bindInfo() {
+        ['name','description','phone','address'].forEach(k => {
+            const inp = $(`[data-field="${k}"]`);
+            if (!inp) return;
+            inp.addEventListener('input', () => {
+                state.data[k] = inp.value;
+                if (k === 'description') $('[data-count="description"]').textContent = toFa(inp.value.length);
+                markDirty();
+            });
+        });
+        $('#field-closed-holidays').addEventListener('change', e => {
+            state.data.closed_on_public_holidays = e.target.checked;
+            markDirty();
+        });
+        $('#field-province').addEventListener('change', onProvinceChange);
+        $('#field-city').addEventListener('change', onCityChange);
+        $('#field-neighborhood').addEventListener('change', e => {
+            state.data.neighborhood = e.target.value; markDirty();
+        });
+
+        $('#infoForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const req = ['name','phone','address','province','city'];
+            let missing = false;
+            req.forEach(k => {
+                const inp = $(`[data-field="${k}"]`);
+                if (!inp || !inp.value.trim()) { if (inp) inp.focus(); missing = true; }
+            });
+            if (missing) return showToast('لطفا فیلدهای الزامی را تکمیل کنید.', 'error');
+            const ok = await persist(true);
+            if (ok) { setSaveStatus('saved'); renderDashboard(); showToast('اطلاعات ذخیره شد.', 'success'); }
+            else showToast('خطا در ذخیره. دوباره تلاش کنید.', 'error');
+        });
+    }
+
+    function buildAmenities() {
+        const wrap = $('#amenitiesGrid');
+        wrap.innerHTML = '';
+        AMENITIES.forEach(a => {
+            const active = (state.data.amenities||[]).includes(a.key);
+            const btn = el('button', { className:'amenity-toggle' + (active ? ' is-active' : ''), attrs:{ type:'button', 'aria-pressed':String(active) } });
+            btn.appendChild(el('span', { className:'amenity-toggle__icon', text:a.icon }));
+            btn.appendChild(el('span', { text:a.label }));
+            btn.addEventListener('click', () => {
+                const i = state.data.amenities.indexOf(a.key);
+                if (i > -1) state.data.amenities.splice(i, 1);
+                else state.data.amenities.push(a.key);
+                btn.classList.toggle('is-active');
+                btn.setAttribute('aria-pressed', String(state.data.amenities.includes(a.key)));
+                markDirty();
+            });
+            wrap.appendChild(btn);
+        });
+    }
+    function updateCounters() {
+        $$('[data-counter-value]').forEach(n => {
+            n.textContent = toFa(state.data[n.dataset.counterValue] || 0);
+        });
+    }
+    function bindCounters() {
+        $$('[data-counter]').forEach(btn => btn.addEventListener('click', () => {
+            const key = btn.dataset.counter, delta = parseInt(btn.dataset.delta, 10);
+            const cur = state.data[key] || 0;
+            const next = Math.max(0, Math.min(999, cur + delta));
+            if (next === cur) return;
+            state.data[key] = next; updateCounters(); markDirty();
+        }));
+    }
+
+    function hydratePricing() {
+        $$('[data-price]').forEach(inp => {
+            const v = state.data[inp.dataset.price];
+            if (v > 0) inp.value = v;
+        });
+    }
+    function bindPricingInputs() {
+        $$('[data-price]').forEach(inp => inp.addEventListener('input', () => {
+            state.data[inp.dataset.price] = parseInt(inp.value, 10) || 0;
+            markDirty();
+        }));
+    }
+
+    function buildHours() {
+        const wrap = $('#hoursList');
+        wrap.innerHTML = '';
+        state.data.working_hours.forEach((day, i) => {
+            const box = el('div', { className:'hours-day', attrs:{ 'data-day-index':i } });
+            const header = el('div', { className:'hours-day__header' });
+            header.appendChild(el('span', { className:'hours-day__name', text: day.day }));
+
+            const toggles = el('div', { className:'hours-day__toggles' });
+            const closedLbl = el('label', { className: day.is_closed ? 'is-active' : '' });
+            const closedCb = el('input', { attrs:{ type:'checkbox' } });
+            closedCb.checked = !!day.is_closed;
+            closedLbl.appendChild(closedCb);
+            closedLbl.appendChild(el('span', { text:'تعطیل' }));
+
+            const h24Lbl = el('label', { className: day.is_24h ? 'is-active' : '' });
+            const h24Cb = el('input', { attrs:{ type:'checkbox' } });
+            h24Cb.checked = !!day.is_24h;
+            h24Lbl.appendChild(h24Cb);
+            h24Lbl.appendChild(el('span', { text:'۲۴ ساعته' }));
+
+            toggles.appendChild(closedLbl);
+            toggles.appendChild(h24Lbl);
+            header.appendChild(toggles);
+            box.appendChild(header);
+
+            const shiftsWrap = el('div', { className:'hours-day__shifts' });
+            box.appendChild(shiftsWrap);
+
+            const noteInp = el('input', { className:'hours-day__note', attrs:{ type:'text', placeholder:'توضیح اختیاری (مثلا بین دو شیفت بسته)' } });
+            noteInp.value = day.note || '';
+            noteInp.addEventListener('input', () => { day.note = noteInp.value; markDirty(); });
+            box.appendChild(noteInp);
+
+            function syncVisibility() {
+                const hidden = day.is_closed || day.is_24h;
+                shiftsWrap.style.display = hidden ? 'none' : 'flex';
+                if (hidden) shiftsWrap.innerHTML = '';
+                else renderShifts();
+                closedLbl.classList.toggle('is-active', day.is_closed);
+                h24Lbl.classList.toggle('is-active', day.is_24h);
+            }
+            function renderShifts() {
+                shiftsWrap.innerHTML = '';
+                day.shifts.forEach((sh, si) => {
+                    const row = el('div', { className:'shift-row' });
+                    const openInp = el('input', { attrs:{ type:'time' } });
+                    openInp.value = sh.open;
+                    openInp.addEventListener('input', () => { sh.open = openInp.value; markDirty(); });
+                    const closeInp = el('input', { attrs:{ type:'time' } });
+                    closeInp.value = sh.close;
+                    closeInp.addEventListener('input', () => { sh.close = closeInp.value; markDirty(); });
+                    const rem = el('button', { attrs:{ type:'button', 'aria-label':'حذف شیفت' }, text:'✕' });
+                    rem.addEventListener('click', () => {
+                        day.shifts.splice(si, 1);
+                        if (day.shifts.length === 0) day.shifts.push({ open:'10:00', close:'23:59' });
+                        markDirty(); renderShifts();
+                    });
+                    row.appendChild(openInp);
+                    row.appendChild(el('span', { text:'تا' }));
+                    row.appendChild(closeInp);
+                    row.appendChild(rem);
+                    shiftsWrap.appendChild(row);
+                });
+                const addBtn = el('button', { className:'add-shift-btn', attrs:{ type:'button' }, text:'+ افزودن شیفت' });
+                addBtn.addEventListener('click', () => {
+                    day.shifts.push({ open:'10:00', close:'23:59' });
+                    markDirty(); renderShifts();
+                });
+                shiftsWrap.appendChild(addBtn);
+            }
+
+            closedCb.addEventListener('change', () => {
+                day.is_closed = closedCb.checked;
+                if (day.is_closed) { day.is_24h = false; h24Cb.checked = false; }
+                markDirty(); syncVisibility();
+            });
+            h24Cb.addEventListener('change', () => {
+                day.is_24h = h24Cb.checked;
+                if (day.is_24h) { day.is_closed = false; closedCb.checked = false; }
+                markDirty(); syncVisibility();
+            });
+
+            syncVisibility();
+            wrap.appendChild(box);
+        });
+    }
+
+    function renderPhotos() {
+        const grid = $('#photoGrid');
+        grid.innerHTML = '';
+        (state.data.photos||[]).forEach((p, i) => {
+            const t = el('div', { className:'photo-thumb' });
+            t.appendChild(el('span', { text: p.icon || '🖼️' }));
+            const rm = el('button', { className:'photo-thumb__remove', attrs:{ type:'button', 'aria-label':'حذف' }, text:'✕' });
+            rm.addEventListener('click', () => { state.data.photos.splice(i, 1); renderPhotos(); markDirty(); });
+            t.appendChild(rm);
+            grid.appendChild(t);
+        });
+    }
+    function addMockPhotos(count) {
+        const icons = ['🖼️','🎮','🎯','🕹️','🎨'];
+        for (let i = 0; i < count; i++) {
+            if (state.data.photos.length >= MAX_PHOTOS) break;
+            state.data.photos.push({ url:'', icon: icons[state.data.photos.length % icons.length] });
+        }
+        renderPhotos(); markDirty();
+    }
+    function bindPhotos() {
+        const up = $('#photoUpload'), inp = $('#photoInput');
+        up.addEventListener('click', () => inp.click());
+        up.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
+        up.addEventListener('dragover', e => { e.preventDefault(); up.classList.add('is-dragover'); });
+        up.addEventListener('dragleave', () => up.classList.remove('is-dragover'));
+        up.addEventListener('drop', e => {
+            e.preventDefault(); up.classList.remove('is-dragover');
+            const cnt = Math.min(e.dataTransfer.files.length || 1, MAX_PHOTOS);
+            addMockPhotos(cnt);
+            showToast(toFa(cnt) + ' تصویر اضافه شد.', 'success');
+        });
+        inp.addEventListener('change', () => {
+            const remaining = MAX_PHOTOS - state.data.photos.length;
+            const cnt = Math.min(inp.files.length, remaining);
+            if (cnt <= 0) return showToast('حداکثر ' + toFa(MAX_PHOTOS) + ' تصویر مجاز است.', 'error');
+            addMockPhotos(cnt);
+            showToast(toFa(cnt) + ' تصویر اضافه شد.', 'success');
+            inp.value = '';
+        });
+    }
+
+    function hydratePublish() { $('#publishToggle').checked = state.data.publish !== false; }
+    function bindPublish() {
+        $('#publishToggle').addEventListener('change', async e => {
+            state.data.publish = e.target.checked;
+            markDirty();
+            showToast(e.target.checked ? 'گیم‌نت منتشر شد.' : 'انتشار غیرفعال شد.', e.target.checked ? 'success' : 'info');
+        });
+    }
+
+    function bindLogout() {
+        $('#logoutBtn').addEventListener('click', () => showToast('در حال خروج...', 'info'));
+    }
+
+    function renderPreview() {
+        const d = state.data;
+        const body = $('#previewBody');
+        const chips = (d.amenities||[]).slice(0, 4).map(k => {
+            const m = AMENITIES.find(a => a.key === k);
+            return `<span class="public-card__chip">${escapeHtml(m ? m.label : k)}</span>`;
+        }).join('');
+        const prices = [d.price_pc, d.price_ps5, d.price_ps4, d.price_vip].filter(p => p > 0);
+        const priceText = prices.length
+            ? 'از ' + toFa(Math.min(...prices).toLocaleString('en-US')) + ' تومان'
+            : 'قیمت تعیین نشده';
+        const notice = d.closed_on_public_holidays
+            ? '<div class="public-card__notice">⚠️ در روزهای تعطیل تقویم مغازه بسته است.</div>' : '';
+        body.innerHTML = `
+            <div class="public-card">
+                <div class="public-card__media">
+                    <span aria-hidden="true">🎮</span>
+                    <span class="public-card__status">${d.publish !== false ? 'منتشر شده' : 'منتشر نشده'}</span>
+                </div>
+                <div class="public-card__body">
+                    <h3 class="public-card__name">${escapeHtml(d.name || 'نام گیم‌نت')}</h3>
+                    <div class="public-card__meta">📍 ${escapeHtml((d.neighborhood||'—') + '، ' + (d.city||'—'))}</div>
+                    <div class="public-card__address">${escapeHtml(d.address || 'آدرس وارد نشده')}</div>
+                    <div class="public-card__chips">${chips || '<span class="public-card__chip">امکاناتی ثبت نشده</span>'}</div>
+                    ${notice}
+                    <div class="public-card__footer">
+                        <span class="public-card__price">${priceText}</span>
+                        <span style="font-size:.78rem;color:rgba(255,255,255,.55)">📞 ${escapeHtml(d.phone || '—')}</span>
+                    </div>
+                </div>
+            </div>`;
+    }
+    function openPreview() {
+        renderPreview();
+        const dlg = $('#previewDialog');
+        if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    }
+    function closePreview() {
+        const dlg = $('#previewDialog');
+        if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
+    }
+    function bindPreview() {
+        $('#previewBtnDash').addEventListener('click', openPreview);
+        $('#previewBtnSettings').addEventListener('click', openPreview);
+        $('#closePreviewBtn').addEventListener('click', closePreview);
+        $('#previewDialog').addEventListener('click', e => {
+            if (e.target.id === 'previewDialog') closePreview();
+        });
+    }
+
+    function bindSaveButtons() {
+        $('#saveAmenitiesBtn').addEventListener('click', async () => {
+            const ok = await persist(true);
+            if (ok) { setSaveStatus('saved'); renderDashboard(); showToast('امکانات ذخیره شد.', 'success'); }
+            else showToast('خطا در ذخیره.', 'error');
+        });
+        $('#savePricingBtn').addEventListener('click', async () => {
+            const ok = await persist(true);
+            if (ok) { setSaveStatus('saved'); renderDashboard(); showToast('قیمت‌ها و ساعات ذخیره شد.', 'success'); }
+            else showToast('خطا در ذخیره.', 'error');
+        });
+    }
+
+    function init() {
+        state.data = loadData();
+        if (!Array.isArray(state.data.working_hours) || state.data.working_hours.length !== 7) {
+            state.data.working_hours = DAYS.map(makeDefaultDay);
+        }
+        if (!Array.isArray(state.data.amenities)) state.data.amenities = [];
+        if (!Array.isArray(state.data.photos)) state.data.photos = [];
+
+        fillProvinces();
+        hydrateInfo();
+        buildAmenities();
+        updateCounters();
+        hydratePricing();
+        buildHours();
+        hydratePublish();
+        renderPhotos();
+        renderDashboard();
+
+        bindNav();
+        bindInfo();
+        bindCounters();
+        bindPricingInputs();
+        bindPhotos();
+        bindPublish();
+        bindLogout();
+        bindPreview();
+        bindSaveButtons();
+
+        setSaveStatus('saved');
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+})();
+</script>
+
+</body>
+</html>
