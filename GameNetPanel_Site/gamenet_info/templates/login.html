@@ -115,6 +115,25 @@
             color: rgba(255, 255, 255, 0.72);
         }
 
+        .home-footer {
+            display: inline-block;
+            margin-bottom: 18px;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #cbb8ff;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            transition: color 160ms ease, background 160ms ease;
+        }
+
+        .home-footer:hover {
+            color: #e0d4ff;
+            background: rgba(255, 255, 255, 0.10);
+        }
+
         .auth-footer a {
             color: #cbb8ff;
             font-weight: 700;
@@ -124,54 +143,57 @@
         .auth-footer a:hover {
             color: #e0d4ff;
         }
+
     </style>
 </head>
 <body>
 
-    <div class="auth-page">
-        <div class="auth-card">
 
-            <div class="auth-card__header">
-                <h1>🎮 ورود به پنل</h1>
-                <p>نام کاربری و رمز عبورت رو وارد کن</p>
+<div class="auth-page">
+    <div class="auth-card">
+
+        <a class="home-footer" href="/">خانه</a>
+
+        <div class="auth-card__header">
+            <h1>🎮 ورود به پنل</h1>
+            <p>نام کاربری و رمز عبورت رو وارد کن</p>
+        </div>
+
+        {% if error %}
+            <div class="auth-error">{{ error }}</div>
+        {% endif %}
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="{% if message.tags == 'success' %}auth-success{% else %}auth-error{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" class="auth-form" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="username">نام کاربری</label>
+                <input type="text" id="username" name="username" required autofocus
+                       placeholder="نام کاربری">
             </div>
 
-            {% if error %}
-                <div class="auth-error">{{ error }}</div>
-            {% endif %}
-
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="{% if message.tags == 'success' %}auth-success{% else %}auth-error{% endif %}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            {% endif %}
-
-            <form method="post" class="auth-form" novalidate>
-                {% csrf_token %}
-
-                <div class="form-group">
-                    <label for="username">نام کاربری</label>
-                    <input type="text" id="username" name="username" required autofocus
-                           placeholder="نام کاربری">
-                </div>
-
-                <div class="form-group">
-                    <label for="password">رمز عبور</label>
-                    <input type="password" id="password" name="password" required
-                           placeholder="رمز عبور">
-                </div>
-
-                <button type="submit" class="btn btn--primary">ورود</button>
-            </form>
-
-            <div class="auth-footer">
-                حساب نداری؟ <a href="{% url 'register_gamenet' %}">ثبت‌نام کن</a>
+            <div class="form-group">
+                <label for="password">رمز عبور</label>
+                <input type="password" id="password" name="password" required
+                       placeholder="رمز عبور">
             </div>
 
+            <button type="submit" class="btn btn--primary">ورود</button>
+        </form>
+
+        <div class="auth-footer">
+            حساب نداری؟ <a href="{% url 'register_gamenet' %}">ثبت‌نام کن</a>
         </div>
     </div>
+</div>
 
 </body>
 </html>
