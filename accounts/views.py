@@ -6,11 +6,11 @@ from django.contrib import messages
 # Create your views here.
 
 def home(request):
-    if request.user.is_authenticated:
-        user = User.objects.get(id=request.user.id)
-        context = {'user': user}
-        return render(request, 'index.html', context)
-    return render(request, 'register.html')
+    # if request.user.is_authenticated:
+    #     user = User.objects.get(id=request.user.id)
+    #     context = {'user': user}
+        return render(request, 'index.html')
+    # return render(request, 'register.html')
 
 def products(request):
     return render(request, 'products.html')
@@ -62,4 +62,4 @@ def user_login(request):
 def user_logout(request):
     logout(request)
     messages.success(request, 'User logged out')
-    return redirect('accounts:home')
+    return redirect('account:home')

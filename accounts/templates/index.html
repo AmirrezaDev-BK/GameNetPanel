@@ -246,16 +246,17 @@
         <span class="logo">🛍️ فروشگاه من</span>
         <div class="list_head">
             <a href="/">خانه</a>
+            {% if user.is_authenticated %}
             <a href="{% url 'blog:addpost' %}">add post</a>
-
-            <!-- کلاس active مشخص می‌کند کاربر در این صفحه است -->
-            <a href="/products" class="active">محصولات</a>
-            {% if user %}
-            {{ user }}
-           {{ user.name }} welcome
+            <a href="{% url 'account:logout' %}">خروج</a>
+            {{ user }} welcome
             {% else %}
             <a href="/register">ثبت‌نام</a>
             {% endif %}
+
+            <a href="/products" class="active">محصولات</a>
+
+
 
         </div>
     </nav>
