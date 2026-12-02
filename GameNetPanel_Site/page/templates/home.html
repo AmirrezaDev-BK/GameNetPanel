@@ -12,7 +12,7 @@
 
     <style>
         /* ============================================================
-           استایل‌های اختصاصی لوگو (چون تو style.css نبود)
+           استایل‌های اختصاصی لوگو
            ============================================================ */
         .logo {
             display: inline-flex;
@@ -22,7 +22,7 @@
         }
 
         .logo__img {
-            height: 38px; /* ارتفاع لوگو در دسکتاپ */
+            height: 38px;
             width: auto;
             display: block;
             object-fit: contain;
@@ -44,14 +44,77 @@
             margin-bottom: 2px;
         }
 
-        /* کوچک‌تر شدن لوگو در موبایل */
+        /* ============================================================
+           دکمه تغییر تم — رسپانسیو
+           ============================================================ */
+        .theme-toggle {
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            line-height: 1;
+            background: var(--surface-dark-hover, #f9fafb);
+            color: var(--color-text-main, #1f2333);
+            border: 1px solid var(--border-dark, #e5e7eb);
+            border-radius: 50%;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.2s ease, background 0.3s ease, border-color 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.08) rotate(15deg);
+            border-color: var(--color-violet, #7955e8);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        /* ============================================================
+           چیدمان هدر — دکمه تم در موبایل همیشه دیده بشه
+           ============================================================ */
+        .header__inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .header__actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-inline-start: auto;
+        }
+
+        /* ============================================================
+           ریسپانسیو — موبایل
+           ============================================================ */
         @media (max-width: 767px) {
             .logo__img {
                 height: 30px;
             }
 
             .logo__text {
-                display: none; /* فقط لوگو، بدون متن */
+                display: none;
+            }
+
+            .theme-toggle {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .theme-toggle {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
             }
         }
     </style>
@@ -68,14 +131,24 @@
             <span class="logo__text">Game Net Panel</span>
         </a>
 
-        <!-- ناوبری دسکتاپ -->
-        <nav class="header-nav" aria-label="ناوبری اصلی">
-            <a href="#features">ویژگی‌ها</a>
-            <a href="#owners">صاحبان گیم نت</a>
-            <a href="{% url 'search' %}">کاربران</a>
-            <a href="{% url 'login' %}" class="btn btn--primary btn--sm">ورود</a>
-            <a href="{% url 'register_gamenet' %}" class="btn btn--outline btn--sm">ثبت‌نام</a>
-        </nav>
+        <!-- دکمه تغییر تم + ناوبری -->
+        <div class="header__actions">
+
+            <!-- دکمه تغییر تم -->
+            <button id="themeToggle" class="theme-toggle" type="button"
+                    aria-label="تغییر تم تاریک/روشن" title="تغییر تم">
+                <span id="themeIcon" aria-hidden="true">🌙</span>
+            </button>
+
+            <!-- ناوبری دسکتاپ -->
+            <nav class="header-nav" aria-label="ناوبری اصلی">
+                <a href="#features">ویژگی‌ها</a>
+                <a href="#owners">صاحبان گیم نت</a>
+                <a href="{% url 'search' %}">کاربران</a>
+                <a href="{% url 'login' %}" class="btn btn--primary btn--sm">ورود</a>
+                <a href="{% url 'register_gamenet' %}" class="btn btn--outline btn--sm">ثبت‌نام</a>
+            </nav>
+        </div>
     </div>
 </header>
 
@@ -201,6 +274,29 @@
     </a>
 
 </nav>
+
+<!-- ===== اسکریپت تغییر تم ===== -->
+<script>
+    (function () {
+        const html = document.documentElement;
+        const btn = document.getElementById('themeToggle');
+        const icon = document.getElementById('themeIcon');
+
+        function applyTheme(theme) {
+            html.setAttribute('data-theme', theme);
+            icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('theme', theme);
+        }
+
+        // اعمال تم ذخیره‌شده یا پیش‌فرض روشن
+        applyTheme(localStorage.getItem('theme') || 'light');
+
+        btn.addEventListener('click', () => {
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+        });
+    })();
+</script>
 
 </body>
 </html>
