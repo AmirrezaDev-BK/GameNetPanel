@@ -3,10 +3,15 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#7955e8">
     <title>خروج | Game Net Panel</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
     <style>
+        /* ============================================================
+           صفحه خروج — سازگار با تم روشن/تاریک
+           ============================================================ */
         .logout-page {
             min-height: 100vh;
             display: flex;
@@ -24,8 +29,7 @@
             border: 1px solid var(--border-dark);
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-card);
-            backdrop-filter: blur(12px) saturate(140%);
-            -webkit-backdrop-filter: blur(12px) saturate(140%);
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
 
         .logout-card .icon {
@@ -36,12 +40,12 @@
 
         .logout-card h1 {
             font-size: 1.5rem;
-            color: var(--color-text-white);
+            color: var(--color-text-main);
             margin-bottom: 10px;
         }
 
         .logout-card p {
-            color: rgba(255, 255, 255, 0.78);
+            color: var(--color-text-muted);
             font-size: 0.95rem;
             margin-bottom: 26px;
         }
