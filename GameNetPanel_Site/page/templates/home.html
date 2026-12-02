@@ -1,7 +1,7 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#7955e8">
@@ -9,14 +9,66 @@
     <meta name="description"
           content="پنل یکپارچه مدیریت گیم نت ها - مناسب گیم نت های شلوغ. مدیریت دستگاه‌ها، بوفه، جستجوی گیم نت و امتیازدهی.">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        /* ============================================================
+           استایل‌های اختصاصی لوگو (چون تو style.css نبود)
+           ============================================================ */
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .logo__img {
+            height: 38px; /* ارتفاع لوگو در دسکتاپ */
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        .logo__text {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #111111;
+            white-space: nowrap;
+        }
+
+        /* لوگو داخل منوی پایین موبایل */
+        .nav__logo {
+            width: 26px;
+            height: 26px;
+            object-fit: contain;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* کوچک‌تر شدن لوگو در موبایل */
+        @media (max-width: 767px) {
+            .logo__img {
+                height: 30px;
+            }
+
+            .logo__text {
+                display: none; /* فقط لوگو، بدون متن */
+            }
+        }
+    </style>
 </head>
 <body>
 
 <!-- ===== Header ===== -->
 <header class="header">
     <div class="container header__inner">
-        <a href="/" class="logo">🎮 Game Net Panel</a>
 
+        <!-- لوگو + نام برند -->
+        <a href="/" class="logo" aria-label="Game Net Panel — صفحه اصلی">
+            <img src="{% static 'photo/LOGO2.png' %}" alt="لوگو Game Net Panel" class="logo__img">
+            <span class="logo__text">Game Net Panel</span>
+        </a>
+
+        <!-- ناوبری دسکتاپ -->
         <nav class="header-nav" aria-label="ناوبری اصلی">
             <a href="#features">ویژگی‌ها</a>
             <a href="#owners">صاحبان گیم نت</a>
@@ -38,7 +90,7 @@
             </p>
             <div class="hero__actions">
                 <a href="{% url 'register_gamenet' %}" class="btn btn--primary">شروع کنید</a>
-                <a href="{% url 'login' %}" class="btn btn--primary btn--sm">ورود</a>
+                <a href="{% url 'login' %}" class="btn btn--outline">ورود</a>
             </div>
         </div>
     </section>
@@ -127,22 +179,27 @@
 
 <!-- ===== Mobile Bottom Navigation ===== -->
 <nav class="nav" aria-label="ناوبری موبایل">
+
     <a href="/">
         <span class="nav__icon" aria-hidden="true">🏠</span>
         <span class="nav__label">خانه</span>
     </a>
+
     <a href="#features">
         <span class="nav__icon" aria-hidden="true">✨</span>
         <span class="nav__label">ویژگی‌ها</span>
     </a>
+
     <a href="{% url 'login' %}">
         <span class="nav__icon" aria-hidden="true">🔑</span>
         <span class="nav__label">ورود</span>
     </a>
+
     <a href="{% url 'register_gamenet' %}" class="nav__cta">
-        <span class="nav__icon" aria-hidden="true">🚀</span>
+        <img src="{% static 'photo/LOGO2.png' %}" alt="" class="nav__logo">
         <span class="nav__label">شروع</span>
     </a>
+
 </nav>
 
 </body>
