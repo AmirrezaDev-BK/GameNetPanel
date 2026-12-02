@@ -18,8 +18,36 @@
             align-items: center;
             justify-content: center;
             padding: 40px 20px;
+            position: relative;
         }
 
+        /* ----- دکمه تغییر تم (گوشه بالا چپ) ----- */
+        .logout-theme-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--color-text-main);
+            background: var(--surface-dark-hover);
+            border: 1px solid var(--border-dark);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+            z-index: 10;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .logout-theme-btn:hover {
+            transform: scale(1.08) rotate(15deg);
+            border-color: var(--color-violet);
+        }
+
+        /* ----- کارت اصلی ----- */
         .logout-card {
             max-width: 420px;
             width: 100%;
@@ -32,6 +60,20 @@
             transition: background 0.3s ease, border-color 0.3s ease;
         }
 
+        /* ----- لوگو ----- */
+        .logout-logo {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+
+        .logout-logo img {
+            height: 60px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        /* ----- آیکون خروج ----- */
         .logout-card .icon {
             font-size: 3.5rem;
             margin-bottom: 16px;
@@ -50,6 +92,7 @@
             margin-bottom: 26px;
         }
 
+        /* ----- دکمه‌ها ----- */
         .logout-actions {
             display: flex;
             gap: 12px;
@@ -61,13 +104,24 @@
             min-width: 120px;
         }
 
+        /* ----- موبایل ----- */
         @media (max-width: 480px) {
             .logout-card {
                 padding: 30px 20px;
             }
 
+            .logout-logo img {
+                height: 50px;
+            }
+
             .logout-card h1 {
                 font-size: 1.25rem;
+            }
+
+            .logout-theme-btn {
+                width: 38px;
+                height: 38px;
+                font-size: 1.05rem;
             }
         }
     </style>
@@ -75,17 +129,55 @@
 <body>
 
 <div class="logout-page">
+
+    {# دکمه تغییر تم #}
+    <button class="logout-theme-btn" id="themeToggle" type="button"
+            aria-label="تغییر تم تاریک/روشن" title="تغییر تم">
+        <span id="themeIcon">☾</span>
+    </button>
+
     <div class="logout-card">
+
+        {# لوگو #}
+        <div class="logout-logo">
+            <img src="{% static 'photo/LOGO2.png' %}" alt="لوگو Game Net Panel">
+        </div>
+
+        {# آیکون + عنوان #}
         <div class="icon">🚪</div>
         <h1>خروج از پنل</h1>
         <p>آیا مطمئنی می‌خوای خارج بشی؟</p>
 
+        {# دکمه‌های انصراف و خروج #}
         <div class="logout-actions">
             <a href="{% url 'panel_dashboard' %}" class="btn btn--outline">انصراف</a>
             <a href="{% url 'logout_confirm' %}" class="btn btn--primary">بله، خروج</a>
         </div>
     </div>
 </div>
+
+{# اسکریپت تغییر تم #}
+<script>
+    (function () {
+        const html = document.documentElement;
+        const btn = document.getElementById('themeToggle');
+        const icon = document.getElementById('themeIcon');
+
+        function applyTheme(theme) {
+            html.setAttribute('data-theme', theme);
+            icon.textContent = theme === 'dark' ? '☀' : '☾';
+            localStorage.setItem('theme', theme);
+        }
+
+        // اعمال تم ذخیره‌شده (پیش‌فرض روشن)
+        applyTheme(localStorage.getItem('theme') || 'light');
+
+        btn.addEventListener('click', () => {
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+        });
+    })();
+</script>
 
 </body>
 </html>

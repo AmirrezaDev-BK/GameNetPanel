@@ -13,9 +13,37 @@
            صفحه ثبت‌نام — سازگار با تم روشن/تاریک
            ============================================================ */
         .form-page {
-            padding-block: 48px 72px;
+            padding-block: 32px 72px;
+            position: relative;
         }
 
+        /* ----- دکمه تغییر تم (گوشه بالا چپ) ----- */
+        .form-theme-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--color-text-main);
+            background: var(--surface-dark-hover);
+            border: 1px solid var(--border-dark);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+            z-index: 100;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .form-theme-btn:hover {
+            transform: scale(1.08) rotate(15deg);
+            border-color: var(--color-violet);
+        }
+
+        /* ----- کارت اصلی ----- */
         .form-card {
             max-width: 760px;
             margin-inline: auto;
@@ -27,6 +55,20 @@
             transition: background 0.3s ease, border-color 0.3s ease;
         }
 
+        /* ----- لوگو ----- */
+        .form-logo {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .form-logo img {
+            height: 60px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        /* ----- عنوان ----- */
         .form-card__header {
             text-align: center;
             margin-bottom: 28px;
@@ -43,6 +85,7 @@
             font-size: 0.95rem;
         }
 
+        /* ----- عنوان بخش‌ها ----- */
         .form-section-title {
             grid-column: 1 / -1;
             margin-top: 8px;
@@ -53,6 +96,7 @@
             border-bottom: 1px solid var(--border-dark);
         }
 
+        /* ----- گرید فرم ----- */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -80,6 +124,7 @@
             margin-right: 2px;
         }
 
+        /* ----- ورودی‌ها ----- */
         .form-group input[type="text"],
         .form-group input[type="tel"],
         .form-group input[type="time"],
@@ -112,7 +157,7 @@
             box-shadow: 0 0 0 3px rgba(121, 85, 232, 0.22);
         }
 
-        /* متن منوی کشویی — همیشه تیره روی پس‌زمینه سفید */
+        /* منوی کشویی همیشه تیره روی سفید */
         .form-group select option {
             color: #111111;
             background: #ffffff;
@@ -157,6 +202,7 @@
             cursor: pointer;
         }
 
+        /* ----- دکمه ارسال ----- */
         .form-actions {
             display: flex;
             justify-content: center;
@@ -200,6 +246,7 @@
             border-color: rgba(220, 53, 69, 0.45);
         }
 
+        /* ----- موبایل ----- */
         @media (max-width: 640px) {
             .form-card {
                 padding: 26px 18px;
@@ -209,12 +256,32 @@
                 grid-template-columns: 1fr;
                 gap: 14px;
             }
+
+            .form-logo img {
+                height: 50px;
+            }
+
+            .form-card__header h1 {
+                font-size: 1.4rem;
+            }
+
+            .form-theme-btn {
+                width: 38px;
+                height: 38px;
+                font-size: 1.05rem;
+            }
         }
     </style>
 </head>
 <body>
 
-<!-- ===== هدر ===== -->
+{# دکمه تغییر تم #}
+<button class="form-theme-btn" id="themeToggle" type="button"
+        aria-label="تغییر تم تاریک/روشن" title="تغییر تم">
+    <span id="themeIcon">☾</span>
+</button>
+
+{# ===== هدر ===== #}
 <header class="header">
     <div class="container header__inner">
         <a href="/" class="logo">🎮 Game Net Panel</a>
@@ -229,11 +296,18 @@
     <div class="container">
         <div class="form-card">
 
+            {# لوگو #}
+            <div class="form-logo">
+                <img src="{% static 'photo/LOGO2.png' %}" alt="لوگو Game Net Panel">
+            </div>
+
+            {# عنوان #}
             <div class="form-card__header">
                 <h1>ثبت گیم‌نت جدید</h1>
                 <p>نام کاربری و رمز عبور برای ورود به پنل + اطلاعات گیم‌نت را وارد کنید.</p>
             </div>
 
+            {# پیام‌ها #}
             {% if messages %}
                 {% for message in messages %}
                     <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-error{% endif %}">
@@ -248,12 +322,13 @@
                 </div>
             {% endif %}
 
+            {# فرم ثبت‌نام #}
             <form method="post" novalidate id="registerForm">
                 {% csrf_token %}
 
                 <div class="form-grid">
 
-                    <!-- ===== اطلاعات ورود ===== -->
+                    {# ----- اطلاعات ورود ----- #}
                     <div class="form-section-title">🔐 اطلاعات ورود (یوزرنیم / پسورد)</div>
 
                     <div class="form-group form-group--full">
@@ -281,7 +356,7 @@
                             <span class="error">{{ form.password2.errors.0 }}</span>{% endif %}
                     </div>
 
-                    <!-- ===== اطلاعات گیم‌نت ===== -->
+                    {# ----- اطلاعات گیم‌نت ----- #}
                     <div class="form-section-title">🎮 مشخصات گیم‌نت</div>
 
                     <div class="form-group form-group--full">
@@ -376,8 +451,29 @@
     ساخته شده با <span>♥</span> برای گیمرها
 </footer>
 
-<!-- ===== اعتبارسنجی سمت فرانت ===== -->
+{# ===== اسکریپت تم + اعتبارسنجی فرم ===== #}
 <script>
+    /* ---------- تغییر تم ---------- */
+    (function () {
+        const html = document.documentElement;
+        const btn = document.getElementById('themeToggle');
+        const icon = document.getElementById('themeIcon');
+
+        function applyTheme(theme) {
+            html.setAttribute('data-theme', theme);
+            icon.textContent = theme === 'dark' ? '☀' : '☾';
+            localStorage.setItem('theme', theme);
+        }
+
+        applyTheme(localStorage.getItem('theme') || 'light');
+
+        btn.addEventListener('click', () => {
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+        });
+    })();
+
+    /* ---------- اعتبارسنجی سمت فرانت ---------- */
     document.addEventListener('DOMContentLoaded', function () {
         const form = document.getElementById('registerForm');
 
