@@ -8,10 +8,10 @@
     <meta name="csrf-token" content="{{ csrf_token }}">
     <title>مدیریت گیم‌نت | {{ gamenet.name }}</title>
 
-    {# استایل اصلی سایت #}
+    {% comment %} استایل اصلی سایت {% endcomment %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
-    {# استایل اختصاصی پنل #}
+    {% comment %} استایل اختصاصی پنل {% endcomment %}
     <link rel="stylesheet" href="{% static 'css/panel.css' %}">
 </head>
 
@@ -19,13 +19,15 @@
 
 <div class="panel" id="app">
 
-    {# ============================================================
+    {% comment %}
+    ============================================================
     سایدبار — منوی اصلی
     در موبایل به کشو تبدیل می‌شود و با دکمه ☰ باز می‌شود.
-    ============================================================ #}
+    ============================================================
+    {% endcomment %}
     <aside class="panel-sidebar" id="sidebar" aria-label="منوی اصلی">
 
-        {# لوگو + نام برند #}
+        {% comment %} لوگو + نام برند {% endcomment %}
         <div class="panel-brand">
             <img src="{% static 'photo/LOGO2.png' %}" alt="لوگوی گیم‌نت">
             <div>
@@ -34,7 +36,7 @@
             </div>
         </div>
 
-        {# آیتم‌های منو #}
+        {% comment %} آیتم‌های منو {% endcomment %}
         <nav class="panel-nav" aria-label="بخش‌های پنل">
 
             <button class="panel-nav__item active" data-tab="dash" type="button">
@@ -69,7 +71,7 @@
 
         </nav>
 
-        {# پایین سایدبار: وضعیت مغازه + دکمه‌ها #}
+        {% comment %} پایین سایدبار: وضعیت مغازه + دکمه‌ها {% endcomment %}
         <div class="panel-sidebar__bottom">
 
             <div class="panel-shop">
@@ -96,15 +98,14 @@
 
     </aside>
 
-    {# لایه تیره پشت منو در موبایل #}
-    <div class="panel-overlay" id="sidebarOverlay"></div>
-
-    {# ============================================================
+    {% comment %}
+    ============================================================
     محتوای اصلی پنل
-    ============================================================ #}
+    ============================================================
+    {% endcomment %}
     <main class="panel-main">
 
-        {# ---------- نوار بالا ---------- #}
+        {% comment %} نوار بالا {% endcomment %}
         <header class="panel-topbar">
 
             <div style="display:flex;align-items:center;gap:10px;min-width:0">
@@ -138,7 +139,7 @@
 
         </header>
 
-        {# ---------- کارت معرفی + درآمد ---------- #}
+        {% comment %} کارت معرفی + درآمد {% endcomment %}
         <section class="panel-hero">
 
             <div>
@@ -180,7 +181,7 @@
 
         </section>
 
-        {# ---------- کارت‌های آمار ---------- #}
+        {% comment %} کارت‌های آمار {% endcomment %}
         <section class="panel-stats">
 
             <div class="panel-stat">
@@ -221,9 +222,11 @@
 
         </section>
 
-        {# ============================================================
+        {% comment %}
+        ============================================================
         تب ۱: داشبورد
-        ============================================================ #}
+        ============================================================
+        {% endcomment %}
         <section class="panel-pane active" id="pane-dash">
 
             <div class="panel-section-head">
@@ -246,7 +249,6 @@
 
                 {% for d in devices %}
                     <article class="panel-device
-
                             {% if d.is_active %}{% if d in busy_devices %}busy{% else %}free{% endif %}{% else %}off{% endif %}"
                              data-name="{{ d.name|lower }}">
 
@@ -320,9 +322,11 @@
 
         </section>
 
-        {# ============================================================
+        {% comment %}
+        ============================================================
         تب ۲: مدیریت دستگاه‌ها
-        ============================================================ #}
+        ============================================================
+        {% endcomment %}
         <section class="panel-pane" id="pane-dev">
 
             <div class="panel-section-head">
@@ -399,7 +403,6 @@
                                 {% endif %}
                             </td>
                             <td>
-                                {# دکمه ویرایش دستگاه #}
                                 <button class="btn btn--primary btn--sm" type="button"
                                         onclick="editDevice(
                                                 {{ d.pk }},
@@ -412,7 +415,6 @@
                                     ویرایش
                                 </button>
 
-                                {# دکمه حذف دستگاه #}
                                 <button class="btn btn--outline btn--sm" type="button"
                                         onclick="delDevice({{ d.pk }})">
                                     حذف
@@ -432,9 +434,11 @@
 
         </section>
 
-        {# ============================================================
+        {% comment %}
+        ============================================================
         تب ۳: دسته‌بندی‌ها
-        ============================================================ #}
+        ============================================================
+        {% endcomment %}
         <section class="panel-pane" id="pane-cat">
 
             <div class="panel-section-head">
@@ -471,7 +475,6 @@
                             <td><strong>{{ c.name }}</strong></td>
                             <td>{{ c.devices.count }}</td>
                             <td>
-                                {# دکمه ویرایش دسته‌بندی #}
                                 <button class="btn btn--primary btn--sm" type="button"
                                         onclick="editCategory(
                                                 {{ c.pk }},
@@ -480,7 +483,6 @@
                                     ویرایش
                                 </button>
 
-                                {# دکمه حذف دسته‌بندی #}
                                 <button class="btn btn--outline btn--sm" type="button"
                                         onclick="delCategory({{ c.pk }})">
                                     حذف
@@ -500,9 +502,11 @@
 
         </section>
 
-        {# ============================================================
+        {% comment %}
+        ============================================================
         تب ۴: کافه و فروشگاه
-        ============================================================ #}
+        ============================================================
+        {% endcomment %}
         <section class="panel-pane" id="pane-prod">
 
             <div class="panel-section-head">
@@ -580,7 +584,6 @@
                                 </button>
                             </td>
                             <td>
-                                {# دکمه ویرایش محصول #}
                                 <button class="btn btn--primary btn--sm" type="button"
                                         onclick="editProduct(
                                                 {{ p.pk }},
@@ -593,7 +596,6 @@
                                     ویرایش
                                 </button>
 
-                                {# دکمه حذف محصول #}
                                 <button class="btn btn--outline btn--sm" type="button"
                                         onclick="delProduct({{ p.pk }})">
                                     حذف
@@ -613,9 +615,11 @@
 
         </section>
 
-        {# ============================================================
+        {% comment %}
+        ============================================================
         تب ۵: مدیریت نشست‌ها
-        ============================================================ #}
+        ============================================================
+        {% endcomment %}
         <section class="panel-pane" id="pane-sess">
 
             <div class="panel-section-head">
@@ -739,9 +743,11 @@
 
         </section>
 
-        {# ============================================================
+        {% comment %}
+        ============================================================
         تب ۶: گزارش مالی
-        ============================================================ #}
+        ============================================================
+        {% endcomment %}
         <section class="panel-pane" id="pane-hist">
 
             <div class="panel-section-head">
@@ -791,9 +797,19 @@
 
 </div>
 
-{# ============================================================
+{% comment %}
+============================================================
+لایه تیره پشت منو در موبایل
+❗ این باید بیرون از .panel باشد تا grid را خراب نکند
+============================================================
+{% endcomment %}
+<div class="panel-overlay" id="sidebarOverlay"></div>
+
+{% comment %}
+============================================================
 مودال — برای جزئیات نشست و ویرایش‌ها
-============================================================ #}
+============================================================
+{% endcomment %}
 <div class="panel-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="panel-modal__box">
         <div class="panel-modal__head">
@@ -806,10 +822,10 @@
     </div>
 </div>
 
-{# پیام شناور #}
+{% comment %} پیام شناور {% endcomment %}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-{# منبع مخفی محصولات برای پر کردن select داخل مودال #}
+{% comment %} منبع مخفی محصولات برای پر کردن select داخل مودال {% endcomment %}
 <div id="modalProductSource" style="display:none">
     {% for p in products %}
         <option value="{{ p.pk }}">
@@ -818,9 +834,11 @@
     {% endfor %}
 </div>
 
-{# ============================================================
+{% comment %}
+============================================================
 اسکریپت پنل
-============================================================ #}
+============================================================
+{% endcomment %}
 <script src="{% static 'js/panel.js' %}"></script>
 
 </body>
