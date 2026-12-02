@@ -754,3 +754,48 @@ a {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ============================================================
+   RESPONSIVE PATCH — tablet, mobile and narrow screens
+   ============================================================ */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+button, input, select, textarea { max-width: 100%; }
+.container, .wrap, .form-card, .auth-card, .logout-card { min-width: 0; }
+
+@media (max-width: 767px) {
+  .container { padding-inline: 16px; }
+  .auth-page, .logout-page { min-height: 100svh; padding: 24px 14px; }
+  .auth-card, .logout-card { padding: 28px 20px; }
+  .auth-card__header h1 { font-size: 1.35rem; }
+  .form-page { padding-block: 22px; }
+  .form-card { padding: 22px 16px; }
+  .form-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .form-grid > *, .form-group, .form-group--full { min-width: 0; width: 100%; }
+  .form-card input, .form-card select, .form-card textarea,
+  .auth-form input, .auth-form select, .auth-form textarea { width: 100%; min-width: 0; }
+  .header__inner { flex-wrap: wrap; }
+  .header__actions { flex-wrap: wrap; gap: 8px; }
+  .header-nav { flex-wrap: wrap; }
+  .hero__actions { flex-wrap: wrap; }
+  .hero__actions .btn { flex: 1 1 140px; }
+  .logout-actions { width: 100%; }
+  .logout-actions .btn { flex: 1 1 120px; }
+}
+
+@media (max-width: 480px) {
+  body { font-size: 15px; }
+  .container { padding-inline: 12px; }
+  .auth-card, .logout-card { padding: 24px 16px; border-radius: 16px; }
+  .auth-card__header h1 { font-size: 1.2rem; }
+  .btn { max-width: 100%; white-space: normal; }
+  .form-card { padding: 18px 12px; }
+  .form-section-title { font-size: .95rem; }
+}
+
+@media (max-width: 360px) {
+  .auth-page, .logout-page { padding-inline: 8px; }
+  .auth-card, .logout-card { padding: 20px 12px; }
+  .header__actions { gap: 6px; }
+  .header-nav .btn { padding-inline: 8px; }
+}

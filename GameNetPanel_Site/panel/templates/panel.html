@@ -420,6 +420,38 @@
                 font-size: 1.4rem;
             }
         }
+
+        /* Responsive layout for dashboard */
+        .wrap { width: 100%; min-width: 0; }
+        .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .tbl-wrap table { min-width: 560px; }
+        .top, .shop-bar, .session-card { min-width: 0; }
+        .top h1, .shop-status, .session-card .info { overflow-wrap: anywhere; }
+        @media (max-width: 600px) {
+            .wrap { padding: 12px; }
+            .top { align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+            .top h1 { flex: 1 1 100%; font-size: 1rem; }
+            .shop-bar { align-items: stretch; padding: 14px; gap: 12px; }
+            .shop-status { flex-wrap: wrap; font-size: .85rem; }
+            .income-box { text-align: right; width: 100%; }
+            .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+            .tab { min-width: 0; padding: 9px 6px; line-height: 1.5; }
+            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stat { padding: 12px 8px; }
+            .stat .num { font-size: 1.3rem; }
+            .device-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .iform { align-items: stretch; padding: 12px; }
+            .iform .g { flex: 1 1 100%; min-width: 0; }
+            .iform .btn, .iform button { width: 100%; }
+            .session-card { align-items: flex-start; flex-direction: column; }
+            .income-value { font-size: 1.35rem; }
+        }
+        @media (max-width: 360px) {
+            .wrap { padding: 8px; }
+            .device-grid, .stats { grid-template-columns: minmax(0, 1fr); }
+            .tabs { grid-template-columns: minmax(0, 1fr); }
+            .shop-bar { padding: 12px; }
+        }
     </style>
 </head>
 <body>
