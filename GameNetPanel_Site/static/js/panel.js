@@ -14,6 +14,7 @@
        ------------------------------------------------------------ */
     const $ = (id) => document.getElementById(id);
 
+    // خواندن CSRF از متا تگ یا فرم مخفی
     const csrfToken =
         document.querySelector('meta[name="csrf-token"]')?.content ||
         document.querySelector('[name="csrfmiddlewaretoken"]')?.value ||
@@ -49,6 +50,10 @@
                     type: 'QUEUE_REQUEST',
                     url: url,
                     body: data,
+                    headers: {
+                        // CSRF برای درخواست‌های صف‌شده (مهم!)
+                        'X-CSRFToken': csrfToken,
+                    },
                 });
                 toast('📥 آفلاین — درخواست ذخیره شد');
                 return {ok: true, queued: true};
@@ -88,7 +93,6 @@
     const sidebar = $('sidebar');
     const overlay = $('sidebarOverlay');
     const menuBtn = $('menuToggle');
-    const appRoot = $('app');
 
     function isMobile() {
         return window.matchMedia('(max-width: 760px)').matches;
@@ -428,13 +432,13 @@
                             <label>تعداد</label>
                             <input id="mQty" type="number" min="1" value="1" inputmode="numeric">
                         </div>
-                        <button class="btn btn--primary" onclick="addItemToSession()">افزودن</button>
+                        <button class="btn btn--primary" type="button" onclick="addItemToSession()">افزودن</button>
                     </div>
                 </div>
 
                 <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-                    <button class="btn btn--outline" onclick="endSession()">پایان نشست</button>
-                    <button class="btn btn--primary" onclick="paySession()">ثبت تسویه</button>
+                    <button class="btn btn--outline" type="button" onclick="endSession()">پایان نشست</button>
+                    <button class="btn btn--primary" type="button" onclick="paySession()">ثبت تسویه</button>
                 </div>
             `;
         }
@@ -652,7 +656,7 @@
     setInterval(refreshIncome, 30000);
 
     /* ------------------------------------------------------------
-       20. Service Worker (اختیاری)
+       20. Service Worker
        ------------------------------------------------------------ */
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/panel/service-worker.js', {scope: '/'})
@@ -660,9 +664,15 @@
             .catch((err) => console.warn('SW error:', err));
 
         navigator.serviceWorker.addEventListener('message', (event) => {
-            if (event.data && event.data.type === 'QUEUE_SENT') {
-                toast('✅ درخواست‌های آفلاین ارسال شد');
+            if (!event.data) return;
+
+            if (event.data.type === 'QUEUE_SENT') {
+                toast(`✅ ${event.data.sent} درخواست آفلاین ارسال شد`);
                 refreshIncome();
+            }
+
+            if (event.data.type === 'QUEUE_ERROR') {
+                toast('خطا در صف آفلاین: ' + (event.data.message || ''), true);
             }
         });
     }

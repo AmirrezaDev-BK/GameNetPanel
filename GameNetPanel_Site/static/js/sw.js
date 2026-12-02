@@ -1,48 +1,39 @@
 'use strict';
 
-/*
-|--------------------------------------------------------------------------
-| تنظیمات اصلی Service Worker
-|--------------------------------------------------------------------------
-| نسخه کش را هنگام تغییر فایل‌های اصلی افزایش بده تا کش قدیمی پاک شود.
-*/
+/* ============================================================
+   Game Net Panel — Service Worker
+   ============================================================
+   نسخه کش را هنگام تغییر فایل‌های اصلی افزایش بده تا کش قدیمی پاک شود.
+   ============================================================ */
 
-const CACHE_NAME = 'gamenet-panel-v2';
+const CACHE_NAME = 'gamenet-panel-v3';
 
+/* فایل‌هایی که باید در نصب اولیه کش شوند */
 const OFFLINE_URLS = [
     '/panel/',
     '/static/css/style.css',
+    '/static/css/panel.css',
+    '/static/js/panel.js',
+    '/static/photo/LOGO2.png',
 ];
 
-/*
-|--------------------------------------------------------------------------
-| تنظیمات صف آفلاین
-|--------------------------------------------------------------------------
-*/
-
+/* تنظیمات صف آفلاین */
 const QUEUE_DB = 'gamenet-queue';
 const QUEUE_STORE = 'requests';
 const QUEUE_DB_VERSION = 2;
 
 
-/*
-|--------------------------------------------------------------------------
-| نصب Service Worker
-|--------------------------------------------------------------------------
-| هنگام نصب، فایل‌های ضروری در کش ذخیره می‌شوند.
-*/
-
+/* ============================================================
+   نصب Service Worker
+   ============================================================
+   هنگام نصب، فایل‌های ضروری در کش ذخیره می‌شوند.
+   ============================================================ */
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then((cache) => {
-                return cache.addAll(OFFLINE_URLS);
-            })
+            .then((cache) => cache.addAll(OFFLINE_URLS))
             .catch((error) => {
-                console.error(
-                    'خطا در ذخیره فایل‌های اولیه کش:',
-                    error
-                );
+                console.error('خطا در ذخیره فایل‌های اولیه کش:', error);
             })
     );
 
@@ -51,42 +42,33 @@ self.addEventListener('install', (event) => {
 });
 
 
-/*
-|--------------------------------------------------------------------------
-| فعال‌سازی Service Worker
-|--------------------------------------------------------------------------
-| کش‌های نسخه‌های قبلی حذف می‌شوند.
-*/
-
+/* ============================================================
+   فعال‌سازی Service Worker
+   ============================================================
+   کش‌های نسخه‌های قبلی حذف می‌شوند.
+   ============================================================ */
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys()
-            .then((cacheNames) => {
-                return Promise.all(
-                    cacheNames.map((cacheName) => {
-                        if (cacheName !== CACHE_NAME) {
-                            return caches.delete(cacheName);
-                        }
-
-                        return Promise.resolve();
-                    })
-                );
-            })
-            .then(() => {
-                return self.clients.claim();
-            })
+            .then((cacheNames) => Promise.all(
+                cacheNames.map((cacheName) => {
+                    if (cacheName !== CACHE_NAME) {
+                        return caches.delete(cacheName);
+                    }
+                    return Promise.resolve();
+                })
+            ))
+            .then(() => self.clients.claim())
     );
 });
 
 
-/*
-|--------------------------------------------------------------------------
-| مدیریت درخواست‌های GET
-|--------------------------------------------------------------------------
-| ابتدا شبکه بررسی می‌شود.
-| اگر اینترنت در دسترس نباشد، نسخه کش‌شده نمایش داده می‌شود.
-*/
-
+/* ============================================================
+   مدیریت درخواست‌های GET
+   ============================================================
+   ابتدا شبکه بررسی می‌شود.
+   اگر اینترنت در دسترس نباشد، نسخه کش‌شده نمایش داده می‌شود.
+   ============================================================ */
 self.addEventListener('fetch', (event) => {
     const request = event.request;
 
@@ -126,14 +108,9 @@ self.addEventListener('fetch', (event) => {
 
                 // ذخیره پاسخ جدید در کش
                 caches.open(CACHE_NAME)
-                    .then((cache) => {
-                        cache.put(request, responseToCache);
-                    })
+                    .then((cache) => cache.put(request, responseToCache))
                     .catch((error) => {
-                        console.warn(
-                            'ذخیره پاسخ در کش ناموفق بود:',
-                            error
-                        );
+                        console.warn('ذخیره پاسخ در کش ناموفق بود:', error);
                     });
 
                 return response;
@@ -149,7 +126,6 @@ self.addEventListener('fetch', (event) => {
                 // اگر صفحه اصلی درخواست شده باشد، نسخه آفلاین پنل نمایش داده شود.
                 if (request.mode === 'navigate') {
                     const offlinePage = await caches.match('/panel/');
-
                     if (offlinePage) {
                         return offlinePage;
                     }
@@ -171,25 +147,16 @@ self.addEventListener('fetch', (event) => {
 });
 
 
-/*
-|--------------------------------------------------------------------------
-| اتصال به IndexedDB
-|--------------------------------------------------------------------------
-| درخواست‌هایی که در زمان قطع اینترنت ایجاد می‌شوند،
-| در این پایگاه داده ذخیره خواهند شد.
-*/
-
+/* ============================================================
+   اتصال به IndexedDB
+   ============================================================ */
 function openDB() {
     return new Promise((resolve, reject) => {
-        const request = indexedDB.open(
-            QUEUE_DB,
-            QUEUE_DB_VERSION
-        );
+        const request = indexedDB.open(QUEUE_DB, QUEUE_DB_VERSION);
 
         request.onupgradeneeded = (event) => {
             const db = event.target.result;
 
-            // ساخت فروشگاه درخواست‌ها در صورت نبود آن
             if (!db.objectStoreNames.contains(QUEUE_STORE)) {
                 db.createObjectStore(QUEUE_STORE, {
                     keyPath: 'id',
@@ -198,33 +165,23 @@ function openDB() {
             }
         };
 
-        request.onsuccess = () => {
-            resolve(request.result);
-        };
-
-        request.onerror = () => {
-            reject(request.error);
-        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
     });
 }
 
 
-/*
-|--------------------------------------------------------------------------
-| ذخیره درخواست در صف آفلاین
-|--------------------------------------------------------------------------
-| اطلاعات درخواست شامل آدرس، بدنه، روش ارسال و زمان ثبت است.
-*/
-
+/* ============================================================
+   ذخیره درخواست در صف آفلاین
+   ============================================================
+   اطلاعات درخواست شامل آدرس، بدنه، هدرها و زمان ثبت است.
+   هدرها شامل X-CSRFToken هستند که از panel.js ارسال می‌شوند.
+   ============================================================ */
 async function queueRequest(url, body, headers = {}) {
     const db = await openDB();
 
     return new Promise((resolve, reject) => {
-        const transaction = db.transaction(
-            QUEUE_STORE,
-            'readwrite'
-        );
-
+        const transaction = db.transaction(QUEUE_STORE, 'readwrite');
         const store = transaction.objectStore(QUEUE_STORE);
 
         const request = store.add({
@@ -235,18 +192,10 @@ async function queueRequest(url, body, headers = {}) {
             time: Date.now(),
         });
 
-        request.onsuccess = () => {
-            resolve(request.result);
-        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
 
-        request.onerror = () => {
-            reject(request.error);
-        };
-
-        transaction.oncomplete = () => {
-            db.close();
-        };
-
+        transaction.oncomplete = () => db.close();
         transaction.onerror = () => {
             db.close();
             reject(transaction.error);
@@ -255,24 +204,15 @@ async function queueRequest(url, body, headers = {}) {
 }
 
 
-/*
-|--------------------------------------------------------------------------
-| دریافت درخواست‌های ذخیره‌شده
-|--------------------------------------------------------------------------
-*/
-
+/* ============================================================
+   دریافت درخواست‌های ذخیره‌شده
+   ============================================================ */
 async function getAllQueued() {
     const db = await openDB();
 
     return new Promise((resolve, reject) => {
-        const transaction = db.transaction(
-            QUEUE_STORE,
-            'readonly'
-        );
-
-        const request = transaction
-            .objectStore(QUEUE_STORE)
-            .getAll();
+        const transaction = db.transaction(QUEUE_STORE, 'readonly');
+        const request = transaction.objectStore(QUEUE_STORE).getAll();
 
         request.onsuccess = () => {
             resolve(request.result || []);
@@ -287,21 +227,16 @@ async function getAllQueued() {
 }
 
 
-/*
-|--------------------------------------------------------------------------
-| حذف یک درخواست از صف
-|--------------------------------------------------------------------------
-| هر درخواست فقط بعد از دریافت پاسخ موفق از سرور حذف می‌شود.
-*/
-
+/* ============================================================
+   حذف یک درخواست از صف
+   ============================================================
+   هر درخواست فقط بعد از دریافت پاسخ موفق از سرور حذف می‌شود.
+   ============================================================ */
 async function deleteQueuedRequest(id) {
     const db = await openDB();
 
     return new Promise((resolve, reject) => {
-        const transaction = db.transaction(
-            QUEUE_STORE,
-            'readwrite'
-        );
+        const transaction = db.transaction(QUEUE_STORE, 'readwrite');
 
         transaction.objectStore(QUEUE_STORE).delete(id);
 
@@ -318,24 +253,15 @@ async function deleteQueuedRequest(id) {
 }
 
 
-/*
-|--------------------------------------------------------------------------
-| تعداد درخواست‌های منتظر ارسال
-|--------------------------------------------------------------------------
-*/
-
+/* ============================================================
+   تعداد درخواست‌های منتظر ارسال
+   ============================================================ */
 async function getQueueCount() {
     const db = await openDB();
 
     return new Promise((resolve, reject) => {
-        const transaction = db.transaction(
-            QUEUE_STORE,
-            'readonly'
-        );
-
-        const request = transaction
-            .objectStore(QUEUE_STORE)
-            .count();
+        const transaction = db.transaction(QUEUE_STORE, 'readonly');
+        const request = transaction.objectStore(QUEUE_STORE).count();
 
         request.onsuccess = () => {
             db.close();
@@ -350,41 +276,9 @@ async function getQueueCount() {
 }
 
 
-/*
-|--------------------------------------------------------------------------
-| دریافت CSRF Token
-|--------------------------------------------------------------------------
-| برای درخواست‌های POST جنگو، توکن CSRF از کوکی خوانده می‌شود.
-*/
-
-function getCSRFToken() {
-    const cookies = self.documentCookie;
-
-    if (!cookies) {
-        return '';
-    }
-
-    const csrfCookie = cookies
-        .split(';')
-        .map((cookie) => cookie.trim())
-        .find((cookie) => cookie.startsWith('csrftoken='));
-
-    if (!csrfCookie) {
-        return '';
-    }
-
-    return decodeURIComponent(
-        csrfCookie.substring('csrftoken='.length)
-    );
-}
-
-
-/*
-|--------------------------------------------------------------------------
-| اطلاع‌رسانی به صفحه‌های باز پنل
-|--------------------------------------------------------------------------
-*/
-
+/* ============================================================
+   اطلاع‌رسانی به صفحه‌های باز پنل
+   ============================================================ */
 async function notifyClients(message) {
     const clients = await self.clients.matchAll({
         type: 'window',
@@ -397,13 +291,12 @@ async function notifyClients(message) {
 }
 
 
-/*
-|--------------------------------------------------------------------------
-| دریافت پیام از صفحه پنل
-|--------------------------------------------------------------------------
-| صفحه می‌تواند درخواست ناموفق را برای ارسال در آینده به صف اضافه کند.
-*/
-
+/* ============================================================
+   دریافت پیام از صفحه پنل
+   ============================================================
+   صفحه می‌تواند درخواست ناموفق را برای ارسال در آینده به صف اضافه کند.
+   CSRF Token از طریق هدرها (headers) ارسال می‌شود.
+   ============================================================ */
 self.addEventListener('message', (event) => {
     const data = event.data;
 
@@ -411,14 +304,12 @@ self.addEventListener('message', (event) => {
         return;
     }
 
+    /* ---------- افزودن درخواست به صف ---------- */
     if (data.type === 'QUEUE_REQUEST') {
         event.waitUntil(
             (async () => {
                 try {
-                    const url = new URL(
-                        data.url,
-                        self.location.origin
-                    );
+                    const url = new URL(data.url, self.location.origin);
 
                     // فقط درخواست‌های POST داخلی پذیرفته می‌شوند.
                     if (
@@ -450,9 +341,7 @@ self.addEventListener('message', (event) => {
                         typeof self.registration.sync.register === 'function'
                     ) {
                         try {
-                            await self.registration.sync.register(
-                                'sync-queue'
-                            );
+                            await self.registration.sync.register('sync-queue');
                         } catch (error) {
                             console.warn(
                                 'ثبت Background Sync امکان‌پذیر نبود:',
@@ -479,14 +368,16 @@ self.addEventListener('message', (event) => {
                 }
             })()
         );
+        return;
     }
 
-    // درخواست ارسال مجدد صف از طرف صفحه
+    /* ---------- ارسال مجدد صف ---------- */
     if (data.type === 'SYNC_QUEUE') {
         event.waitUntil(sendQueue());
+        return;
     }
 
-    // درخواست دریافت تعداد موارد صف
+    /* ---------- دریافت تعداد موارد صف ---------- */
     if (data.type === 'GET_QUEUE_COUNT') {
         event.waitUntil(
             getQueueCount()
@@ -505,18 +396,23 @@ self.addEventListener('message', (event) => {
                     );
                 })
         );
+        return;
+    }
+
+    /* ---------- اطلاع آنلاین شدن ---------- */
+    if (data.type === 'NETWORK_ONLINE') {
+        event.waitUntil(sendQueue());
+        return;
     }
 });
 
 
-/*
-|--------------------------------------------------------------------------
-| Background Sync
-|--------------------------------------------------------------------------
-| هنگامی که اینترنت دوباره برقرار شود، مرورگر تلاش می‌کند
-| درخواست‌های ذخیره‌شده را به سرور ارسال کند.
-*/
-
+/* ============================================================
+   Background Sync
+   ============================================================
+   هنگامی که اینترنت دوباره برقرار شود، مرورگر تلاش می‌کند
+   درخواست‌های ذخیره‌شده را به سرور ارسال کند.
+   ============================================================ */
 self.addEventListener('sync', (event) => {
     if (event.tag === 'sync-queue') {
         event.waitUntil(sendQueue());
@@ -524,26 +420,24 @@ self.addEventListener('sync', (event) => {
 });
 
 
-/*
-|--------------------------------------------------------------------------
-| ارسال درخواست‌های صف‌شده
-|--------------------------------------------------------------------------
-| هر درخواست جداگانه ارسال می‌شود.
-| درخواست موفق همان لحظه حذف می‌شود تا دوباره اجرا نشود.
-| درخواست ناموفق در صف باقی می‌ماند.
-*/
+/* ============================================================
+   ارسال درخواست‌های صف‌شده
+   ============================================================
+   هر درخواست جداگانه ارسال می‌شود.
+   درخواست موفق همان لحظه حذف می‌شود تا دوباره اجرا نشود.
+   درخواست ناموفق در صف باقی می‌ماند.
 
+   مهم:
+   CSRF Token از هدرهای ذخیره‌شده (که panel.js فرستاده) خوانده می‌شود.
+   چون Service Worker به document و کوکی‌ها دسترسی مستقیم ندارد.
+   ============================================================ */
 async function sendQueue() {
     let items = [];
 
     try {
         items = await getAllQueued();
     } catch (error) {
-        console.error(
-            'خواندن صف آفلاین ناموفق بود:',
-            error
-        );
-
+        console.error('خواندن صف آفلاین ناموفق بود:', error);
         return;
     }
 
@@ -553,7 +447,6 @@ async function sendQueue() {
             sent: 0,
             remaining: 0,
         });
-
         return;
     }
 
@@ -563,10 +456,7 @@ async function sendQueue() {
     // درخواست‌ها به ترتیب ثبت ارسال می‌شوند.
     for (const item of items) {
         try {
-            const requestURL = new URL(
-                item.url,
-                self.location.origin
-            );
+            const requestURL = new URL(item.url, self.location.origin);
 
             // جلوگیری از ارسال درخواست به دامنه خارجی
             if (requestURL.origin !== self.location.origin) {
@@ -574,11 +464,13 @@ async function sendQueue() {
                 continue;
             }
 
+            /* ساخت هدرها */
             const headers = new Headers({
                 'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
             });
 
-            // هدرهای ثبت‌شده همراه درخواست
+            // هدرهای ذخیره‌شده همراه درخواست (شامل X-CSRFToken)
             if (item.headers && typeof item.headers === 'object') {
                 Object.entries(item.headers).forEach(([key, value]) => {
                     if (
@@ -590,13 +482,7 @@ async function sendQueue() {
                 });
             }
 
-            // افزودن CSRF Token در صورت موجود بودن
-            const csrfToken = getCSRFToken();
-
-            if (csrfToken) {
-                headers.set('X-CSRFToken', csrfToken);
-            }
-
+            /* ارسال درخواست */
             const response = await fetch(requestURL.href, {
                 method: 'POST',
                 headers: headers,
@@ -620,10 +506,7 @@ async function sendQueue() {
         } catch (error) {
             failedCount++;
 
-            console.warn(
-                'ارسال درخواست آفلاین ناموفق بود:',
-                error
-            );
+            console.warn('ارسال درخواست آفلاین ناموفق بود:', error);
 
             // احتمال قطع اینترنت؛ درخواست‌ها حفظ شوند.
             break;
@@ -641,20 +524,3 @@ async function sendQueue() {
         remaining: remainingCount,
     });
 }
-
-
-/*
-|--------------------------------------------------------------------------
-| بررسی آنلاین شدن مرورگر
-|--------------------------------------------------------------------------
-| در صورت بازگشت اینترنت، ارسال صف دوباره امتحان می‌شود.
-*/
-
-self.addEventListener('message', (event) => {
-    if (
-        event.data &&
-        event.data.type === 'NETWORK_ONLINE'
-    ) {
-        event.waitUntil(sendQueue());
-    }
-});

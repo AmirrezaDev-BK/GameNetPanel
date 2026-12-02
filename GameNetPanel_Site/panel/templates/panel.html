@@ -1,1817 +1,256 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" data-theme="dark">
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-    <meta name="theme-color" content="#08131d">
+    <meta name="theme-color" content="#7955e8">
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <title>مدیریت گیم‌نت | {{ gamenet.name }}</title>
+
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-
-    <style>
-        /* =========================================================
-           1. متغیرهای رنگی و تنظیمات عمومی
-           ========================================================= */
-        :root {
-            --bg: #08131d;
-            --panel: #101f2b;
-            --panel2: #142735;
-            --line: rgba(151, 190, 204, .14);
-            --text: #edf7fa;
-            --muted: #8ba5b2;
-            --cyan: #27d5d0;
-            --blue: #398bff;
-            --green: #35d69a;
-            --red: #ff647c;
-            --amber: #ffc76b;
-            --purple: #9c83ff;
-            --shadow: 0 18px 55px rgba(0, 0, 0, .24);
-            --radius: 18px;
-            --sidebar-width: 255px;
-        }
-
-        html[data-theme="light"] {
-            --bg: #edf3f6;
-            --panel: #ffffff;
-            --panel2: #f5f9fb;
-            --line: rgba(37, 76, 91, .13);
-            --text: #17303c;
-            --muted: #718894;
-            --shadow: 0 14px 40px rgba(25, 57, 72, .08);
-        }
-
-        * {
-            box-sizing: border-box;
-            min-width: 0;
-        }
-
-        html {
-            scroll-behavior: smooth;
-            -webkit-text-size-adjust: 100%;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            min-height: 100dvh;
-            overflow-x: hidden;
-            background: radial-gradient(ellipse at 80% -10%, rgba(39, 213, 208, .10), transparent 35%),
-            var(--bg);
-            color: var(--text);
-            font-family: Vazir, Tahoma, Arial, sans-serif;
-            transition: background .25s, color .25s;
-        }
-
-        button, input, select {
-            font: inherit;
-        }
-
-        button, a {
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        button {
-            cursor: pointer;
-        }
-
-        a {
-            color: inherit;
-        }
-
-        img {
-            max-width: 100%;
-        }
-
-        /* =========================================================
-           2. ساختار اصلی پنل
-           ========================================================= */
-        .app {
-            display: grid;
-            grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-            min-height: 100vh;
-            min-height: 100dvh;
-            transition: grid-template-columns .25s ease;
-        }
-
-        .app.sidebar-collapsed {
-            grid-template-columns: 0 minmax(0, 1fr);
-        }
-
-        .main {
-            width: 100%;
-            max-width: 1800px;
-            min-width: 0;
-            margin: 0 auto;
-            padding: 24px clamp(12px, 2.5vw, 38px) 45px;
-        }
-
-        /* =========================================================
-           3. منوی کناری دسکتاپ و موبایل
-           ========================================================= */
-        .sidebar {
-            position: sticky;
-            top: 0;
-            height: 100vh;
-            height: 100dvh;
-            padding: 20px 15px;
-            background: var(--panel);
-            border-left: 1px solid var(--line);
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-            overflow-x: hidden;
-            z-index: 100;
-            transition: transform .25s ease, width .25s ease;
-        }
-
-        .sidebar.left-side {
-            order: 2;
-            border-left: 0;
-            border-right: 1px solid var(--line);
-        }
-
-        .app.left-layout {
-            direction: ltr;
-        }
-
-        .app.left-layout .main {
-            direction: rtl;
-        }
-
-        .sidebar-overlay {
-            display: none;
-        }
-
-        .menu-mobile-btn {
-            display: none;
-            flex: 0 0 42px;
-            width: 42px;
-            height: 42px;
-            border: 1px solid var(--line);
-            background: var(--panel);
-            color: var(--text);
-            border-radius: 12px;
-            font-size: 20px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 4px 8px 22px;
-            border-bottom: 1px solid var(--line);
-            white-space: nowrap;
-        }
-
-        .brand img {
-            width: 47px;
-            height: 47px;
-            object-fit: contain;
-            border-radius: 12px;
-        }
-
-        .brand strong {
-            display: block;
-            font-size: 14px;
-        }
-
-        .brand small {
-            display: block;
-            color: var(--muted);
-            font-size: 11px;
-            margin-top: 4px;
-        }
-
-        .side-label {
-            font-size: 10px;
-            color: var(--muted);
-            padding: 22px 12px 9px;
-        }
-
-        .nav {
-            display: grid;
-            gap: 6px;
-        }
-
-        .nav button {
-            width: 100%;
-            min-height: 45px;
-            border: 1px solid transparent;
-            background: transparent;
-            color: var(--muted);
-            padding: 11px 13px;
-            border-radius: 12px;
-            text-align: right;
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            font-size: 13px;
-            transition: .2s;
-        }
-
-        .nav button:hover,
-        .nav button.active {
-            color: var(--text);
-            background: rgba(39, 213, 208, .09);
-            border-color: rgba(39, 213, 208, .18);
-        }
-
-        .nav button.active {
-            box-shadow: inset -3px 0 var(--cyan);
-        }
-
-        .nav .ico {
-            width: 23px;
-            flex: 0 0 23px;
-            text-align: center;
-            font-size: 17px;
-        }
-
-        .side-bottom {
-            margin-top: auto;
-            border-top: 1px solid var(--line);
-            padding-top: 14px;
-        }
-
-        .side-shop {
-            background: var(--panel2);
-            border: 1px solid var(--line);
-            padding: 13px;
-            border-radius: 14px;
-            margin-bottom: 12px;
-        }
-
-        .side-shop small {
-            color: var(--muted);
-        }
-
-        .side-shop strong {
-            display: block;
-            margin-top: 7px;
-            font-size: 13px;
-        }
-
-        .side-actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        .side-actions a,
-        .side-actions button {
-            flex: 1;
-            min-height: 40px;
-            text-align: center;
-            text-decoration: none;
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            background: transparent;
-            color: var(--muted);
-            padding: 9px;
-            font-size: 12px;
-        }
-
-        /* =========================================================
-           4. نوار بالای پنل
-           ========================================================= */
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-
-        .topbar-start {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 0;
-        }
-
-        .heading h1 {
-            font-size: clamp(18px, 2vw, 25px);
-            margin: 0;
-            font-weight: 800;
-        }
-
-        .heading p {
-            font-size: 12px;
-            color: var(--muted);
-            margin: 7px 0 0;
-        }
-
-        .top-actions {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-        }
-
-        .icon-btn {
-            width: 42px;
-            height: 42px;
-            flex: 0 0 42px;
-            border: 1px solid var(--line);
-            background: var(--panel);
-            color: var(--text);
-            border-radius: 12px;
-        }
-
-        .profile {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            padding: 6px 11px;
-            border: 1px solid var(--line);
-            border-radius: 13px;
-            background: var(--panel);
-        }
-
-        .avatar {
-            width: 30px;
-            height: 30px;
-            flex: 0 0 30px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, var(--cyan), var(--blue));
-            display: grid;
-            place-items: center;
-            color: #05232a;
-            font-weight: 900;
-        }
-
-        .profile small {
-            display: block;
-            color: var(--muted);
-            font-size: 10px;
-        }
-
-        .profile strong {
-            font-size: 12px;
-        }
-
-        .mobile-brand {
-            display: none;
-        }
-
-        /* =========================================================
-           5. بخش معرفی و درآمد
-           ========================================================= */
-        .hero {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 18px;
-            padding: 22px 24px;
-            border: 1px solid rgba(39, 213, 208, .2);
-            border-radius: var(--radius);
-            background: linear-gradient(110deg, rgba(39, 213, 208, .13), rgba(57, 139, 255, .09) 55%, var(--panel));
-            box-shadow: var(--shadow);
-            margin-bottom: 18px;
-        }
-
-        .hero-title {
-            font-size: 16px;
-            font-weight: 800;
-        }
-
-        .hero-sub {
-            color: var(--muted);
-            font-size: 12px;
-            margin-top: 7px;
-            line-height: 1.8;
-        }
-
-        .hero-right {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .open-state {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .dot {
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            display: inline-block;
-            background: var(--green);
-            box-shadow: 0 0 12px currentColor;
-        }
-
-        .dot.closed {
-            background: var(--red);
-        }
-
-        .income {
-            text-align: left;
-            border-right: 1px solid var(--line);
-            padding-right: 18px;
-            white-space: nowrap;
-        }
-
-        .income small {
-            display: block;
-            color: var(--muted);
-            font-size: 11px;
-        }
-
-        .income strong {
-            display: block;
-            font-size: clamp(18px, 2vw, 23px);
-            margin-top: 3px;
-        }
-
-        .income em {
-            font-size: 10px;
-            color: var(--muted);
-            font-style: normal;
-        }
-
-        /* =========================================================
-           6. دکمه‌ها
-           ========================================================= */
-        .btn {
-            border: 0;
-            border-radius: 11px;
-            padding: 11px 15px;
-            min-height: 40px;
-            font-weight: 700;
-            font-size: 12px;
-            transition: transform .18s, filter .18s;
-        }
-
-        .btn:hover {
-            filter: brightness(1.08);
-        }
-
-        .primary {
-            color: #06252a;
-            background: linear-gradient(110deg, var(--cyan), #64e2c0);
-        }
-
-        .secondary {
-            color: var(--text);
-            background: var(--panel2);
-            border: 1px solid var(--line);
-        }
-
-        .danger {
-            color: #ff9aaa;
-            background: rgba(255, 100, 124, .12);
-            border: 1px solid rgba(255, 100, 124, .2);
-        }
-
-        .success {
-            color: #7aefc0;
-            background: rgba(53, 214, 154, .12);
-            border: 1px solid rgba(53, 214, 154, .2);
-        }
-
-        .warning {
-            color: var(--amber);
-            background: rgba(255, 199, 107, .12);
-            border: 1px solid rgba(255, 199, 107, .2);
-        }
-
-        .small-btn {
-            padding: 8px 10px;
-            min-height: 34px;
-            font-size: 11px;
-        }
-
-        /* =========================================================
-           7. کارت‌های آمار
-           ========================================================= */
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 13px;
-            margin-bottom: 20px;
-        }
-
-        .stat {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 16px;
-            padding: 17px;
-            min-width: 0;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .stat:after {
-            content: "";
-            position: absolute;
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-            background: rgba(39, 213, 208, .08);
-            left: -22px;
-            top: -28px;
-            pointer-events: none;
-        }
-
-        .stat-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            color: var(--muted);
-            font-size: 11px;
-            gap: 5px;
-        }
-
-        .stat-icon {
-            width: 32px;
-            height: 32px;
-            flex: 0 0 32px;
-            border-radius: 10px;
-            background: var(--panel2);
-            display: grid;
-            place-items: center;
-            font-size: 16px;
-        }
-
-        .stat strong {
-            display: block;
-            font-size: clamp(18px, 2vw, 24px);
-            margin-top: 12px;
-            line-height: 1.3;
-            overflow-wrap: anywhere;
-        }
-
-        .stat small {
-            display: block;
-            color: var(--muted);
-            font-size: 10px;
-            margin-top: 6px;
-        }
-
-        /* =========================================================
-           8. بخش‌ها و ابزارها
-           ========================================================= */
-        .section-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin: 25px 0 13px;
-        }
-
-        .section-head h2 {
-            font-size: 15px;
-            margin: 0;
-        }
-
-        .section-head p {
-            font-size: 11px;
-            color: var(--muted);
-            margin: 5px 0 0;
-            line-height: 1.7;
-        }
-
-        .pane {
-            display: none;
-            animation: fade .22s ease;
-        }
-
-        .pane.active {
-            display: block;
-        }
-
-        @keyframes fade {
-            from {
-                opacity: .5;
-                transform: translateY(4px);
-            }
-            to {
-                opacity: 1;
-                transform: none;
-            }
-        }
-
-        .toolbar {
-            display: flex;
-            gap: 9px;
-            align-items: center;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
-        }
-
-        .search {
-            flex: 1 1 190px;
-            position: relative;
-        }
-
-        .search input,
-        .field input,
-        .field select {
-            width: 100%;
-            min-height: 43px;
-            border: 1px solid var(--line);
-            background: var(--panel);
-            color: var(--text);
-            padding: 11px 13px;
-            border-radius: 11px;
-            outline: none;
-            font-size: 13px;
-        }
-
-        .search input:focus,
-        .field input:focus,
-        .field select:focus {
-            border-color: var(--cyan);
-            box-shadow: 0 0 0 3px rgba(39, 213, 208, .09);
-        }
-
-        .search input::placeholder,
-        .field input::placeholder {
-            color: var(--muted);
-        }
-
-        /* =========================================================
-           9. کارت دستگاه‌ها
-           ========================================================= */
-        .device-grid {
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .device-card {
-            position: relative;
-            overflow: hidden;
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 15px;
-            padding: 15px;
-            min-width: 0;
-            transition: .2s;
-        }
-
-        .device-card.busy {
-            border-top: 3px solid var(--red);
-        }
-
-        .device-card.free {
-            border-top: 3px solid var(--cyan);
-        }
-
-        .device-card.off {
-            border-top: 3px solid var(--muted);
-            opacity: .75;
-        }
-
-        .device-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .device-name {
-            font-weight: 800;
-            font-size: 13px;
-            overflow-wrap: anywhere;
-        }
-
-        .pill {
-            font-size: 10px;
-            padding: 5px 8px;
-            border-radius: 20px;
-            background: rgba(53, 214, 154, .12);
-            color: var(--green);
-            white-space: nowrap;
-        }
-
-        .pill.busy {
-            background: rgba(255, 100, 124, .12);
-            color: var(--red);
-        }
-
-        .device-price {
-            font-size: 11px;
-            color: var(--muted);
-            margin-top: 8px;
-        }
-
-        .timer {
-            font-size: clamp(16px, 2vw, 20px);
-            font-weight: 800;
-            letter-spacing: 1px;
-            margin: 15px 0 10px;
-            color: var(--cyan);
-            direction: ltr;
-            text-align: right;
-        }
-
-        .busy .timer {
-            color: var(--red);
-        }
-
-        .device-foot {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
-            font-size: 10px;
-            color: var(--muted);
-            flex-wrap: wrap;
-        }
-
-        /* =========================================================
-           10. فرم‌ها و جداول
-           ========================================================= */
-        .panel-card {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 16px;
-            padding: 17px;
-            min-width: 0;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 11px;
-            align-items: end;
-        }
-
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-            min-width: 0;
-        }
-
-        .field label {
-            font-size: 11px;
-            color: var(--muted);
-        }
-
-        .field select option {
-            background: var(--panel);
-            color: var(--text);
-        }
-
-        .table-wrap {
-            width: 100%;
-            max-width: 100%;
-            overflow-x: auto;
-            overflow-y: hidden;
-            border: 1px solid var(--line);
-            border-radius: 15px;
-            background: var(--panel);
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: thin;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 600px;
-            font-size: 11px;
-        }
-
-        th, td {
-            padding: 13px 14px;
-            text-align: right;
-            border-bottom: 1px solid var(--line);
-            white-space: nowrap;
-        }
-
-        th {
-            background: var(--panel2);
-            color: var(--muted);
-            font-weight: 700;
-        }
-
-        td {
-            color: var(--text);
-        }
-
-        tbody tr:last-child td {
-            border-bottom: 0;
-        }
-
-        .empty {
-            text-align: center;
-            color: var(--muted);
-            padding: 28px;
-            line-height: 1.8;
-        }
-
-        /* =========================================================
-           11. نشست‌ها
-           ========================================================= */
-        .session-list {
-            display: grid;
-            gap: 10px;
-        }
-
-        .session-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 14px;
-            padding: 14px;
-        }
-
-        .session-row strong {
-            font-size: 12px;
-        }
-
-        .session-row small {
-            display: block;
-            color: var(--muted);
-            font-size: 10px;
-            margin-top: 5px;
-        }
-
-        .session-cost {
-            color: var(--cyan);
-            font-weight: 800;
-            font-size: 12px;
-            white-space: nowrap;
-        }
-
-        /* =========================================================
-           12. پنجره مدیریت نشست
-           ========================================================= */
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-            background: rgba(2, 9, 15, .78);
-            backdrop-filter: blur(8px);
-            padding: 18px;
-            overflow-y: auto;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal.open {
-            display: flex;
-        }
-
-        .modal-box {
-            width: min(620px, 100%);
-            max-height: min(90vh, 900px);
-            max-height: min(90dvh, 900px);
-            overflow-y: auto;
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 20px;
-            padding: 20px;
-            box-shadow: var(--shadow);
-        }
-
-        .modal-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 17px;
-        }
-
-        .modal-head h3 {
-            margin: 0;
-            font-size: 15px;
-        }
-
-        .modal-close {
-            border: 0;
-            background: var(--panel2);
-            color: var(--text);
-            border-radius: 9px;
-            width: 38px;
-            height: 38px;
-            flex: 0 0 38px;
-            font-size: 20px;
-        }
-
-        .modal-stats {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 9px;
-            margin-bottom: 15px;
-        }
-
-        .modal-stats .stat {
-            padding: 12px;
-        }
-
-        .modal-stats .stat strong {
-            font-size: 16px;
-        }
-
-        /* =========================================================
-           13. وضعیت اینترنت و پیام‌ها
-           ========================================================= */
-        .net-status {
-            font-size: 10px;
-            color: var(--green);
-            margin-right: 5px;
-        }
-
-        .net-status.offline {
-            color: var(--red);
-        }
-
-        .toast {
-            position: fixed;
-            z-index: 2000;
-            bottom: calc(20px + env(safe-area-inset-bottom));
-            left: 50%;
-            transform: translate(-50%, 20px);
-            opacity: 0;
-            pointer-events: none;
-            background: #123b38;
-            color: #d8fff2;
-            padding: 12px 18px;
-            border: 1px solid rgba(53, 214, 154, .3);
-            border-radius: 12px;
-            font-size: 12px;
-            box-shadow: var(--shadow);
-            transition: .25s;
-            width: max-content;
-            max-width: calc(100% - 28px);
-            text-align: center;
-            line-height: 1.8;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translate(-50%, 0);
-        }
-
-        .toast.err {
-            background: #481f2a;
-            color: #ffdbe1;
-            border-color: rgba(255, 100, 124, .3);
-        }
-
-        /* =========================================================
-           14. واکنش‌گرایی نمایشگرهای متوسط
-           ========================================================= */
-        @media (max-width: 1250px) {
-            .device-grid {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
-            }
-
-            .stats {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 1050px) {
-            :root {
-                --sidebar-width: 225px;
-            }
-
-            .device-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-            }
-
-            .form-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        /* =========================================================
-           15. تبلت و موبایل
-           منو در این اندازه‌ها فقط با درخواست کاربر باز می‌شود.
-           ========================================================= */
-        @media (max-width: 760px) {
-            .app {
-                display: block;
-                min-height: 100vh;
-                min-height: 100dvh;
-            }
-
-            .main {
-                padding: 13px 12px calc(28px + env(safe-area-inset-bottom));
-                width: 100%;
-            }
-
-            .sidebar {
-                position: fixed;
-                top: 0;
-                bottom: 0;
-                right: 0;
-                width: min(290px, 85vw);
-                height: 100vh;
-                height: 100dvh;
-                padding: 18px 14px;
-                border-left: 1px solid var(--line);
-                border-right: 0;
-                transform: translateX(110%);
-                visibility: hidden;
-                z-index: 1201;
-                box-shadow: var(--shadow);
-            }
-
-            .sidebar.left-side {
-                right: auto;
-                left: 0;
-                border-right: 1px solid var(--line);
-                border-left: 0;
-                transform: translateX(-110%);
-            }
-
-            .sidebar.mobile-open {
-                transform: translateX(0);
-                visibility: visible;
-            }
-
-            .app.sidebar-collapsed {
-                display: block;
-            }
-
-            .app.sidebar-collapsed .sidebar {
-                width: min(290px, 85vw);
-                padding: 18px 14px;
-            }
-
-            .sidebar-overlay {
-                display: block;
-                position: fixed;
-                inset: 0;
-                z-index: 1200;
-                background: rgba(0, 0, 0, .55);
-                opacity: 0;
-                visibility: hidden;
-                transition: opacity .25s, visibility .25s;
-            }
-
-            .sidebar-overlay.show {
-                opacity: 1;
-                visibility: visible;
-            }
-
-            .menu-mobile-btn {
-                display: inline-grid;
-                place-items: center;
-            }
-
-            .topbar {
-                gap: 8px;
-                margin-bottom: 16px;
-            }
-
-            .topbar-start {
-                gap: 8px;
-            }
-
-            .heading h1 {
-                font-size: 17px;
-            }
-
-            .heading p {
-                font-size: 10px;
-            }
-
-            .profile {
-                display: none;
-            }
-
-            .top-actions {
-                gap: 6px;
-            }
-
-            .hero {
-                align-items: flex-start;
-                flex-direction: column;
-                padding: 16px;
-                gap: 14px;
-            }
-
-            .hero-title {
-                font-size: 15px;
-            }
-
-            .hero-sub {
-                font-size: 11px;
-            }
-
-            .hero-right {
-                width: 100%;
-                justify-content: space-between;
-                flex-wrap: wrap;
-                gap: 10px;
-            }
-
-            .income {
-                margin-right: auto;
-            }
-
-            .stats {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 9px;
-            }
-
-            .stat {
-                padding: 13px;
-            }
-
-            .device-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 9px;
-            }
-
-            .device-card {
-                padding: 12px;
-            }
-
-            .device-name {
-                font-size: 12px;
-            }
-
-            .timer {
-                font-size: 17px;
-            }
-
-            .form-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .section-head {
-                margin-top: 20px;
-            }
-
-            .session-row {
-                align-items: stretch;
-                flex-wrap: wrap;
-            }
-
-            .session-row > div {
-                flex: 1 1 100%;
-            }
-
-            .session-row .btn {
-                flex: 1;
-            }
-
-            .modal {
-                padding: 10px;
-                align-items: flex-end;
-            }
-
-            .modal-box {
-                width: 100%;
-                max-height: 92vh;
-                max-height: 92dvh;
-                border-radius: 18px 18px 12px 12px;
-                padding: 15px;
-            }
-
-            .table-wrap {
-                border-radius: 12px;
-            }
-        }
-
-        /* =========================================================
-           16. گوشی‌های کوچک
-           ========================================================= */
-        @media (max-width: 420px) {
-            .main {
-                padding-right: 9px;
-                padding-left: 9px;
-            }
-
-            .heading h1 {
-                font-size: 15px;
-            }
-
-            .heading p {
-                font-size: 9px;
-            }
-
-            .menu-mobile-btn,
-            .icon-btn {
-                width: 38px;
-                height: 38px;
-                flex-basis: 38px;
-            }
-
-            .hero {
-                padding: 13px;
-            }
-
-            .hero-title {
-                font-size: 14px;
-            }
-
-            .hero-right {
-                align-items: flex-start;
-            }
-
-            .open-state {
-                font-size: 10px;
-            }
-
-            .income {
-                padding-right: 10px;
-            }
-
-            .income strong {
-                font-size: 18px;
-            }
-
-            .stats {
-                gap: 7px;
-            }
-
-            .stat {
-                padding: 10px;
-            }
-
-            .stat-top {
-                font-size: 10px;
-            }
-
-            .stat-icon {
-                width: 28px;
-                height: 28px;
-                flex-basis: 28px;
-                font-size: 14px;
-            }
-
-            .stat strong {
-                font-size: 19px;
-                margin-top: 9px;
-            }
-
-            .stat small {
-                font-size: 9px;
-            }
-
-            .device-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 7px;
-            }
-
-            .device-card {
-                padding: 10px;
-            }
-
-            .device-head {
-                align-items: flex-start;
-                flex-wrap: wrap;
-            }
-
-            .device-name {
-                font-size: 11px;
-            }
-
-            .pill {
-                font-size: 9px;
-                padding: 4px 6px;
-            }
-
-            .device-price,
-            .device-foot {
-                font-size: 9px;
-            }
-
-            .timer {
-                font-size: 15px;
-                margin: 12px 0 9px;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .panel-card {
-                padding: 12px;
-            }
-
-            .section-head h2 {
-                font-size: 13px;
-            }
-
-            .section-head p {
-                font-size: 10px;
-            }
-
-            .btn {
-                padding: 10px 11px;
-                font-size: 11px;
-            }
-
-            .small-btn {
-                font-size: 10px;
-            }
-
-            .modal-stats {
-                grid-template-columns: 1fr;
-            }
-
-            .modal-stats .stat {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 10px;
-            }
-
-            .modal-stats .stat strong {
-                margin-top: 0;
-            }
-
-            .toolbar .btn {
-                min-height: 40px;
-            }
-        }
-
-        /* =========================================================
-           17. گوشی‌های خیلی باریک، مثل عرض 320 پیکسل
-           ========================================================= */
-        @media (max-width: 350px) {
-            .main {
-                padding-right: 7px;
-                padding-left: 7px;
-            }
-
-            .topbar {
-                gap: 5px;
-            }
-
-            .topbar-start {
-                gap: 5px;
-            }
-
-            .heading h1 {
-                font-size: 13px;
-            }
-
-            .heading p {
-                font-size: 8px;
-            }
-
-            .menu-mobile-btn,
-            .icon-btn {
-                width: 35px;
-                height: 35px;
-                flex-basis: 35px;
-                border-radius: 9px;
-            }
-
-            .device-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .device-card {
-                padding: 13px;
-            }
-
-            .device-head {
-                align-items: center;
-            }
-
-            .device-name {
-                font-size: 13px;
-            }
-
-            .timer {
-                font-size: 18px;
-            }
-
-            .hero-right {
-                flex-direction: column;
-            }
-
-            .income {
-                margin-right: 0;
-                border-right: 0;
-                border-top: 1px solid var(--line);
-                padding: 10px 0 0;
-                text-align: right;
-                width: 100%;
-            }
-
-            .section-head {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .section-head > .btn {
-                width: 100%;
-            }
-        }
-
-        /* =========================================================
-           18. دسترس‌پذیری و کاهش انیمیشن
-           ========================================================= */
-        body.menu-open {
-            overflow: hidden;
-        }
-
-        button:focus-visible,
-        a:focus-visible,
-        input:focus-visible,
-        select:focus-visible {
-            outline: 2px solid var(--cyan);
-            outline-offset: 3px;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                scroll-behavior: auto !important;
-                animation-duration: .01ms !important;
-                transition-duration: .01ms !important;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/panel.css' %}">
 </head>
 
 <body>
 
-<div class="app" id="app">
+<div class="panel" id="app">
 
-    <!-- =====================================================
-         منوی کناری پنل
-         در موبایل با دکمه منو باز و بسته می‌شود.
-         ===================================================== -->
-    <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+    <!-- ===== سایدبار ===== -->
+    <aside class="panel-sidebar" id="sidebar" aria-label="منوی اصلی">
 
-        <div class="brand">
-            <img src="{% static 'photo/LOGO2.png' %}" alt="لوگوی گیم‌نت">
+        <div class="panel-brand">
+            <img src="{% static 'photo/LOGO2.png' %}" alt="لوگو">
             <div>
-                <strong>GAME NET PANEL</strong>
-                <small>سیستم مدیریت مجموعه</small>
+                <strong>GAME NET</strong>
+                <small>پنل مدیریت</small>
             </div>
         </div>
 
-        <div class="side-label">مدیریت اصلی</div>
-
-        <nav class="nav" id="sideNav">
-            <button class="active" data-tab="dash">
-                <span class="ico">▦</span>
-                داشبورد
+        <nav class="panel-nav" aria-label="بخش‌ها">
+            <button class="panel-nav__item active" data-tab="dash" type="button">
+                <span class="ico">▦</span> داشبورد
             </button>
-
-            <button data-tab="dev">
-                <span class="ico">▣</span>
-                مدیریت دستگاه‌ها
+            <button class="panel-nav__item" data-tab="dev" type="button">
+                <span class="ico">▣</span> دستگاه‌ها
             </button>
-
-            <button data-tab="cat">
-                <span class="ico">◈</span>
-                دسته‌بندی‌ها
+            <button class="panel-nav__item" data-tab="cat" type="button">
+                <span class="ico">◈</span> دسته‌بندی
             </button>
-
-            <button data-tab="prod">
-                <span class="ico">☕</span>
-                کافه و فروشگاه
+            <button class="panel-nav__item" data-tab="prod" type="button">
+                <span class="ico">☕</span> بوفه
             </button>
-
-            <button data-tab="sess">
-                <span class="ico">◷</span>
-                مدیریت نشست‌ها
+            <button class="panel-nav__item" data-tab="sess" type="button">
+                <span class="ico">◷</span> نشست‌ها
             </button>
-
-            <button data-tab="hist">
-                <span class="ico">▤</span>
-                گزارش مالی
+            <button class="panel-nav__item" data-tab="hist" type="button">
+                <span class="ico">▤</span> گزارش مالی
             </button>
         </nav>
 
-        <div class="side-bottom">
-
-            <div class="side-shop">
+        <div class="panel-sidebar__bottom">
+            <div class="panel-shop">
                 <small>وضعیت مجموعه</small>
                 <strong>
                     {% if shop_status.is_open %}
-                        <span class="dot"></span>
-                        مجموعه فعال است
+                        <span class="panel-dot"></span> فعال
                     {% else %}
-                        <span class="dot closed"></span>
-                        مجموعه بسته است
+                        <span class="panel-dot closed"></span> بسته
                     {% endif %}
                 </strong>
             </div>
-
-            <div class="side-actions">
-                <button type="button" id="themeSide">☀ / ☾ تم</button>
+            <div class="panel-actions">
+                <button type="button" id="themeSide">
+                    <span data-theme-icon>☾</span> تم
+                </button>
                 <a href="{% url 'logout' %}">خروج ↗</a>
             </div>
-
         </div>
+
     </aside>
 
-    <!-- لایه تیره پشت منو در موبایل -->
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="panel-overlay" id="sidebarOverlay"></div>
 
-    <!-- =====================================================
-         محتوای اصلی پنل
-         ===================================================== -->
-    <main class="main">
+    <!-- ===== محتوای اصلی ===== -->
+    <main class="panel-main">
 
-        <header class="topbar">
-
-            <div class="topbar-start">
-
-                <button
-                        class="menu-mobile-btn"
-                        type="button"
-                        id="menuToggle"
-                        aria-label="باز کردن منو"
-                        aria-expanded="false"
-                        aria-controls="sidebar">
+        <!-- نوار بالا -->
+        <header class="panel-topbar">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                <button class="panel-icon-btn panel-menu-btn" id="menuToggle" type="button"
+                        aria-label="منو" aria-expanded="false" aria-controls="sidebar">
                     ☰
                 </button>
-
-                <div class="heading">
-                    <h1 id="pageTitle">داشبورد مدیریتی</h1>
+                <div>
+                    <h1 id="pageTitle">داشبورد</h1>
                     <p>
                         {{ gamenet.name }}
-                        <span class="net-status" id="netStatus">● آنلاین</span>
+                        <span class="panel-net" id="netStatus">● آنلاین</span>
                     </p>
                 </div>
-
             </div>
-
-            <div class="top-actions">
-
-                <button class="icon-btn" type="button" id="themeTop" title="تغییر پوسته">
-                    ◐
+            <div class="panel-topbar__actions">
+                <button class="panel-icon-btn" id="themeTop" type="button" title="تغییر تم">
+                    <span data-theme-icon>☾</span>
                 </button>
-
-                <div class="profile">
-                    <div class="avatar">G</div>
-                    <div>
-                        <strong>{{ gamenet.name }}</strong>
-                        <small>مدیر مجموعه</small>
-                    </div>
-                </div>
-
-                <a class="btn danger" href="{% url 'logout' %}" style="text-decoration:none">
-                    خروج
-                </a>
-
+                <a class="btn btn--outline btn--sm" href="{% url 'logout' %}">خروج</a>
             </div>
         </header>
 
-        <!-- =====================================================
-             کارت معرفی مجموعه و درآمد
-             ===================================================== -->
-        <section class="hero">
-
+        <!-- کارت درآمد -->
+        <section class="panel-hero">
             <div>
-                <div class="hero-title">مدیریت هوشمند مجموعه 🎮</div>
-                <div class="hero-sub">
-                    نمای کلی دستگاه‌ها، فروش و عملکرد امروز در یک نگاه
-                </div>
+                <div class="panel-hero__title">مدیریت هوشمند 🎮</div>
+                <div class="panel-hero__sub">نمای کلی مجموعه در یک نگاه</div>
             </div>
-
-            <div class="hero-right">
-
-                <div class="open-state">
+            <div class="panel-hero__right">
+                <div class="panel-shop-state">
                     {% if shop_status.is_open %}
-                        <span class="dot"></span>
-                        <span>مجموعه باز است</span>
+                        <span class="panel-dot"></span> باز
                     {% else %}
-                        <span class="dot closed"></span>
-                        <span>مجموعه بسته است</span>
+                        <span class="panel-dot closed"></span> بسته
                     {% endif %}
                 </div>
-
-                <button
-                        class="btn {% if shop_status.is_open %}danger{% else %}success{% endif %}"
-                        type="button"
-                        onclick="toggleShop()">
-
-                    {% if shop_status.is_open %}
-                        بستن مجموعه
-                    {% else %}
-                        باز کردن مجموعه
-                    {% endif %}
-
+                <button class="btn {% if shop_status.is_open %}btn--outline{% else %}btn--primary{% endif %} btn--sm"
+                        type="button" onclick="toggleShop()">
+                    {% if shop_status.is_open %}بستن{% else %}باز کردن{% endif %}
                 </button>
-
-                <div class="income">
+                <div class="panel-income">
                     <small>درآمد امروز</small>
                     <strong id="todayIncome">{{ today_income }}</strong>
                     <em>تومان</em>
                 </div>
-
             </div>
         </section>
 
-        <!-- =====================================================
-             کارت‌های آماری
-             ===================================================== -->
-        <section class="stats">
-
-            <div class="stat">
-                <div class="stat-top">
-                    <span>کل دستگاه‌ها</span>
-                    <span class="stat-icon">🖥️</span>
+        <!-- آمار -->
+        <section class="panel-stats">
+            <div class="panel-stat">
+                <div class="panel-stat__top">
+                    <span>دستگاه‌ها</span>
+                    <span class="panel-stat__icon">🖥️</span>
                 </div>
                 <strong>{{ devices|length }}</strong>
-                <small>دستگاه ثبت‌شده</small>
+                <small>ثبت‌شده</small>
             </div>
-
-            <div class="stat">
-                <div class="stat-top">
-                    <span>نشست‌های فعال</span>
-                    <span class="stat-icon">🎮</span>
+            <div class="panel-stat">
+                <div class="panel-stat__top">
+                    <span>نشست فعال</span>
+                    <span class="panel-stat__icon">🎮</span>
                 </div>
                 <strong>{{ active_sessions|length }}</strong>
                 <small>در حال استفاده</small>
             </div>
-
-            <div class="stat">
-                <div class="stat-top">
-                    <span>محصولات انبار</span>
-                    <span class="stat-icon">☕</span>
+            <div class="panel-stat">
+                <div class="panel-stat__top">
+                    <span>محصولات</span>
+                    <span class="panel-stat__icon">☕</span>
                 </div>
                 <strong>{{ products|length }}</strong>
-                <small>محصول کافه و فروشگاه</small>
+                <small>بوفه</small>
             </div>
-
-            <div class="stat">
-                <div class="stat-top">
-                    <span>دسته‌بندی‌ها</span>
-                    <span class="stat-icon">◈</span>
+            <div class="panel-stat">
+                <div class="panel-stat__top">
+                    <span>دسته‌ها</span>
+                    <span class="panel-stat__icon">◈</span>
                 </div>
                 <strong>{{ categories|length }}</strong>
-                <small>گروه دستگاه‌ها</small>
+                <small>گروه‌ها</small>
             </div>
-
         </section>
 
-        <!-- =====================================================
-             صفحه داشبورد
-             ===================================================== -->
-        <section class="pane active" id="pane-dash">
-
-            <div class="section-head">
+        <!-- ===== تب ۱: داشبورد ===== -->
+        <section class="panel-pane active" id="pane-dash">
+            <div class="panel-section-head">
                 <div>
-                    <h2>وضعیت دستگاه‌ها</h2>
-                    <p>نمای کلی دستگاه‌های مجموعه</p>
+                    <h2>دستگاه‌ها</h2>
+                    <p>وضعیت لحظه‌ای</p>
                 </div>
-
-                <button class="btn secondary small-btn" onclick="switchTab('dev')">
-                    مدیریت دستگاه‌ها ←
+                <button class="btn btn--outline btn--sm" type="button" onclick="switchTab('dev')">
+                    مدیریت ←
                 </button>
             </div>
 
-            <div class="toolbar">
-
-                <div class="search">
-                    <input
-                            id="dashSearch"
-                            type="search"
-                            placeholder="جست‌وجوی نام دستگاه..."
-                            oninput="filterDevices('dashSearch','dashDevices')">
-                </div>
-
-                <button class="btn secondary small-btn" onclick="location.reload()">
-                    ↻ بروزرسانی
-                </button>
-
+            <div class="panel-search-box">
+                <input id="dashSearch" type="search" placeholder="جستجوی دستگاه..."
+                       oninput="filterRows('dashSearch','dashDevices')">
             </div>
 
-            <div class="device-grid" id="dashDevices">
-
+            <div class="panel-device-grid" id="dashDevices">
                 {% for d in devices %}
+                    <article class="panel-device
 
-                    <article
-                            class="device-card
-                                    {% if d.is_active %}{% if d in busy_devices %}busy{% else %}free{% endif %}{% else %}off{% endif %}"
-                            data-name="{{ d.name|lower }}">
 
-                        <div class="device-head">
-
-                            <span class="device-name">{{ d.name }}</span>
-
-                            <span class="pill {% if d in busy_devices %}busy{% endif %}">
-                                {% if not d.is_active %}
-                                    غیرفعال
-                                {% elif d in busy_devices %}
-                                    مشغول
-                                {% else %}
-                                    آزاد
-                                {% endif %}
+                            {% if d.is_active %}{% if d in busy_devices %}busy{% else %}free{% endif %}{% else %}off{% endif %}"
+                             data-name="{{ d.name|lower }}">
+                        <div class="panel-device__head">
+                            <span class="panel-device__name">{{ d.name }}</span>
+                            <span class="panel-pill {% if d in busy_devices %}busy{% endif %}">
+                                {% if not d.is_active %}غیرفعال
+                                {% elif d in busy_devices %}مشغول
+                                {% else %}آزاد{% endif %}
                             </span>
-
                         </div>
-
-                        <div class="device-price">
-                            {{ d.hourly_price }} تومان / ساعت
+                        <div class="panel-device__price">{{ d.hourly_price }} تومان/ساعت</div>
+                        <div class="panel-device__timer">
+                            {% if d in busy_devices %}در حال بازی{% else %}--:--:--{% endif %}
                         </div>
-
-                        <div class="timer">
-                            {% if d in busy_devices %}
-                                در حال بازی
-                            {% else %}
-                                --:--:--
-                            {% endif %}
-                        </div>
-
-                        <div class="device-foot">
+                        <div class="panel-device__foot">
                             <span>{{ d.category.name|default:"بدون دسته" }}</span>
-                            <span>
-                                {% if d.is_active %}
-                                    فعال
-                                {% else %}
-                                    خاموش
-                                {% endif %}
-                            </span>
+                            <span>{% if d.is_active %}فعال{% else %}خاموش{% endif %}</span>
                         </div>
-
                     </article>
-
                 {% empty %}
-
-                    <div class="panel-card empty">
-                        هنوز دستگاهی ثبت نشده است.
-                    </div>
-
+                    <div class="panel-card panel-empty" style="grid-column:1/-1">دستگاهی ثبت نشده.</div>
                 {% endfor %}
-
             </div>
 
-            <div class="section-head">
+            <div class="panel-section-head">
                 <div>
-                    <h2>نشست‌های در حال اجرا</h2>
-                    <p>دسترسی سریع به نشست‌های فعال</p>
+                    <h2>نشست‌های فعال</h2>
+                    <p>در حال اجرا</p>
                 </div>
-
-                <button class="btn secondary small-btn" onclick="switchTab('sess')">
-                    همه نشست‌ها ←
+                <button class="btn btn--outline btn--sm" type="button" onclick="switchTab('sess')">
+                    همه ←
                 </button>
             </div>
 
-            <div class="session-list">
-
+            <div class="panel-session-list">
                 {% for s in active_sessions %}
-
-                    <div class="session-row">
-
+                    <div class="panel-session-row">
                         <div>
                             <strong>{{ s.device.name }}</strong>
                             <small>شروع {{ s.started_at|date:"H:i" }}</small>
                         </div>
-
-                        <span class="session-cost">
-                            {{ s.device_cost }} تومان
-                        </span>
-
-                        <button class="btn primary small-btn" onclick="openSession({{ s.pk }})">
-                            مدیریت نشست
+                        <span class="panel-session-cost">{{ s.device_cost }} تومان</span>
+                        <button class="btn btn--primary btn--sm" type="button"
+                                onclick="openSession({{ s.pk }})">
+                            مدیریت
                         </button>
-
                     </div>
-
                 {% empty %}
-
-                    <div class="panel-card empty">
-                        در حال حاضر نشست فعالی وجود ندارد.
-                    </div>
-
+                    <div class="panel-card panel-empty">نشست فعالی نیست.</div>
                 {% endfor %}
-
             </div>
-
         </section>
 
-        <!-- =====================================================
-             مدیریت دستگاه‌ها
-             ===================================================== -->
-        <section class="pane" id="pane-dev">
-
-            <div class="section-head">
+        <!-- ===== تب ۲: دستگاه‌ها ===== -->
+        <section class="panel-pane" id="pane-dev">
+            <div class="panel-section-head">
                 <div>
                     <h2>مدیریت دستگاه‌ها</h2>
-                    <p>افزودن دستگاه و تعیین دسته، ظرفیت و تعرفه</p>
+                    <p>افزودن و حذف</p>
                 </div>
             </div>
 
-            <div class="panel-card" style="margin-bottom:15px">
-
-                <div class="form-grid">
-
-                    <div class="field">
-                        <label for="devName">نام دستگاه</label>
-                        <input id="devName" placeholder="مثلاً PC-01">
+            <div class="panel-card">
+                <div class="panel-form-grid">
+                    <div class="panel-field">
+                        <label>نام دستگاه</label>
+                        <input id="devName" placeholder="PC-01">
                     </div>
-
-                    <div class="field">
-                        <label for="devCat">دسته‌بندی</label>
+                    <div class="panel-field">
+                        <label>دسته</label>
                         <select id="devCat">
                             <option value="">بدون دسته</option>
                             {% for c in categories %}
@@ -1819,1714 +258,377 @@
                             {% endfor %}
                         </select>
                     </div>
-
-                    <div class="field">
-                        <label for="devPrice">قیمت هر ساعت (تومان)</label>
+                    <div class="panel-field">
+                        <label>قیمت/ساعت</label>
                         <input id="devPrice" type="number" min="0" value="0" inputmode="numeric">
                     </div>
-
-                    <div class="field">
-                        <label for="devSeats">ظرفیت نفرات</label>
+                    <div class="panel-field">
+                        <label>ظرفیت</label>
                         <input id="devSeats" type="number" min="1" value="1" inputmode="numeric">
                     </div>
-
-                    <button class="btn primary" onclick="addDevice()">
-                        ＋ ثبت دستگاه
+                    <button class="btn btn--primary" type="button" onclick="addDevice()">
+                        ＋ ثبت
                     </button>
-
-                </div>
-
-            </div>
-
-            <div class="toolbar">
-                <div class="search">
-                    <input
-                            id="devSearch"
-                            type="search"
-                            placeholder="جست‌وجوی دستگاه..."
-                            oninput="filterDevices('devSearch','deviceTable')">
                 </div>
             </div>
 
-            <div class="table-wrap">
+            <div class="panel-search-box">
+                <input id="devSearch" type="search" placeholder="جستجوی دستگاه..."
+                       oninput="filterRows('devSearch','deviceTable')">
+            </div>
 
-                <table id="deviceTable">
-
+            <div class="panel-table-wrap">
+                <table class="panel-table" id="deviceTable">
                     <thead>
                     <tr>
-                        <th>نام دستگاه</th>
+                        <th>نام</th>
                         <th>دسته</th>
-                        <th>تعرفه ساعتی</th>
+                        <th>قیمت</th>
                         <th>ظرفیت</th>
                         <th>وضعیت</th>
                         <th>عملیات</th>
                     </tr>
                     </thead>
-
                     <tbody>
-
                     {% for d in devices %}
-
                         <tr data-name="{{ d.name|lower }}">
-
                             <td><strong>{{ d.name }}</strong></td>
-
                             <td>{{ d.category.name|default:"—" }}</td>
-
-                            <td>{{ d.hourly_price }} تومان</td>
-
+                            <td>{{ d.hourly_price }}</td>
                             <td>{{ d.seat_count|default:1 }} نفر</td>
-
                             <td>
                                 {% if d.is_active %}
-                                    <span class="pill">فعال</span>
+                                    <span class="panel-pill">فعال</span>
                                 {% else %}
-                                    <span class="pill busy">غیرفعال</span>
+                                    <span class="panel-pill busy">غیرفعال</span>
                                 {% endif %}
                             </td>
-
                             <td>
-                                <button class="btn danger small-btn" onclick="delDevice({{ d.pk }})">
+                                <button class="btn btn--outline btn--sm" type="button"
+                                        onclick="delDevice({{ d.pk }})">
                                     حذف
                                 </button>
                             </td>
-
                         </tr>
-
                     {% empty %}
-
                         <tr>
-                            <td colspan="6" class="empty">
-                                دستگاهی ثبت نشده است.
-                            </td>
+                            <td colspan="6" class="panel-empty">دستگاهی نیست.</td>
                         </tr>
-
                     {% endfor %}
-
                     </tbody>
                 </table>
-
             </div>
-
         </section>
 
-        <!-- =====================================================
-             دسته‌بندی دستگاه‌ها
-             ===================================================== -->
-        <section class="pane" id="pane-cat">
-
-            <div class="section-head">
-                <div>
-                    <h2>دسته‌بندی دستگاه‌ها</h2>
-                    <p>گروه‌بندی دستگاه‌ها برای مدیریت راحت‌تر</p>
-                </div>
+        <!-- ===== تب ۳: دسته‌بندی ===== -->
+        <section class="panel-pane" id="pane-cat">
+            <div class="panel-section-head">
+                <div><h2>دسته‌بندی‌ها</h2>
+                    <p>گروه‌بندی دستگاه‌ها</p></div>
             </div>
 
-            <div class="panel-card" style="margin-bottom:15px">
-
-                <div class="form-grid" style="grid-template-columns:minmax(0,1fr) auto">
-
-                    <div class="field">
-                        <label for="catName">عنوان دسته‌بندی</label>
-                        <input id="catName" placeholder="مثلاً VIP، PS5، PC">
+            <div class="panel-card">
+                <div class="panel-form-grid" style="grid-template-columns:minmax(0,1fr) auto">
+                    <div class="panel-field">
+                        <label>عنوان دسته</label>
+                        <input id="catName" placeholder="مثلاً VIP">
                     </div>
-
-                    <button class="btn primary" onclick="addCategory()">
-                        ＋ افزودن دسته
+                    <button class="btn btn--primary" type="button" onclick="addCategory()">
+                        ＋ افزودن
                     </button>
-
                 </div>
-
             </div>
 
-            <div class="table-wrap">
-
-                <table>
-
+            <div class="panel-table-wrap">
+                <table class="panel-table">
                     <thead>
                     <tr>
-                        <th>عنوان دسته</th>
+                        <th>عنوان</th>
                         <th>تعداد دستگاه</th>
                         <th>عملیات</th>
                     </tr>
                     </thead>
-
                     <tbody>
-
                     {% for c in categories %}
-
                         <tr>
                             <td><strong>{{ c.name }}</strong></td>
                             <td>{{ c.devices.count }}</td>
                             <td>
-                                <button class="btn danger small-btn" onclick="delCategory({{ c.pk }})">
+                                <button class="btn btn--outline btn--sm" type="button"
+                                        onclick="delCategory({{ c.pk }})">
                                     حذف
                                 </button>
                             </td>
                         </tr>
-
                     {% empty %}
-
                         <tr>
-                            <td colspan="3" class="empty">
-                                دسته‌ای ایجاد نشده است.
-                            </td>
+                            <td colspan="3" class="panel-empty">دسته‌ای نیست.</td>
                         </tr>
-
                     {% endfor %}
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </section>
 
-        <!-- =====================================================
-             کافه و فروشگاه
-             ===================================================== -->
-        <section class="pane" id="pane-prod">
-
-            <div class="section-head">
-                <div>
-                    <h2>کافه و فروشگاه</h2>
-                    <p>مدیریت محصولات، قیمت و موجودی اقلام مجموعه</p>
-                </div>
+        <!-- ===== تب ۴: بوفه ===== -->
+        <section class="panel-pane" id="pane-prod">
+            <div class="panel-section-head">
+                <div><h2>کافه و فروشگاه</h2>
+                    <p>مدیریت محصولات</p></div>
             </div>
 
-            <div class="panel-card" style="margin-bottom:15px">
-
-                <div class="form-grid">
-
-                    <div class="field">
-                        <label for="prodType">نوع محصول</label>
+            <div class="panel-card">
+                <div class="panel-form-grid">
+                    <div class="panel-field">
+                        <label>نوع</label>
                         <select id="prodType">
                             <option value="cafe">کافه</option>
                             <option value="grocery">فروشگاه</option>
                         </select>
                     </div>
-
-                    <div class="field">
-                        <label for="prodName">نام محصول</label>
-                        <input id="prodName" placeholder="مثلاً نوشابه یا چیپس">
+                    <div class="panel-field">
+                        <label>نام</label>
+                        <input id="prodName" placeholder="نوشابه">
                     </div>
-
-                    <div class="field">
-                        <label for="prodPrice">قیمت فروش (تومان)</label>
+                    <div class="panel-field">
+                        <label>قیمت</label>
                         <input id="prodPrice" type="number" min="0" value="0" inputmode="numeric">
                     </div>
-
-                    <div class="field">
-                        <label for="prodStock">موجودی اولیه</label>
+                    <div class="panel-field">
+                        <label>موجودی</label>
                         <input id="prodStock" type="number" min="0" value="0" inputmode="numeric">
                     </div>
-
-                    <button class="btn primary" onclick="addProduct()">
-                        ＋ افزودن محصول
+                    <button class="btn btn--primary" type="button" onclick="addProduct()">
+                        ＋ افزودن
                     </button>
-
-                </div>
-
-            </div>
-
-            <div class="toolbar">
-                <div class="search">
-                    <input
-                            id="prodSearch"
-                            type="search"
-                            placeholder="جست‌وجوی محصول..."
-                            oninput="filterDevices('prodSearch','productTable')">
                 </div>
             </div>
 
-            <div class="table-wrap">
+            <div class="panel-search-box">
+                <input id="prodSearch" type="search" placeholder="جستجوی محصول..."
+                       oninput="filterRows('prodSearch','productTable')">
+            </div>
 
-                <table id="productTable">
-
+            <div class="panel-table-wrap">
+                <table class="panel-table" id="productTable">
                     <thead>
                     <tr>
-                        <th>محصول</th>
+                        <th>نام</th>
                         <th>نوع</th>
-                        <th>قیمت فروش</th>
+                        <th>قیمت</th>
                         <th>موجودی</th>
-                        <th>تغییر موجودی</th>
+                        <th>تغییر</th>
                         <th>عملیات</th>
                     </tr>
                     </thead>
-
                     <tbody>
-
                     {% for p in products %}
-
                         <tr data-name="{{ p.name|lower }}">
-
                             <td><strong>{{ p.name }}</strong></td>
-
+                            <td>{% if p.product_type == "grocery" %}فروشگاه{% else %}کافه{% endif %}</td>
+                            <td>{{ p.price }}</td>
+                            <td><span id="stock-{{ p.pk }}">{{ p.stock }}</span></td>
                             <td>
-                                {% if p.product_type == "grocery" %}
-                                    فروشگاه
-                                {% else %}
-                                    کافه
-                                {% endif %}
-                            </td>
-
-                            <td>{{ p.price }} تومان</td>
-
-                            <td>
-                                <span id="stock-{{ p.pk }}">{{ p.stock }}</span>
-                            </td>
-
-                            <td>
-                                <button class="btn success small-btn" onclick="changeStock({{ p.pk }},1)">
-                                    ＋
+                                <button class="btn btn--primary btn--sm" type="button"
+                                        onclick="changeStock({{ p.pk }},1)">＋
                                 </button>
-
-                                <button class="btn warning small-btn" onclick="changeStock({{ p.pk }},-1)">
-                                    －
+                                <button class="btn btn--outline btn--sm" type="button"
+                                        onclick="changeStock({{ p.pk }},-1)">－
                                 </button>
                             </td>
-
                             <td>
-                                <button class="btn danger small-btn" onclick="delProduct({{ p.pk }})">
+                                <button class="btn btn--outline btn--sm" type="button"
+                                        onclick="delProduct({{ p.pk }})">
                                     حذف
                                 </button>
                             </td>
-
                         </tr>
-
                     {% empty %}
-
                         <tr>
-                            <td colspan="6" class="empty">
-                                محصولی ثبت نشده است.
-                            </td>
+                            <td colspan="6" class="panel-empty">محصولی نیست.</td>
                         </tr>
-
                     {% endfor %}
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </section>
 
-        <!-- =====================================================
-             مدیریت نشست‌ها
-             ===================================================== -->
-        <section class="pane" id="pane-sess">
-
-            <div class="section-head">
-                <div>
-                    <h2>مدیریت نشست‌ها</h2>
-                    <p>شروع نشست جدید، ثبت سفارش و تسویه</p>
-                </div>
+        <!-- ===== تب ۵: نشست‌ها ===== -->
+        <section class="panel-pane" id="pane-sess">
+            <div class="panel-section-head">
+                <div><h2>مدیریت نشست‌ها</h2>
+                    <p>شروع، سفارش و تسویه</p></div>
             </div>
 
-            <div class="panel-card" style="margin-bottom:16px">
-
-                <div class="form-grid">
-
-                    <div class="field">
-                        <label for="sessDev">انتخاب دستگاه آزاد</label>
+            <div class="panel-card">
+                <div class="panel-form-grid">
+                    <div class="panel-field">
+                        <label>دستگاه آزاد</label>
                         <select id="sessDev">
-
                             {% for d in free_devices %}
-                                <option
-                                        value="{{ d.pk }}"
+                                <option value="{{ d.pk }}"
                                         data-price="{{ d.hourly_price }}"
                                         data-seats="{{ d.seat_count|default:1 }}">
-                                    {{ d.name }} — {{ d.hourly_price }} تومان/ساعت
+                                    {{ d.name }} — {{ d.hourly_price }}/ساعت
                                 </option>
                             {% empty %}
-                                <option value="">دستگاه آزادی موجود نیست</option>
+                                <option value="">دستگاه آزاد نیست</option>
                             {% endfor %}
-
                         </select>
                     </div>
-
-                    <div class="field">
-                        <label for="sessPrice">تعرفه ساعتی این نشست</label>
+                    <div class="panel-field">
+                        <label>تعرفه</label>
                         <input id="sessPrice" type="number" min="0" inputmode="numeric">
                     </div>
-
-                    <div class="field">
-                        <label for="sessPlayers">تعداد بازیکن</label>
+                    <div class="panel-field">
+                        <label>بازیکن</label>
                         <input id="sessPlayers" type="number" min="1" value="1" inputmode="numeric">
                     </div>
-
-                    <div class="field">
-                        <label for="sessHours">مدت برنامه‌ریزی‌شده (ساعت)</label>
+                    <div class="panel-field">
+                        <label>مدت (ساعت)</label>
                         <input id="sessHours" type="number" min="0" step="0.5" placeholder="اختیاری">
                     </div>
-
-                    <button class="btn primary" onclick="startSession()">
-                        ▶ شروع نشست
+                    <button class="btn btn--primary" type="button" onclick="startSession()">
+                        ▶ شروع
                     </button>
-
-                </div>
-
-            </div>
-
-            <div class="section-head">
-                <div>
-                    <h2>نشست‌های فعال</h2>
                 </div>
             </div>
 
-            <div class="session-list">
-
+            <div class="panel-section-head">
+                <div><h2>نشست‌های فعال</h2></div>
+            </div>
+            <div class="panel-session-list">
                 {% for s in active_sessions %}
-
-                    <div class="session-row">
-
+                    <div class="panel-session-row">
                         <div>
                             <strong>{{ s.device.name }}</strong>
-                            <small>
-                                شروع: {{ s.started_at|date:"Y/m/d - H:i" }}
-                            </small>
+                            <small>شروع: {{ s.started_at|date:"m/d - H:i" }}</small>
                         </div>
-
-                        <span class="session-cost">
-                            {{ s.device_cost }} تومان
-                        </span>
-
-                        <button class="btn primary small-btn" onclick="openSession({{ s.pk }})">
-                            جزئیات و سفارش
+                        <span class="panel-session-cost">{{ s.device_cost }} تومان</span>
+                        <button class="btn btn--primary btn--sm" type="button"
+                                onclick="openSession({{ s.pk }})">
+                            جزئیات
                         </button>
-
                     </div>
-
                 {% empty %}
-
-                    <div class="panel-card empty">
-                        نشست فعالی وجود ندارد.
-                    </div>
-
+                    <div class="panel-card panel-empty">نشست فعالی نیست.</div>
                 {% endfor %}
-
             </div>
 
-            <div class="section-head">
-                <div>
-                    <h2>نشست‌های پایان‌یافته</h2>
-                </div>
+            <div class="panel-section-head">
+                <div><h2>نشست‌های پایان‌یافته</h2></div>
             </div>
-
-            <div class="table-wrap">
-
-                <table>
-
+            <div class="panel-table-wrap">
+                <table class="panel-table">
                     <thead>
                     <tr>
                         <th>دستگاه</th>
                         <th>شروع</th>
                         <th>پایان</th>
-                        <th>مبلغ کل</th>
-                        <th>وضعیت پرداخت</th>
-                        <th>جزئیات</th>
+                        <th>مبلغ</th>
+                        <th>وضعیت</th>
+                        <th></th>
                     </tr>
                     </thead>
-
                     <tbody>
-
                     {% for s in finished_sessions %}
-
                         <tr>
                             <td>{{ s.device.name }}</td>
                             <td>{{ s.started_at|date:"m/d H:i" }}</td>
                             <td>{{ s.ended_at|date:"H:i" }}</td>
                             <td>{{ s.total_cost }} تومان</td>
-
                             <td>
                                 {% if s.is_paid %}
-                                    <span class="pill">تسویه شده</span>
+                                    <span class="panel-pill">تسویه</span>
                                 {% else %}
-                                    <span class="pill busy">بدهکار</span>
+                                    <span class="panel-pill busy">بدهکار</span>
                                 {% endif %}
                             </td>
-
                             <td>
-                                <button class="btn secondary small-btn" onclick="openSession({{ s.pk }})">
+                                <button class="btn btn--outline btn--sm" type="button"
+                                        onclick="openSession({{ s.pk }})">
                                     مشاهده
                                 </button>
                             </td>
                         </tr>
-
                     {% empty %}
-
                         <tr>
-                            <td colspan="6" class="empty">
-                                نشست پایان‌یافته‌ای وجود ندارد.
-                            </td>
+                            <td colspan="6" class="panel-empty">نشستی نیست.</td>
                         </tr>
-
                     {% endfor %}
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </section>
 
-        <!-- =====================================================
-             گزارش مالی
-             ===================================================== -->
-        <section class="pane" id="pane-hist">
-
-            <div class="section-head">
-
-                <div>
-                    <h2>گزارش مالی و تاریخچه درآمد</h2>
-                    <p>تراکنش‌های ثبت‌شده مجموعه</p>
-                </div>
-
-                <button class="btn danger small-btn" onclick="resetIncome()">
-                    صفر کردن درآمد امروز
+        <!-- ===== تب ۶: گزارش مالی ===== -->
+        <section class="panel-pane" id="pane-hist">
+            <div class="panel-section-head">
+                <div><h2>گزارش مالی</h2>
+                    <p>تاریخچه تراکنش‌ها</p></div>
+                <button class="btn btn--outline btn--sm" type="button" onclick="resetIncome()">
+                    صفر کردن درآمد
                 </button>
-
             </div>
 
-            <div class="table-wrap">
-
-                <table>
-
+            <div class="panel-table-wrap">
+                <table class="panel-table">
                     <thead>
                     <tr>
                         <th>تاریخ</th>
-                        <th>مبلغ پرداختی</th>
-                        <th>هزینه دستگاه</th>
-                        <th>هزینه کافه</th>
-                        <th>توضیحات</th>
+                        <th>مبلغ</th>
+                        <th>دستگاه</th>
+                        <th>بوفه</th>
+                        <th>توضیح</th>
                     </tr>
                     </thead>
-
                     <tbody>
-
                     {% for r in income_history %}
-
                         <tr>
                             <td>{{ r.paid_at|date:"Y/m/d H:i" }}</td>
-
-                            <td style="color:var(--green);font-weight:800">
-                                {{ r.amount }}
-                            </td>
-
+                            <td style="color:var(--color-violet);font-weight:800">{{ r.amount }}</td>
                             <td>{{ r.device_cost }}</td>
                             <td>{{ r.cafe_cost }}</td>
                             <td>{{ r.description|default:"—" }}</td>
                         </tr>
-
                     {% empty %}
-
                         <tr>
-                            <td colspan="5" class="empty">
-                                تراکنشی برای نمایش وجود ندارد.
-                            </td>
+                            <td colspan="5" class="panel-empty">تراکنشی نیست.</td>
                         </tr>
-
                     {% endfor %}
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </section>
 
     </main>
+
 </div>
 
-<!-- =========================================================
-     پنجره جزئیات نشست
-     ========================================================= -->
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-
-    <div class="modal-box">
-
-        <div class="modal-head">
-
+<!-- مودال -->
+<div class="panel-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="panel-modal__box">
+        <div class="panel-modal__head">
             <h3 id="modalTitle">جزئیات نشست</h3>
-
-            <button class="modal-close" onclick="closeModal()" aria-label="بستن">
+            <button class="panel-modal__close" type="button" onclick="closeModal()" aria-label="بستن">
                 ×
             </button>
-
         </div>
-
         <div id="modalContent"></div>
-
     </div>
-
 </div>
 
+<!-- Toast -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-    /* =========================================================
-       1. متغیرهای عمومی
-       ========================================================= */
-
-    const csrf = '{{ csrf_token }}
-    ';
-
-            let currentSession = nu
-
-      let toastTimer = null;
-
-      const $ = id => document.getElementById(id);
-
-      /* =========================================================
-         2. پیام‌های
-    ‌رسانی
-      ========= ===== = ====== =
-        ===== == = ===========
-
-        unction toast( e sage, is
-        se) {
-         onst el = $( t ast');
-
-        e .tex
-         message;
-      el.clas
-        oast show' + (isErr ? ' er '
-
-             clearTimeou ( oastTime
-
-            toast
-
-
-    imeout(() => {
-               el.className = 'toast';
-           }, 2800);
-       }
-
-       /* =========================================================
-          3. ارسال درخ
-    ه سرو
-        ========= ==== = === =
-        == =================== =
-
-             f nction post(url, da a = {}) {
-
-       if (!navigator.onLine) {
-
-
-                eWorker' in navigator && navigator.serviceWorker
-
-                               navigator.s er.p stMe
-                           typ
-                ',
-
-                  url: url,
-                    body: da
-                 });
-
-
-                    درخ است د ');
-
-
-
-
-
-
-
-                ed: true
-
-            }
-
-            return
-
-        a
-
-            اتصال ای ت نت  رقرار نیست'
-            ;
-        }
-
-        try {
-
-            con t  d
-                ;
-
-            Object.
-            .fo
-            alue]) => {
-                fd.a pend(k
-                      });
-
-                            fd.app n
-                token', csrf);
-
-                t res ons rl, {
-
-                    POST',
-     body: fd,
-
-                e
-
-            equest d-Wit ': 'XMLHttpReque
-                  }
-
-
-
-                spo se.jso
-
-                atch ( rror) {
-
-            re
-
-        k
-    s
-
-                 error: 'خطا در ارتباط با سرور'
-             };
-         }
-     }
-
-     /* =========================================================
-        4. باز و بسته کردن منوی
-    موبای
-       = =============
-    ===== ============== = ============== */
-
-
-    nst s debar = $( s debar');
-    con
-    debar ver a  = $('sid
-
-    erlay');
-        const menuTo g
-        enuTog le');
-    const app = $('app');
-
-    function is
-    e
-
-    () {
-     return wi d
-        di ('(max-width: 760px ').matc
-
-
-        function openSidebar() {
-
-
-        sMobileLayout()) return;
-
-        sid
-        sList.add('mobile-open');
-        sidebar
-        assList.add('show');
-        document.bo y.classL
-        menu-open');
-
-        menuToggle.setA tribute('ari
-    a
-
-     'true')
-        menuT g
-        ribute('aria-label', 'بستن منو');
-    }
-
-        tion closeSidebar() {
-
-        sidebar.c
-        remove('mobile-open');
-        sidebarOverla
-        t.remove('show');
-        document.body. lassList.
-        enu-open');
-
-        menuToggle.setAt ribute('aria-exp
-    '
-
-    se');
-      menuToggle s
-        e( aria-label', 'باز کردن منو');
-    }
-
-    fu c
-            debar() {
-
-
-        i ebar c
-            ains('mobile-o
-
-
-
-    loseSidebar();
-        } else {
-            openSide
-
-            }
- }
-
-    menuToggle.addEven Listener('clic
-    ggleSidebar);
-
-    sidebarOverlay.ad Event is e
-        ', closeSideb r);
-
-                docu e
-            stener('keydown
-
-
-if
-        y
-    'Es
-
-     {
-                closeSidebar();
-                closeModal();
-            }
-        });
-
-        /* =========================================================
-           5. جابه‌جایی منوی دسکتاپ ب
-    ت و چپ
-      =============== =
-        ===== ====== = ==== === ======
-
-        nction setSidebarSide(side) {
-
-        const i
-        ide === 'left';
-
-        sidebar.cl ssList.t
-        t-side', isLeft);
-        app.class ist.to
-    '
-
-    ayout , isLeft)
-
-                localStorage.setItem('sideba
-    ,  ide);
-
-
-    const s
-        = localStorage.getItem(
-    b
-
-    ');
-
-        if (savedSide === 'left') {
-            setSidebarSide('left');
-        }
-
-        /* =========================================================
-           6. تغییر
-    ای پنل
-      ========= =
-        ==================================== */
-
-    fu ct o
-            ab) {
-
-        document.querySe ectorAl ('. ane').f r ach(p
-
-        ane.classList.toggle('active', pane.id === 'pane-' + t b)
-
-
-                    document.querySelectorAll '[data-tab]').forE ch( utton
-
-        on.cl ssList t g
-             butt n.dataset.tab ===
-             });
-
-                        const titl
-                  dash: 'داشبورد مدیریت
-               de : 'مدیریت دستگاه‌
-                c t: 'دسته‌بندی دست
-                    prod: 'کاف
-        اه
-             sess: 'مدیریت نشست‌ها ,
-                        hi t: 'گزارش مال
-         };
-
- $(
-        ').textContent =
-            | 'پ ل
-
-                 clos Sidebar(
-
-
-    w
-
-    lTo({
-          top: 0,
-            behavior: 'smoot '
-
-            }
-
-    document.querySelecto Al (' d
-            rEach(button => {
-
-        but
-        ent
-    er(
-
-    ', () => {
-                switchTab(button.dataset.tab);
-            });
-
-        });
-
-        /* =========================================================
-           7. جست‌وجوی دس
-     محصول
-      ================= ============ =
-        ===== ===== = = */
-
-    f
-        lt rDevices inputId
-        rId)
-
-        const input = $(inputId);
-
-        if
-        return;
-
-        const query = input.value.trim().toLocale ow r
-
-               $( onta n rId).querySelecto Al ('[data-name]').forEach(
-
-                    const nam    (row.dataset.name |   ') t LocaleL
-        );
-
-
-
-     row.style.display = name.includes(query) ? '' : 'none';
-      });
-  }
-
-  /* =========================================================
-     8. تغییر
-    مجموع
-        ============ =
-        ===== ====== = ===== =========== */
-
-    async functi
-        ho () {
-
-
-            = awai  post('/panel/api/ ho /toggle/');
-
-        if (!r
-
-            return toast(res l .error || 'عملی ت ناموفق بود', true)
-        }
-
-        to st result.is_open ? ' جموعه
-    ش
-
-    مجموعه بسته شد');
-
-          setTimeout(() => location.reload(), 650);
-      }
-
-      /* =========================================================
-         9. صفر کر
-    مد رو
-        ============= =
-        == ============================ */
-
-    async
-        reset ncome(
-
-        if (!confirm('درآمد امروز صفر
-        et rn;
-
-        c
-             await post('/panel/api/i co e/reset/');
-
-        if (!r
-
-            return toast(result.erro   | 'ع
-        فق بود', true);
-        }
-
-
-        todayIncome') te tContent = '0';
-
-
-    t
-
-    د امروز صفر شد');
-
-            setTimeout(() => location.reload(), 650);
-        }
-
-        /* =========================================================
-           10. افزو
-    ه‌بند
-        ============= =
-        ===== ==== = ================== */
-
-
-        ct on addC t
-
-                   onst name = $('catName').value.trim );
-
-
-        (
-                   r t rn to st('نام دسته‌بندی را وارد کنید', t
-             }
-
-
-        esu
-         p st('/panel/a i
-            /', {
-            name: n me
-                        });
-
-   if (!
-        )
-             return toast(result.err
-        ودن انجام نشد ,  rue);
-        }
-
-
-    t
-
-    ‌بندی اضافه شد );
-
-        set i
-        >  ocation.reload(), 550);
-    }
-
-    a ync fun
-        atego y(id)
-
-                    if (!confirm('این دسته‌بندی حذف شود؟'))
-
-               const re u
-            st(`/p nel/api/category/$ id /delete/`);
-
-        if
-        .
-                return toast(resul
-         'حذف انجام ن د'  true);
-        }
-
-
-    a
-
-    ته‌بندی حذف شد');
-
-            setTimeout(() => location.reload(), 550);
-        }
-
-        /* =========================================================
-           11. ا
-    دستگا
-        =========== =
-        ===== ==== = ==================== */
-
-
-        funct on addDevice ) {
-
-        const nam
-        vName ).value.tri ( ;
-        const ho
-        e = $ 'devPrice' . alue;
-        const
-        d   $('dev a
-                   onst seat_count = $('devSeats'). alue;
-
-        i
-        {
-            return toa t ' ام دستگاه را وا د ک ید'
-              }
-
-       if (Number(hourly_p ice) <
-        r
-        == '') {
-            return toast('تعرفه  عت ر نیست', true);
-        }
-
-            (!Numb r.isInteger(Number(seat_count)) || Number(se t_coun
-
-
-          ret rn toa t 'ظرفی  دستگاه باید حداقل یک نفر باشد ,
-               }
-
-            t result = aw nel/api/devi
-
-
-        rl _price,
-
-            y_id,
-            seat_co nt
-                        });
-
-                        if (!resu
-
-         return toast(result.er
-        ت دستگاه انجا  ن د', true);
-        }
-
-
-
-
-    'دستگ ه ثبت شد );
-
-        s t
-         =  location.reload(), 550);
-    }
-
-
-        tion  elDevi e id) {
-
-     if (!confirm('دستگاه حذف شود؟')
-
-       const  e
-            post(` panel/api/device/$ id /delete/`);
-
-        if
-        .
-                return toast(re
-         || 'حذف انجا  ن د', true);
-        }
-
-
-
-
-    'دستگاه حذف شد');
-
-            setTimeout(() => location.reload(), 550);
-        }
-
-        /* =========================================================
-           12. افزودن محصول کاف
-    روشگا
-        ============ =
-        ===== ============ = =========== */
-
-
-        ction addP o uct() {
-
-        const prod
-        = $(' rodTy e ).value;
-        cons
-        $('pr dName ) value.trim();
-
-        ce = $('pr d
-            ;
-    const stock = $('prodStock') value;
-
-
-         {
-                    r tu n toast('نام  ح ول ر
-             true)
-        }
-
-        if (price  == ''
-        (
-        )
-             et rn toast('قیم   حص ل
-             true)
-        }
-
-        if (stock ==  '' ||
-        t
-        {
-          eturn toast('موجودی محصول معتبر نیست'
-              }
-
-  = awa el/api ', {
-
-
-        pe
-            n
-                pr ce,
-            st ck
-                        });
-
-                        if ( result
-
-        eturn toast(result.err
-        ودن محصول انج م  شد', true);
-        }
-
-
-
-
-    ('محص ل ثبت شد );
-
-        se T
-        => location.reload(), 550);
-    }
-
-
-        tion  elProd c (id)
-
-        if (!confirm('محصول حذف شود؟'))
-
-                const r s
-            ost(`/ anel/api/product/$ id /delete/`);
-
-        if
-        .
-                return toast(r
-        r || 'حذف انج م  شد', true);
-        }
-
-
-
-
-    ('محص ل حذف شد );
-
-        set imeout (
-        ion.r load()   50);
-    }
-
-    async function changeStock(id
-
-
-        ult
-        os (`/panel/api p
-            stock/ , {
-            de ta
-                        });
-
-                        if ( result
-
-        eturn toas ( esult.error ||  ت ییر موجودی ان
-        true);
-        }
-
-        $('st
-
-
-    textContent = result.stock;
-
-           toast('موجودی به‌روزرسانی شد');
-       }
-
-       /* =========================================================
-          13. تغییر خودکار تعرفه با ا
-    دستگاه
-      ==================== =
-        ===== ====== = ========== */
-        ti n update es ionDeviceInfo(  {
-
-
-         sele t = $( s ssDev');
-
-        if (!select || !sel
-         r turn;
-
-        co
-         = se ect.o t ons[select.selectedIn
-              if (! p ion) return;
-
-
-        ce = option.dataset. r ce;
-
-        ats = option.dataset s ats;
-
-
-        Pr ce').value = price || 0;
-         ('sessPlayer ') max =
-
-        if (Number($( s ssPla er ')
-
-    r
-
-     || 1)) {
-            $('sessPlayers'). alue = seats || 1;
-
-      }
-
-        $('sessDev').addE
-
-    stener('change', updateSessionDeviceInfo);
-
-        updateSessionDeviceInfo();
-
-        /* =========================================================
-           1
-    ع نشس
-        ============== =
-        ===== ========= = ============ */
-
-
-        uncti n startSessi n ) {
-
-        const de
-         $('s ssDev').valu ;
-                    const hourly_pr
-        sessP ice').value;
-        const player_cou
-        ss layers').val e
-            st pla ned_hours = $('sessHours').value;
-
-        if (!
-        )
-             return toas ('ا تد  ی  دستگاه آزاد انتخاب  ن د'
-              }
-
-       if (hourly_price === ''  | Numb
-        _
-        )
-            return toast('تعرفه نشست مع بر نیست', true);
-
-
-
-            mber.i Integer(Number(player_count)) || N mber(p
-        n
-                     e urn toast('تعداد بازیکنان معتبر نیست', true);
-
-               const o t on = $('sessDev').options[$( se sDe
-        ed ndex];
-        const  a Seats = N m
-            ataset seats || 1);
-
-        if (Number(player_count) >  axSeat
-
-        urn t ast('ت د د باز کنان از ظرفیت دستگاه بیشتر است',  r
-            }
-
-   = await post session/start      device_i
-
-        pr ce,
-
-            t,
-         planned_ho rs
-                        });
-
-i  (!res
-
-
-          return toast(result.
-        شروع نشست انج م  شد', true);
-        }
-
-
-
-
-    ('نشست شروع شد');
-
-            setTimeout(() => location.reload(), 550);
-        }
-
-        /* =========================================================
-           15. نمایش پنجره
-    ت نشست
-      ========== =
-        ============== = ===
-        ===== */
-
-    function open e sion(id) {
-
-         u ren
-         id;
-
-        $('modalTitle ) textContent = 'مدیریت نشست شماره ' + id;
-
-        $('modalContent').innerHTML = `
-            <div class="modal-stats">
-
-                <div class="stat">
-                    <div class="stat-top">هزینه دستگاه</div>
-                    <strong id="mDeviceCost">—</strong>
-                </div>
-
-                <div class="stat">
-                    <div class="stat-top">هزینه کافه و فروشگاه</div>
-                    <strong id="mCafeCost">—</strong>
-                </div>
-
-                <div class="stat">
-                    <div class="stat-top">مبلغ کل</div>
-                    <strong id="mTotalCost">—</strong>
-                </div>
-
-            </div>
-
-            <div class="panel-card" style="margin-bottom:13px">
-
-                <div class="form-grid" style="grid-template-columns:minmax(0,1fr) 85px auto">
-
-                    <div class="field">
-                        <label>محصول سفارش</label>
-
-                        <select id="mProduct">
-
-                            {% for p in products %}
-                                <option value="{{ p.pk }}">
-                                    {{ p.name }} — {{ p.price }} تومان
-                                    (موجودی: {{ p.stock }})
-                                </option>
-                            {% endfor %}
-
-                        </select>
-                    </div>
-
-                    <div class="field">
-                        <label>تعداد</label>
-                        <input id="mQty" type="number" min="1" value="1" inputmode="numeric">
-                    </div>
-
-                    <button class="btn success" onclick="addItemToSession()">
-                        افزودن
-
-
-                </div>
-
-
-        >
-
-       <div style="d s lay:flex;
-    p
-
-    -wrap:wrap">
-
-                    <button class="btn secondary" onclick="endSession()">
-                        پایان نشست
-                    </button>
-
-
-    tton cla s="btn prima y
-        "payS ssion ) >
-
-         ث ت تسویه
-
-        button>
-
-            </div>
-
-                $('modal').classList a d('
-    )
-
-        document.body.style.overflow = ' idden ;
-
-        *  ============= === =========== =
-            ============
-
-        .
-    پنج
-
-    ت
-           ========================================================= */
-
-        function closeModal() {
-
-            const modal = $('modal');
-
-            if (!modal) return;
-
-
-    al.cl ssList.r move('open');
-
-        .body style.over l w = '';
-    }
-
-    $
-        .addE entListe e ('click', event
-            if (event.ta g
-            al'))
-            closeModal();
-        }
-
-                    })
-
-        == ==================================== == ====
-       17.  ف ود
-            حساب ن ست
-       ======================= ======
-        =
-        ===== = */
-
-    asyn  function addItemToSession() {
-
-        const product_ d
-            t').value;
-  quantit
-        ty'
-                if (!pr d
-                     return toast('مح ول  برای سفارش وجود ندارد'  true)
-
-         i  (!Number.isInt ger(Num
-        ty)) || Number(quantity) < 1
-            return
-        عداد باید حداقل یک باشد',  r e);
-        }
-
-
-        st result = await post(`/pa e /api/session/${cur
-        n}/add-item/`, {
-            pro
-    i
-
-             quantity
-            });
-
-            if (!result.ok) {
-                return toast(result.error || 'ثبت سفارش ناموفق بود', true);
-            }
-
-            if
-    lt.qu ued) ret rn;
-
-        $
-        os ').textContent = result.device cost;
-
-        mCafe ost'). e tCont nt = result.cafe_cost;
-        $('mTotalCost').tex
-         r sult.total_c s
-            oast(' فارش به نشست اضافه شد );
-    }
-
-    /* ======= ======
-        =
-        == =============== ====
-
-        ایان نشست
-       =========== = ===================
-        =============== */
-
-    as n  function endSess
-                if (!confirm('نشست  ا ان یابد؟')) return
-         const result = await pos
-    a
-
-    i/session/${currentSession}/end/`);
-
-            if (!result.ok) {
-                return toast(result.error || 'پایان نشست ناموفق بود', true);
-            }
-
-
-    f (re ult.queu d) return;
-
-
-        De iceCost').textContent = result.device cost;
-
-        mCafe ost'). e tCont nt = result.cafe_cost;
-        $('mTotalCost').tex
-         r sult.total_c s
-            oast(' شست پایان یافت');
-    }
-
-    /* ======== ======
-        =
-        == =============== ===
-
-        وی  نشست
-       ======= === ========== =
-            ==================== */
-
-    a ync function paySess
-
-        (!confirm('تسویه این نشست ثبت شو
-        rn;
-
-    on t result = await p st(`/
-    /
-
-    ssion/${currentSession}/pay/`);
-
-            if (!result.ok) {
-                return toast(result.error || 'تسویه انجام نشد', true);
-            }
-
-            if (result.queued)
-    ;
-
-   if (result.to a
-        == undefined) {
-            $('todayIn o e').te
-        = r s
-            ome;
- }
-
-        toast 'تسویه
-          بت شد );
-
-
-            (() => location.reload(), 650);
-                }
-
-                /* ============
-        =
-    =
-
-    ======== =============
-
-         تغیی  پوسته  و ن و تاریک
-       ======================
-        ================ === ==== *
-
-                fun t on setTh
-    h
-
-
-
-
-        ent.d cumentElem n .dataset.theme = theme;
-
-
-                   loc lSt rage.s tI em('theme'  th me);
-
-            rror) {
-            /
-
-    ب دن حا ظه مرور ر
-        علی حفظ می‌شود.
-                }
-            }
-
-            function toggleTheme() {
-
-
-    st current = document.documentElement.d taset.theme;
-
-        setTheme(current === 'dark' ? 'light  : 'dark');
-
-
-        try {
-
-            const savedTheme = localStorage.getItem('theme');
-
-            if (savedTheme === 'dark' || savedTheme === 'light') {
-                setTheme
-    Theme);
-        }
-
-    } c t
-         {
-      // اگر ذخیره‌سا
-        س  بود،  وسته پی
-        اد  می‌شود.
-    }
-
-
-            addEventListen r 'click', to
-               $('themeSide').addEventListe
-            og leTheme);
-
-    /  = ========== =
-                =========================
-       21. وضعیت اینت نت
-                    == ======= == ============= =
-                        tion updateNetStatus() {
-
-        const el = $('n tS a
-                        tus
-
-                f (navigato .o L
-                ine
-
-        C nten
-                        el c assList.rem
-            );
-
-            if ('service
-        n
-    g
-
-    {
-
-             navigator.serv ceWorker.ready.th
-    gistration => {
-
-                    if ('sync' in r
-    ation) {
-
-             registration.sync.register('sync-queue').catch(() => {});
-                  }
-
-              }).catch(() => {});
-          }
-
-      } else {
-
-          el.textContent = '● آفلاین';
-
-    la sList.add('offli e' ;
-
-
-         window.addEventListener('online'atu w.addEv ntListener', updateNetS at s
-            eNetStatus();
-
-    /* ======================= =======
-        ===
-        ====
-   22. ثبت Service Worker
-       از آدرس ت ریف‌ش ه  ر
-            ده می‌شود.
-       =============== === ============= =
-                ==== */
-
-    if ('serviceWorker' in nav
-                 navigator.servi
-            s
-
-        {% url 'service_worker' %}
-    "
-
-            {scope: '/panel/'}
-            ).catch(error => {
-                console.warn('ثبت Service Worker انجام نشد:', error);
-            });
-
-            navigator.serviceWorke
-    ventL stener(' essage', event  >
-              if (event.data &  event.
-        === '
-
-
-             toas ('درخواست‌های آفلاین ارسال شدند')
-
-                refreshI c
-
-                            });
-                        }
-
-                            /* =========
-                =
-            ===
-
-      23. بروزر انی دور
-                = ==== = ===== ================
-            == ========= *
-                tion refreshIncome() {
-
-        if (!navigator.on
-
-
-        r  {
-
-
-            se = await fetch('/panel/api/today-income/', {
-
-
-    e
-
-                        'X-Req ested-W
-    'XMLHttpRequest'
-                    }
-                });
-
-                if (!response.ok) return;
-
-                const data = await response.json();
-
-                if (data.ok) {
-
-    'todayIncome').textContent = data to ay i
-                 }
-
-        }  a
-
- //
-
-     نب</script>
+<!-- منبع مخفی محصولات -->
+<div id="modalProductSource" style="display:none">
+    {% for p in products %}
+        <option value="{{ p.pk }}">{{ p.name }} — {{ p.price }} تومان (موجودی: {{ p.stock }})</option>
+    {% endfor %}
+</div>
+
+<script src="{% static 'js/panel.js' %}"></script>
 
 </body>
 </html>
