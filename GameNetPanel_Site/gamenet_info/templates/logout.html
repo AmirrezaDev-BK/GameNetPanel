@@ -5,310 +5,87 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#7955e8">
-
     <title>خروج | Game Net Panel</title>
-
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
     <style>
-        /* ================================
-           صفحه خروج
-        ================================= */
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            min-height: 100vh;
-            margin: 0;
-        }
-
+        /* ============================================================
+           صفحه خروج — سازگار با تم روشن/تاریک
+           ============================================================ */
         .logout-page {
             min-height: 100vh;
-            min-height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 80px 20px 30px;
-            position: relative;
-            overflow: hidden;
+            padding: 40px 20px;
         }
-
-        /* دکمه تغییر تم */
-
-        .logout-theme-toggle {
-            position: absolute;
-            top: 22px;
-            left: 22px;
-            z-index: 10;
-            width: 44px;
-            height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid var(--border-dark, #e5e7eb);
-            border-radius: 12px;
-            background: var(--surface-dark, #ffffff);
-            color: var(--color-text-main, #333);
-            font-size: 20px;
-            cursor: pointer;
-            transition: all 0.25s ease;
-        }
-
-        .logout-theme-toggle:hover {
-            transform: translateY(-2px);
-            border-color: #7955e8;
-        }
-
-        /* کارت خروج */
 
         .logout-card {
+            max-width: 420px;
             width: 100%;
-            max-width: 440px;
-            padding: 42px 32px;
+            padding: 40px 32px;
             text-align: center;
-
-            background: var(--surface-dark, #ffffff);
-            border: 1px solid var(--border-dark, #e5e7eb);
-            border-radius: var(--radius-lg, 20px);
-            box-shadow: var(--shadow-card, 0 10px 35px rgba(0, 0, 0, 0.08));
-
-            transition: background 0.3s ease,
-            border-color 0.3s ease,
-            box-shadow 0.3s ease;
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
 
-        .logout-icon {
-            width: 90px;
-            height: 90px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 24px;
-
-            font-size: 42px;
-            background: rgba(121, 85, 232, 0.12);
-            border-radius: 50%;
+        .logout-card .icon {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+            line-height: 1;
         }
 
         .logout-card h1 {
-            margin: 0 0 14px;
-            font-size: 1.55rem;
-            font-weight: 800;
-            color: var(--color-text-main, #333);
+            font-size: 1.5rem;
+            color: var(--color-text-main);
+            margin-bottom: 10px;
         }
 
         .logout-card p {
-            margin: 0 0 30px;
-            color: var(--color-text-muted, #777);
+            color: var(--color-text-muted);
             font-size: 0.95rem;
-            line-height: 2;
+            margin-bottom: 26px;
         }
-
-        /* دکمه‌ها */
 
         .logout-actions {
             display: flex;
-            align-items: center;
-            justify-content: center;
             gap: 12px;
+            justify-content: center;
             flex-wrap: wrap;
         }
 
         .logout-actions .btn {
-            min-width: 135px;
-            min-height: 46px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            border-radius: 10px;
-            font-size: 0.9rem;
-            font-weight: 700;
-            transition: all 0.25s ease;
+            min-width: 120px;
         }
 
-        .logout-actions .btn:hover {
-            transform: translateY(-2px);
-        }
-
-        .logout-brand {
-            margin-top: 30px;
-            font-size: 0.8rem;
-            color: var(--color-text-muted, #888);
-            opacity: 0.8;
-        }
-
-        /* تم روشن */
-
-        html:not([data-theme="dark"]) .logout-card {
-            background: #ffffff;
-            border-color: #e8e8f0;
-        }
-
-        html:not([data-theme="dark"]) .logout-theme-toggle {
-            background: #ffffff;
-            border-color: #e8e8f0;
-        }
-
-        /* تم تاریک */
-
-        html[data-theme="dark"] .logout-card {
-            background: var(--surface-dark, #20202b);
-            border-color: var(--border-dark, #383848);
-        }
-
-        html[data-theme="dark"] .logout-theme-toggle {
-            background: var(--surface-dark, #20202b);
-            border-color: var(--border-dark, #383848);
-        }
-
-        /* موبایل */
-
-        @media (max-width: 600px) {
-            .logout-page {
-                padding: 75px 16px 24px;
-            }
-
+        @media (max-width: 480px) {
             .logout-card {
-                max-width: 100%;
-                padding: 32px 22px;
-            }
-
-            .logout-icon {
-                width: 76px;
-                height: 76px;
-                font-size: 36px;
-                margin-bottom: 20px;
+                padding: 30px 20px;
             }
 
             .logout-card h1 {
-                font-size: 1.3rem;
-            }
-
-            .logout-card p {
-                font-size: 0.88rem;
-                margin-bottom: 24px;
-            }
-
-            .logout-actions {
-                flex-direction: column;
-                width: 100%;
-            }
-
-            .logout-actions .btn {
-                width: 100%;
-                min-height: 48px;
-            }
-
-            .logout-theme-toggle {
-                top: 15px;
-                left: 15px;
-            }
-        }
-
-        @media (max-width: 350px) {
-            .logout-card {
-                padding: 28px 16px;
-            }
-
-            .logout-card h1 {
-                font-size: 1.15rem;
+                font-size: 1.25rem;
             }
         }
     </style>
 </head>
-
 <body>
 
-<main class="logout-page">
-
-    <!-- تغییر تم -->
-    <button
-            type="button"
-            class="logout-theme-toggle"
-            id="themeToggle"
-            aria-label="تغییر حالت نمایش"
-            title="تغییر تم"
-    >
-        <span id="themeIcon">🌙</span>
-    </button>
-
-    <!-- کارت خروج -->
-    <section class="logout-card">
-
-        <div class="logout-icon">🚪</div>
-
+<div class="logout-page">
+    <div class="logout-card">
+        <div class="icon">🚪</div>
         <h1>خروج از پنل</h1>
-
-        <p>
-            آیا مطمئنی که می‌خوای از حساب کاربری خودت خارج بشی؟
-            <br>
-            برای ادامه یکی از گزینه‌های زیر رو انتخاب کن.
-        </p>
+        <p>آیا مطمئنی می‌خوای خارج بشی؟</p>
 
         <div class="logout-actions">
-
-            <a
-                    href="{% url 'panel_dashboard' %}"
-                    class="btn btn--outline"
-            >
-                انصراف
-            </a>
-
-            <a
-                    href="{% url 'logout_confirm' %}"
-                    class="btn btn--primary"
-            >
-                بله، خروج
-            </a>
-
+            <a href="{% url 'panel_dashboard' %}" class="btn btn--outline">انصراف</a>
+            <a href="{% url 'logout_confirm' %}" class="btn btn--primary">بله، خروج</a>
         </div>
-
-        <div class="logout-brand">
-            🎮 Game Net Panel
-        </div>
-
-    </section>
-
-</main>
-
-<script>
-    /* ================================
-       مدیریت تم روشن و تاریک
-    ================================= */
-
-    const themeToggle = document.getElementById('themeToggle');
-    const themeIcon = document.getElementById('themeIcon');
-    const html = document.documentElement;
-
-    function applyTheme(theme) {
-        html.setAttribute('data-theme', theme);
-
-        if (theme === 'dark') {
-            themeIcon.textContent = '☀️';
-        } else {
-            themeIcon.textContent = '🌙';
-        }
-
-        localStorage.setItem('theme', theme);
-    }
-
-    // دریافت تم ذخیره‌شده
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    applyTheme(savedTheme);
-
-    // تغییر تم با کلیک
-    themeToggle.addEventListener('click', function () {
-        const currentTheme = html.getAttribute('data-theme');
-
-        const newTheme =
-            currentTheme === 'dark' ? 'light' : 'dark';
-
-        applyTheme(newTheme);
-    });
-</script>
+    </div>
+</div>
 
 </body>
 </html>
