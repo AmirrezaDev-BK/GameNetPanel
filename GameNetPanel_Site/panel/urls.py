@@ -64,6 +64,13 @@ urlpatterns = [
         name='api_add_category'
     ),
 
+    # ویرایش دسته‌بندی با شناسه مشخص
+    path(
+        'api/category/<int:pk>/edit/',
+        views.api_edit_category,
+        name='api_edit_category'
+    ),
+
     # حذف دسته‌بندی با شناسه مشخص
     path(
         'api/category/<int:pk>/delete/',
@@ -83,6 +90,14 @@ urlpatterns = [
         name='api_add_device'
     ),
 
+    # ویرایش دستگاه با شناسه مشخص
+    # فیلدهای قابل ویرایش: نام، قیمت، دسته، ظرفیت، فعال
+    path(
+        'api/device/<int:pk>/edit/',
+        views.api_edit_device,
+        name='api_edit_device'
+    ),
+
     # حذف دستگاه
     path(
         'api/device/<int:pk>/delete/',
@@ -99,6 +114,14 @@ urlpatterns = [
         'api/product/add/',
         views.api_add_product,
         name='api_add_product'
+    ),
+
+    # ویرایش محصول با شناسه مشخص
+    # فیلدهای قابل ویرایش: نام، قیمت، موجودی، نوع، فعال
+    path(
+        'api/product/<int:pk>/edit/',
+        views.api_edit_product,
+        name='api_edit_product'
     ),
 
     # حذف محصول

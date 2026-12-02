@@ -8,7 +8,10 @@
     <meta name="csrf-token" content="{{ csrf_token }}">
     <title>مدیریت گیم‌نت | {{ gamenet.name }}</title>
 
+    {# استایل اصلی سایت #}
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {# استایل اختصاصی پنل #}
     <link rel="stylesheet" href="{% static 'css/panel.css' %}">
 </head>
 
@@ -16,206 +19,285 @@
 
 <div class="panel" id="app">
 
-    <!-- ===== سایدبار ===== -->
+    {# ============================================================
+    سایدبار — منوی اصلی
+    در موبایل به کشو تبدیل می‌شود و با دکمه ☰ باز می‌شود.
+    ============================================================ #}
     <aside class="panel-sidebar" id="sidebar" aria-label="منوی اصلی">
 
+        {# لوگو + نام برند #}
         <div class="panel-brand">
-            <img src="{% static 'photo/LOGO2.png' %}" alt="لوگو">
+            <img src="{% static 'photo/LOGO2.png' %}" alt="لوگوی گیم‌نت">
             <div>
                 <strong>GAME NET</strong>
                 <small>پنل مدیریت</small>
             </div>
         </div>
 
-        <nav class="panel-nav" aria-label="بخش‌ها">
+        {# آیتم‌های منو #}
+        <nav class="panel-nav" aria-label="بخش‌های پنل">
+
             <button class="panel-nav__item active" data-tab="dash" type="button">
-                <span class="ico">▦</span> داشبورد
+                <span class="ico">▦</span>
+                داشبورد
             </button>
+
             <button class="panel-nav__item" data-tab="dev" type="button">
-                <span class="ico">▣</span> دستگاه‌ها
+                <span class="ico">▣</span>
+                مدیریت دستگاه‌ها
             </button>
+
             <button class="panel-nav__item" data-tab="cat" type="button">
-                <span class="ico">◈</span> دسته‌بندی
+                <span class="ico">◈</span>
+                دسته‌بندی‌ها
             </button>
+
             <button class="panel-nav__item" data-tab="prod" type="button">
-                <span class="ico">☕</span> بوفه
+                <span class="ico">☕</span>
+                کافه و فروشگاه
             </button>
+
             <button class="panel-nav__item" data-tab="sess" type="button">
-                <span class="ico">◷</span> نشست‌ها
+                <span class="ico">◷</span>
+                مدیریت نشست‌ها
             </button>
+
             <button class="panel-nav__item" data-tab="hist" type="button">
-                <span class="ico">▤</span> گزارش مالی
+                <span class="ico">▤</span>
+                گزارش مالی
             </button>
+
         </nav>
 
+        {# پایین سایدبار: وضعیت مغازه + دکمه‌ها #}
         <div class="panel-sidebar__bottom">
+
             <div class="panel-shop">
                 <small>وضعیت مجموعه</small>
                 <strong>
                     {% if shop_status.is_open %}
-                        <span class="panel-dot"></span> فعال
+                        <span class="panel-dot"></span>
+                        مجموعه فعال است
                     {% else %}
-                        <span class="panel-dot closed"></span> بسته
+                        <span class="panel-dot closed"></span>
+                        مجموعه بسته است
                     {% endif %}
                 </strong>
             </div>
+
             <div class="panel-actions">
-                <button type="button" id="themeSide">
+                <button type="button" id="themeSide" title="تغییر تم">
                     <span data-theme-icon>☾</span> تم
                 </button>
                 <a href="{% url 'logout' %}">خروج ↗</a>
             </div>
+
         </div>
 
     </aside>
 
+    {# لایه تیره پشت منو در موبایل #}
     <div class="panel-overlay" id="sidebarOverlay"></div>
 
-    <!-- ===== محتوای اصلی ===== -->
+    {# ============================================================
+    محتوای اصلی پنل
+    ============================================================ #}
     <main class="panel-main">
 
-        <!-- نوار بالا -->
+        {# ---------- نوار بالا ---------- #}
         <header class="panel-topbar">
+
             <div style="display:flex;align-items:center;gap:10px;min-width:0">
+
                 <button class="panel-icon-btn panel-menu-btn" id="menuToggle" type="button"
-                        aria-label="منو" aria-expanded="false" aria-controls="sidebar">
+                        aria-label="باز کردن منو" aria-expanded="false" aria-controls="sidebar">
                     ☰
                 </button>
+
                 <div>
-                    <h1 id="pageTitle">داشبورد</h1>
+                    <h1 id="pageTitle">داشبورد مدیریتی</h1>
                     <p>
                         {{ gamenet.name }}
                         <span class="panel-net" id="netStatus">● آنلاین</span>
                     </p>
                 </div>
+
             </div>
+
             <div class="panel-topbar__actions">
+
                 <button class="panel-icon-btn" id="themeTop" type="button" title="تغییر تم">
                     <span data-theme-icon>☾</span>
                 </button>
-                <a class="btn btn--outline btn--sm" href="{% url 'logout' %}">خروج</a>
+
+                <a class="btn btn--outline btn--sm" href="{% url 'logout' %}">
+                    خروج
+                </a>
+
             </div>
+
         </header>
 
-        <!-- کارت درآمد -->
+        {# ---------- کارت معرفی + درآمد ---------- #}
         <section class="panel-hero">
+
             <div>
-                <div class="panel-hero__title">مدیریت هوشمند 🎮</div>
-                <div class="panel-hero__sub">نمای کلی مجموعه در یک نگاه</div>
+                <div class="panel-hero__title">مدیریت هوشمند مجموعه 🎮</div>
+                <div class="panel-hero__sub">
+                    نمای کلی دستگاه‌ها، فروش و عملکرد امروز در یک نگاه
+                </div>
             </div>
+
             <div class="panel-hero__right">
+
                 <div class="panel-shop-state">
                     {% if shop_status.is_open %}
-                        <span class="panel-dot"></span> باز
+                        <span class="panel-dot"></span>
+                        <span>مجموعه باز است</span>
                     {% else %}
-                        <span class="panel-dot closed"></span> بسته
+                        <span class="panel-dot closed"></span>
+                        <span>مجموعه بسته است</span>
                     {% endif %}
                 </div>
+
                 <button class="btn {% if shop_status.is_open %}btn--outline{% else %}btn--primary{% endif %} btn--sm"
-                        type="button" onclick="toggleShop()">
-                    {% if shop_status.is_open %}بستن{% else %}باز کردن{% endif %}
+                        type="button"
+                        onclick="toggleShop()">
+                    {% if shop_status.is_open %}
+                        بستن مجموعه
+                    {% else %}
+                        باز کردن مجموعه
+                    {% endif %}
                 </button>
+
                 <div class="panel-income">
                     <small>درآمد امروز</small>
                     <strong id="todayIncome">{{ today_income }}</strong>
                     <em>تومان</em>
                 </div>
+
             </div>
+
         </section>
 
-        <!-- آمار -->
+        {# ---------- کارت‌های آمار ---------- #}
         <section class="panel-stats">
+
             <div class="panel-stat">
                 <div class="panel-stat__top">
-                    <span>دستگاه‌ها</span>
+                    <span>کل دستگاه‌ها</span>
                     <span class="panel-stat__icon">🖥️</span>
                 </div>
                 <strong>{{ devices|length }}</strong>
-                <small>ثبت‌شده</small>
+                <small>دستگاه ثبت‌شده</small>
             </div>
+
             <div class="panel-stat">
                 <div class="panel-stat__top">
-                    <span>نشست فعال</span>
+                    <span>نشست‌های فعال</span>
                     <span class="panel-stat__icon">🎮</span>
                 </div>
                 <strong>{{ active_sessions|length }}</strong>
                 <small>در حال استفاده</small>
             </div>
+
             <div class="panel-stat">
                 <div class="panel-stat__top">
-                    <span>محصولات</span>
+                    <span>محصولات بوفه</span>
                     <span class="panel-stat__icon">☕</span>
                 </div>
                 <strong>{{ products|length }}</strong>
-                <small>بوفه</small>
+                <small>محصول کافه و فروشگاه</small>
             </div>
+
             <div class="panel-stat">
                 <div class="panel-stat__top">
-                    <span>دسته‌ها</span>
+                    <span>دسته‌بندی‌ها</span>
                     <span class="panel-stat__icon">◈</span>
                 </div>
                 <strong>{{ categories|length }}</strong>
-                <small>گروه‌ها</small>
+                <small>گروه دستگاه‌ها</small>
             </div>
+
         </section>
 
-        <!-- ===== تب ۱: داشبورد ===== -->
+        {# ============================================================
+        تب ۱: داشبورد
+        ============================================================ #}
         <section class="panel-pane active" id="pane-dash">
+
             <div class="panel-section-head">
                 <div>
-                    <h2>دستگاه‌ها</h2>
-                    <p>وضعیت لحظه‌ای</p>
+                    <h2>وضعیت دستگاه‌ها</h2>
+                    <p>نمای کلی دستگاه‌های مجموعه</p>
                 </div>
-                <button class="btn btn--outline btn--sm" type="button" onclick="switchTab('dev')">
-                    مدیریت ←
+                <button class="btn btn--outline btn--sm" type="button"
+                        onclick="switchTab('dev')">
+                    مدیریت دستگاه‌ها ←
                 </button>
             </div>
 
             <div class="panel-search-box">
-                <input id="dashSearch" type="search" placeholder="جستجوی دستگاه..."
+                <input id="dashSearch" type="search" placeholder="جست‌وجوی نام دستگاه..."
                        oninput="filterRows('dashSearch','dashDevices')">
             </div>
 
             <div class="panel-device-grid" id="dashDevices">
+
                 {% for d in devices %}
                     <article class="panel-device
 
-
                             {% if d.is_active %}{% if d in busy_devices %}busy{% else %}free{% endif %}{% else %}off{% endif %}"
                              data-name="{{ d.name|lower }}">
+
                         <div class="panel-device__head">
                             <span class="panel-device__name">{{ d.name }}</span>
                             <span class="panel-pill {% if d in busy_devices %}busy{% endif %}">
-                                {% if not d.is_active %}غیرفعال
-                                {% elif d in busy_devices %}مشغول
-                                {% else %}آزاد{% endif %}
+                                {% if not d.is_active %}
+                                    غیرفعال
+                                {% elif d in busy_devices %}
+                                    مشغول
+                                {% else %}
+                                    آزاد
+                                {% endif %}
                             </span>
                         </div>
-                        <div class="panel-device__price">{{ d.hourly_price }} تومان/ساعت</div>
+
+                        <div class="panel-device__price">
+                            {{ d.hourly_price }} تومان / ساعت
+                        </div>
+
                         <div class="panel-device__timer">
                             {% if d in busy_devices %}در حال بازی{% else %}--:--:--{% endif %}
                         </div>
+
                         <div class="panel-device__foot">
                             <span>{{ d.category.name|default:"بدون دسته" }}</span>
                             <span>{% if d.is_active %}فعال{% else %}خاموش{% endif %}</span>
                         </div>
+
                     </article>
                 {% empty %}
-                    <div class="panel-card panel-empty" style="grid-column:1/-1">دستگاهی ثبت نشده.</div>
+                    <div class="panel-card panel-empty" style="grid-column:1/-1">
+                        هنوز دستگاهی ثبت نشده است.
+                    </div>
                 {% endfor %}
+
             </div>
 
             <div class="panel-section-head">
                 <div>
-                    <h2>نشست‌های فعال</h2>
-                    <p>در حال اجرا</p>
+                    <h2>نشست‌های در حال اجرا</h2>
+                    <p>دسترسی سریع به نشست‌های فعال</p>
                 </div>
-                <button class="btn btn--outline btn--sm" type="button" onclick="switchTab('sess')">
-                    همه ←
+                <button class="btn btn--outline btn--sm" type="button"
+                        onclick="switchTab('sess')">
+                    همه نشست‌ها ←
                 </button>
             </div>
 
             <div class="panel-session-list">
+
                 {% for s in active_sessions %}
                     <div class="panel-session-row">
                         <div>
@@ -225,32 +307,41 @@
                         <span class="panel-session-cost">{{ s.device_cost }} تومان</span>
                         <button class="btn btn--primary btn--sm" type="button"
                                 onclick="openSession({{ s.pk }})">
-                            مدیریت
+                            مدیریت نشست
                         </button>
                     </div>
                 {% empty %}
-                    <div class="panel-card panel-empty">نشست فعالی نیست.</div>
+                    <div class="panel-card panel-empty">
+                        در حال حاضر نشست فعالی وجود ندارد.
+                    </div>
                 {% endfor %}
+
             </div>
+
         </section>
 
-        <!-- ===== تب ۲: دستگاه‌ها ===== -->
+        {# ============================================================
+        تب ۲: مدیریت دستگاه‌ها
+        ============================================================ #}
         <section class="panel-pane" id="pane-dev">
+
             <div class="panel-section-head">
                 <div>
                     <h2>مدیریت دستگاه‌ها</h2>
-                    <p>افزودن و حذف</p>
+                    <p>افزودن دستگاه و تعیین دسته، ظرفیت و تعرفه</p>
                 </div>
             </div>
 
             <div class="panel-card">
                 <div class="panel-form-grid">
+
                     <div class="panel-field">
-                        <label>نام دستگاه</label>
-                        <input id="devName" placeholder="PC-01">
+                        <label for="devName">نام دستگاه</label>
+                        <input id="devName" placeholder="مثلاً PC-01">
                     </div>
+
                     <div class="panel-field">
-                        <label>دسته</label>
+                        <label for="devCat">دسته‌بندی</label>
                         <select id="devCat">
                             <option value="">بدون دسته</option>
                             {% for c in categories %}
@@ -258,22 +349,26 @@
                             {% endfor %}
                         </select>
                     </div>
+
                     <div class="panel-field">
-                        <label>قیمت/ساعت</label>
+                        <label for="devPrice">قیمت هر ساعت (تومان)</label>
                         <input id="devPrice" type="number" min="0" value="0" inputmode="numeric">
                     </div>
+
                     <div class="panel-field">
-                        <label>ظرفیت</label>
+                        <label for="devSeats">ظرفیت نفرات</label>
                         <input id="devSeats" type="number" min="1" value="1" inputmode="numeric">
                     </div>
+
                     <button class="btn btn--primary" type="button" onclick="addDevice()">
-                        ＋ ثبت
+                        ＋ ثبت دستگاه
                     </button>
+
                 </div>
             </div>
 
             <div class="panel-search-box">
-                <input id="devSearch" type="search" placeholder="جستجوی دستگاه..."
+                <input id="devSearch" type="search" placeholder="جست‌وجوی دستگاه..."
                        oninput="filterRows('devSearch','deviceTable')">
             </div>
 
@@ -281,9 +376,9 @@
                 <table class="panel-table" id="deviceTable">
                     <thead>
                     <tr>
-                        <th>نام</th>
+                        <th>نام دستگاه</th>
                         <th>دسته</th>
-                        <th>قیمت</th>
+                        <th>تعرفه ساعتی</th>
                         <th>ظرفیت</th>
                         <th>وضعیت</th>
                         <th>عملیات</th>
@@ -294,7 +389,7 @@
                         <tr data-name="{{ d.name|lower }}">
                             <td><strong>{{ d.name }}</strong></td>
                             <td>{{ d.category.name|default:"—" }}</td>
-                            <td>{{ d.hourly_price }}</td>
+                            <td>{{ d.hourly_price }} تومان</td>
                             <td>{{ d.seat_count|default:1 }} نفر</td>
                             <td>
                                 {% if d.is_active %}
@@ -304,6 +399,20 @@
                                 {% endif %}
                             </td>
                             <td>
+                                {# دکمه ویرایش دستگاه #}
+                                <button class="btn btn--primary btn--sm" type="button"
+                                        onclick="editDevice(
+                                                {{ d.pk }},
+                                                '{{ d.name|escapejs }}',
+                                                {{ d.hourly_price }},
+                                                '{{ d.category_id|default:"" }}',
+                                                {{ d.seat_count|default:1 }},
+                                                {% if d.is_active %}true{% else %}false{% endif %}
+                                                )">
+                                    ویرایش
+                                </button>
+
+                                {# دکمه حذف دستگاه #}
                                 <button class="btn btn--outline btn--sm" type="button"
                                         onclick="delDevice({{ d.pk }})">
                                     حذف
@@ -312,29 +421,37 @@
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="6" class="panel-empty">دستگاهی نیست.</td>
+                            <td colspan="6" class="panel-empty">
+                                دستگاهی ثبت نشده است.
+                            </td>
                         </tr>
                     {% endfor %}
                     </tbody>
                 </table>
             </div>
+
         </section>
 
-        <!-- ===== تب ۳: دسته‌بندی ===== -->
+        {# ============================================================
+        تب ۳: دسته‌بندی‌ها
+        ============================================================ #}
         <section class="panel-pane" id="pane-cat">
+
             <div class="panel-section-head">
-                <div><h2>دسته‌بندی‌ها</h2>
-                    <p>گروه‌بندی دستگاه‌ها</p></div>
+                <div>
+                    <h2>دسته‌بندی دستگاه‌ها</h2>
+                    <p>گروه‌بندی دستگاه‌ها برای مدیریت راحت‌تر</p>
+                </div>
             </div>
 
             <div class="panel-card">
                 <div class="panel-form-grid" style="grid-template-columns:minmax(0,1fr) auto">
                     <div class="panel-field">
-                        <label>عنوان دسته</label>
-                        <input id="catName" placeholder="مثلاً VIP">
+                        <label for="catName">عنوان دسته‌بندی</label>
+                        <input id="catName" placeholder="مثلاً VIP، PS5، PC">
                     </div>
                     <button class="btn btn--primary" type="button" onclick="addCategory()">
-                        ＋ افزودن
+                        ＋ افزودن دسته
                     </button>
                 </div>
             </div>
@@ -343,7 +460,7 @@
                 <table class="panel-table">
                     <thead>
                     <tr>
-                        <th>عنوان</th>
+                        <th>عنوان دسته</th>
                         <th>تعداد دستگاه</th>
                         <th>عملیات</th>
                     </tr>
@@ -354,6 +471,16 @@
                             <td><strong>{{ c.name }}</strong></td>
                             <td>{{ c.devices.count }}</td>
                             <td>
+                                {# دکمه ویرایش دسته‌بندی #}
+                                <button class="btn btn--primary btn--sm" type="button"
+                                        onclick="editCategory(
+                                                {{ c.pk }},
+                                                '{{ c.name|escapejs }}'
+                                                )">
+                                    ویرایش
+                                </button>
+
+                                {# دکمه حذف دسته‌بندی #}
                                 <button class="btn btn--outline btn--sm" type="button"
                                         onclick="delCategory({{ c.pk }})">
                                     حذف
@@ -362,50 +489,64 @@
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="3" class="panel-empty">دسته‌ای نیست.</td>
+                            <td colspan="3" class="panel-empty">
+                                دسته‌ای ایجاد نشده است.
+                            </td>
                         </tr>
                     {% endfor %}
                     </tbody>
                 </table>
             </div>
+
         </section>
 
-        <!-- ===== تب ۴: بوفه ===== -->
+        {# ============================================================
+        تب ۴: کافه و فروشگاه
+        ============================================================ #}
         <section class="panel-pane" id="pane-prod">
+
             <div class="panel-section-head">
-                <div><h2>کافه و فروشگاه</h2>
-                    <p>مدیریت محصولات</p></div>
+                <div>
+                    <h2>کافه و فروشگاه</h2>
+                    <p>مدیریت محصولات، قیمت و موجودی اقلام مجموعه</p>
+                </div>
             </div>
 
             <div class="panel-card">
                 <div class="panel-form-grid">
+
                     <div class="panel-field">
-                        <label>نوع</label>
+                        <label for="prodType">نوع محصول</label>
                         <select id="prodType">
                             <option value="cafe">کافه</option>
                             <option value="grocery">فروشگاه</option>
                         </select>
                     </div>
+
                     <div class="panel-field">
-                        <label>نام</label>
-                        <input id="prodName" placeholder="نوشابه">
+                        <label for="prodName">نام محصول</label>
+                        <input id="prodName" placeholder="مثلاً نوشابه یا چیپس">
                     </div>
+
                     <div class="panel-field">
-                        <label>قیمت</label>
+                        <label for="prodPrice">قیمت فروش (تومان)</label>
                         <input id="prodPrice" type="number" min="0" value="0" inputmode="numeric">
                     </div>
+
                     <div class="panel-field">
-                        <label>موجودی</label>
+                        <label for="prodStock">موجودی اولیه</label>
                         <input id="prodStock" type="number" min="0" value="0" inputmode="numeric">
                     </div>
+
                     <button class="btn btn--primary" type="button" onclick="addProduct()">
-                        ＋ افزودن
+                        ＋ افزودن محصول
                     </button>
+
                 </div>
             </div>
 
             <div class="panel-search-box">
-                <input id="prodSearch" type="search" placeholder="جستجوی محصول..."
+                <input id="prodSearch" type="search" placeholder="جست‌وجوی محصول..."
                        oninput="filterRows('prodSearch','productTable')">
             </div>
 
@@ -413,11 +554,11 @@
                 <table class="panel-table" id="productTable">
                     <thead>
                     <tr>
-                        <th>نام</th>
+                        <th>محصول</th>
                         <th>نوع</th>
-                        <th>قیمت</th>
+                        <th>قیمت فروش</th>
                         <th>موجودی</th>
-                        <th>تغییر</th>
+                        <th>تغییر موجودی</th>
                         <th>عملیات</th>
                     </tr>
                     </thead>
@@ -425,8 +566,10 @@
                     {% for p in products %}
                         <tr data-name="{{ p.name|lower }}">
                             <td><strong>{{ p.name }}</strong></td>
-                            <td>{% if p.product_type == "grocery" %}فروشگاه{% else %}کافه{% endif %}</td>
-                            <td>{{ p.price }}</td>
+                            <td>
+                                {% if p.product_type == "grocery" %}فروشگاه{% else %}کافه{% endif %}
+                            </td>
+                            <td>{{ p.price }} تومان</td>
                             <td><span id="stock-{{ p.pk }}">{{ p.stock }}</span></td>
                             <td>
                                 <button class="btn btn--primary btn--sm" type="button"
@@ -437,6 +580,20 @@
                                 </button>
                             </td>
                             <td>
+                                {# دکمه ویرایش محصول #}
+                                <button class="btn btn--primary btn--sm" type="button"
+                                        onclick="editProduct(
+                                                {{ p.pk }},
+                                                '{{ p.name|escapejs }}',
+                                                {{ p.price }},
+                                                {{ p.stock }},
+                                                '{{ p.product_type }}',
+                                                {% if p.is_active %}true{% else %}false{% endif %}
+                                                )">
+                                    ویرایش
+                                </button>
+
+                                {# دکمه حذف محصول #}
                                 <button class="btn btn--outline btn--sm" type="button"
                                         onclick="delProduct({{ p.pk }})">
                                     حذف
@@ -445,79 +602,97 @@
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="6" class="panel-empty">محصولی نیست.</td>
+                            <td colspan="6" class="panel-empty">
+                                محصولی ثبت نشده است.
+                            </td>
                         </tr>
                     {% endfor %}
                     </tbody>
                 </table>
             </div>
+
         </section>
 
-        <!-- ===== تب ۵: نشست‌ها ===== -->
+        {# ============================================================
+        تب ۵: مدیریت نشست‌ها
+        ============================================================ #}
         <section class="panel-pane" id="pane-sess">
+
             <div class="panel-section-head">
-                <div><h2>مدیریت نشست‌ها</h2>
-                    <p>شروع، سفارش و تسویه</p></div>
+                <div>
+                    <h2>مدیریت نشست‌ها</h2>
+                    <p>شروع نشست جدید، ثبت سفارش و تسویه</p>
+                </div>
             </div>
 
             <div class="panel-card">
                 <div class="panel-form-grid">
+
                     <div class="panel-field">
-                        <label>دستگاه آزاد</label>
+                        <label for="sessDev">انتخاب دستگاه آزاد</label>
                         <select id="sessDev">
                             {% for d in free_devices %}
                                 <option value="{{ d.pk }}"
                                         data-price="{{ d.hourly_price }}"
                                         data-seats="{{ d.seat_count|default:1 }}">
-                                    {{ d.name }} — {{ d.hourly_price }}/ساعت
+                                    {{ d.name }} — {{ d.hourly_price }} تومان/ساعت
                                 </option>
                             {% empty %}
-                                <option value="">دستگاه آزاد نیست</option>
+                                <option value="">دستگاه آزادی موجود نیست</option>
                             {% endfor %}
                         </select>
                     </div>
+
                     <div class="panel-field">
-                        <label>تعرفه</label>
+                        <label for="sessPrice">تعرفه ساعتی این نشست</label>
                         <input id="sessPrice" type="number" min="0" inputmode="numeric">
                     </div>
+
                     <div class="panel-field">
-                        <label>بازیکن</label>
+                        <label for="sessPlayers">تعداد بازیکن</label>
                         <input id="sessPlayers" type="number" min="1" value="1" inputmode="numeric">
                     </div>
+
                     <div class="panel-field">
-                        <label>مدت (ساعت)</label>
+                        <label for="sessHours">مدت برنامه‌ریزی‌شده (ساعت)</label>
                         <input id="sessHours" type="number" min="0" step="0.5" placeholder="اختیاری">
                     </div>
+
                     <button class="btn btn--primary" type="button" onclick="startSession()">
-                        ▶ شروع
+                        ▶ شروع نشست
                     </button>
+
                 </div>
             </div>
 
             <div class="panel-section-head">
                 <div><h2>نشست‌های فعال</h2></div>
             </div>
+
             <div class="panel-session-list">
                 {% for s in active_sessions %}
                     <div class="panel-session-row">
                         <div>
                             <strong>{{ s.device.name }}</strong>
-                            <small>شروع: {{ s.started_at|date:"m/d - H:i" }}</small>
+                            <small>شروع: {{ s.started_at|date:"Y/m/d - H:i" }}</small>
                         </div>
                         <span class="panel-session-cost">{{ s.device_cost }} تومان</span>
                         <button class="btn btn--primary btn--sm" type="button"
                                 onclick="openSession({{ s.pk }})">
-                            جزئیات
+                            جزئیات و سفارش
                         </button>
                     </div>
                 {% empty %}
-                    <div class="panel-card panel-empty">نشست فعالی نیست.</div>
+                    <div class="panel-card panel-empty">
+                        نشست فعالی وجود ندارد.
+                    </div>
                 {% endfor %}
             </div>
 
             <div class="panel-section-head">
                 <div><h2>نشست‌های پایان‌یافته</h2></div>
             </div>
+
             <div class="panel-table-wrap">
                 <table class="panel-table">
                     <thead>
@@ -525,9 +700,9 @@
                         <th>دستگاه</th>
                         <th>شروع</th>
                         <th>پایان</th>
-                        <th>مبلغ</th>
-                        <th>وضعیت</th>
-                        <th></th>
+                        <th>مبلغ کل</th>
+                        <th>وضعیت پرداخت</th>
+                        <th>جزئیات</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -539,7 +714,7 @@
                             <td>{{ s.total_cost }} تومان</td>
                             <td>
                                 {% if s.is_paid %}
-                                    <span class="panel-pill">تسویه</span>
+                                    <span class="panel-pill">تسویه شده</span>
                                 {% else %}
                                     <span class="panel-pill busy">بدهکار</span>
                                 {% endif %}
@@ -553,21 +728,29 @@
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="6" class="panel-empty">نشستی نیست.</td>
+                            <td colspan="6" class="panel-empty">
+                                نشست پایان‌یافته‌ای وجود ندارد.
+                            </td>
                         </tr>
                     {% endfor %}
                     </tbody>
                 </table>
             </div>
+
         </section>
 
-        <!-- ===== تب ۶: گزارش مالی ===== -->
+        {# ============================================================
+        تب ۶: گزارش مالی
+        ============================================================ #}
         <section class="panel-pane" id="pane-hist">
+
             <div class="panel-section-head">
-                <div><h2>گزارش مالی</h2>
-                    <p>تاریخچه تراکنش‌ها</p></div>
+                <div>
+                    <h2>گزارش مالی و تاریخچه درآمد</h2>
+                    <p>تراکنش‌های ثبت‌شده مجموعه</p>
+                </div>
                 <button class="btn btn--outline btn--sm" type="button" onclick="resetIncome()">
-                    صفر کردن درآمد
+                    صفر کردن درآمد امروز
                 </button>
             </div>
 
@@ -576,10 +759,10 @@
                     <thead>
                     <tr>
                         <th>تاریخ</th>
-                        <th>مبلغ</th>
-                        <th>دستگاه</th>
-                        <th>بوفه</th>
-                        <th>توضیح</th>
+                        <th>مبلغ پرداختی</th>
+                        <th>هزینه دستگاه</th>
+                        <th>هزینه بوفه</th>
+                        <th>توضیحات</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -593,19 +776,24 @@
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="5" class="panel-empty">تراکنشی نیست.</td>
+                            <td colspan="5" class="panel-empty">
+                                تراکنشی برای نمایش وجود ندارد.
+                            </td>
                         </tr>
                     {% endfor %}
                     </tbody>
                 </table>
             </div>
+
         </section>
 
     </main>
 
 </div>
 
-<!-- مودال -->
+{# ============================================================
+مودال — برای جزئیات نشست و ویرایش‌ها
+============================================================ #}
 <div class="panel-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="panel-modal__box">
         <div class="panel-modal__head">
@@ -618,16 +806,21 @@
     </div>
 </div>
 
-<!-- Toast -->
+{# پیام شناور #}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- منبع مخفی محصولات -->
+{# منبع مخفی محصولات برای پر کردن select داخل مودال #}
 <div id="modalProductSource" style="display:none">
     {% for p in products %}
-        <option value="{{ p.pk }}">{{ p.name }} — {{ p.price }} تومان (موجودی: {{ p.stock }})</option>
+        <option value="{{ p.pk }}">
+            {{ p.name }} — {{ p.price }} تومان (موجودی: {{ p.stock }})
+        </option>
     {% endfor %}
 </div>
 
+{# ============================================================
+اسکریپت پنل
+============================================================ #}
 <script src="{% static 'js/panel.js' %}"></script>
 
 </body>

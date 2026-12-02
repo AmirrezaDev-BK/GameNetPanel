@@ -460,6 +460,50 @@ def api_delete_category(request, pk):
 
 
 # ============================================================
+# API: ویرایش دسته‌بندی دستگاه
+# ============================================================
+
+@login_required
+@require_POST
+def api_edit_category(request, pk):
+    """
+    نام دسته‌بندی انتخاب‌شده را ویرایش می‌کند.
+
+    فقط نام قابل تغییر است.
+    نام جدید باید در همان گیم‌نت یکتا باشد.
+    """
+
+    gamenet = get_my_gamenet(request)
+
+    if gamenet is None:
+        return api_error('گیم‌نت یافت نشد.', 404)
+
+    category = get_object_or_404(
+        DeviceCategory,
+        pk=pk,
+        gamenet=gamenet
+    )
+
+    name = request.POST.get('name', '').strip()
+
+    if not name:
+        return api_error('نام دسته‌بندی الزامی است.')
+
+    # جلوگیری از نام تکراری (به‌جز خودِ همین دسته‌بندی)
+    if gamenet.categories.filter(name=name).exclude(pk=category.pk).exists():
+        return api_error('دسته‌بندی دیگری با این نام وجود دارد.')
+
+    category.name = name
+    category.save()
+
+    return JsonResponse({
+        'ok': True,
+        'id': category.pk,
+        'name': category.name,
+    })
+
+
+# ============================================================
 # API: ایجاد دستگاه یا کنسول جدید
 # ============================================================
 
@@ -582,6 +626,90 @@ def api_delete_device(request, pk):
 
 
 # ============================================================
+# API: ویرایش دستگاه
+# ============================================================
+
+@login_required
+@require_POST
+def api_edit_device(request, pk):
+    """
+    دستگاه انتخاب‌شده را ویرایش می‌کند.
+
+    فیلدهای قابل ویرایش:
+        name          : نام دستگاه
+        hourly_price  : قیمت هر ساعت
+        category_id   : شناسه دسته‌بندی (یا خالی برای بدون دسته)
+        seat_count    : ظرفیت نفرات
+        is_active     : فعال یا غیرفعال بودن
+    """
+
+    gamenet = get_my_gamenet(request)
+
+    if gamenet is None:
+        return api_error('گیم‌نت یافت نشد.', 404)
+
+    device = get_object_or_404(
+        Device,
+        pk=pk,
+        gamenet=gamenet
+    )
+
+    # ----- خواندن فیلدها -----
+    name = request.POST.get('name', '').strip()
+
+    if not name:
+        return api_error('نام دستگاه الزامی است.')
+
+    # بررسی نام تکراری (به‌جز خودِ همین دستگاه)
+    if gamenet.devices.filter(name=name).exclude(pk=device.pk).exists():
+        return api_error('دستگاه دیگری با این نام وجود دارد.')
+
+    try:
+        price = parse_positive_int(
+            request.POST.get('hourly_price', device.hourly_price)
+        )
+
+        seat_count = parse_positive_int(
+            request.POST.get('seat_count', device.seat_count),
+            default=1
+        )
+
+    except ValueError as error:
+        return api_error(str(error))
+
+    if seat_count < 1:
+        return api_error('ظرفیت دستگاه باید حداقل یک نفر باشد.')
+
+    # ----- دسته‌بندی -----
+    category_id = request.POST.get('category_id') or None
+    category = None
+
+    if category_id:
+        category = get_object_or_404(
+            DeviceCategory,
+            pk=category_id,
+            gamenet=gamenet
+        )
+
+    # ----- وضعیت فعال -----
+    is_active = request.POST.get('is_active', '1') in ('1', 'true', 'on')
+
+    # ----- ذخیره تغییرات -----
+    device.name = name
+    device.hourly_price = price
+    device.seat_count = seat_count
+    device.category = category
+    device.is_active = is_active
+    device.save()
+
+    return JsonResponse({
+        'ok': True,
+        'id': device.pk,
+        'name': device.name,
+    })
+
+
+# ============================================================
 # API: افزودن محصول کافه یا فروشگاه
 # ============================================================
 
@@ -689,6 +817,81 @@ def api_delete_product(request, pk):
 
     return JsonResponse({
         'ok': True,
+    })
+
+
+# ============================================================
+# API: ویرایش محصول
+# ============================================================
+
+@login_required
+@require_POST
+def api_edit_product(request, pk):
+    """
+    محصول انتخاب‌شده را ویرایش می‌کند.
+
+    فیلدهای قابل ویرایش:
+        name         : نام محصول
+        price        : قیمت
+        stock        : موجودی
+        product_type : نوع محصول (cafe یا grocery)
+        is_active    : فعال یا غیرفعال بودن
+    """
+
+    gamenet = get_my_gamenet(request)
+
+    if gamenet is None:
+        return api_error('گیم‌نت یافت نشد.', 404)
+
+    product = get_object_or_404(
+        CafeProduct,
+        pk=pk,
+        gamenet=gamenet
+    )
+
+    name = request.POST.get('name', '').strip()
+
+    if not name:
+        return api_error('نام محصول الزامی است.')
+
+    # بررسی نام تکراری (به‌جز خودِ همین محصول)
+    if gamenet.products.filter(name=name).exclude(pk=product.pk).exists():
+        return api_error('محصول دیگری با این نام وجود دارد.')
+
+    try:
+        price = parse_positive_int(
+            request.POST.get('price', product.price)
+        )
+
+        stock = parse_positive_int(
+            request.POST.get('stock', product.stock)
+        )
+
+    except ValueError as error:
+        return api_error(str(error))
+
+    # ----- نوع محصول -----
+    product_type = request.POST.get('product_type', product.product_type)
+    valid_types = [c[0] for c in CafeProduct.ProductType.choices]
+
+    if product_type not in valid_types:
+        return api_error('نوع محصول معتبر نیست.')
+
+    # ----- وضعیت فعال -----
+    is_active = request.POST.get('is_active', '1') in ('1', 'true', 'on')
+
+    # ----- ذخیره تغییرات -----
+    product.name = name
+    product.price = price
+    product.stock = stock
+    product.product_type = product_type
+    product.is_active = is_active
+    product.save()
+
+    return JsonResponse({
+        'ok': True,
+        'id': product.pk,
+        'name': product.name,
     })
 
 

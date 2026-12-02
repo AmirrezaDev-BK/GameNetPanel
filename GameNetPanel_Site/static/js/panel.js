@@ -3,7 +3,7 @@
    ============================================================
    این فایل مسئول تمام رفتارهای تعاملی پنل است:
    تب‌ها، منوی موبایل، تم روشن/تاریک، اتصال به APIها،
-   مودال نشست، آپدیت درآمد و پشتیبانی آفلاین.
+   مودال نشست، مودال ویرایش، آپدیت درآمد و پشتیبانی آفلاین.
    ============================================================ */
 
 (function () {
@@ -224,6 +224,8 @@
     /* ------------------------------------------------------------
        8. دسته‌بندی‌ها
        ------------------------------------------------------------ */
+
+    /* افزودن دسته‌بندی جدید */
     window.addCategory = async function () {
         const name = $('catName')?.value.trim();
         if (!name) return toast('نام دسته‌بندی را وارد کنید', true);
@@ -237,6 +239,7 @@
         setTimeout(() => location.reload(), 550);
     };
 
+    /* حذف دسته‌بندی */
     window.delCategory = async function (id) {
         if (!confirm('این دسته‌بندی حذف شود؟')) return;
 
@@ -249,9 +252,49 @@
         setTimeout(() => location.reload(), 550);
     };
 
+    /* باز کردن مودال ویرایش دسته‌بندی */
+    window.editCategory = function (id, name) {
+        const contentEl = $('modalContent');
+        const titleEl = $('modalTitle');
+        const modal = $('modal');
+
+        if (titleEl) titleEl.textContent = 'ویرایش دسته‌بندی';
+
+        if (contentEl) {
+            contentEl.innerHTML = `
+                <div class="panel-field">
+                    <label>نام دسته‌بندی</label>
+                    <input id="editCatName" value="${name}">
+                </div>
+
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+                    <button class="btn btn--outline" type="button" onclick="closeModal()">انصراف</button>
+                    <button class="btn btn--primary" type="button" onclick="saveEditCategory(${id})">ذخیره</button>
+                </div>
+            `;
+        }
+
+        modal?.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+
+    /* ذخیره ویرایش دسته‌بندی */
+    window.saveEditCategory = async function (id) {
+        const name = $('editCatName')?.value.trim();
+        if (!name) return toast('نام دسته‌بندی الزامی است', true);
+
+        const result = await post(`/panel/api/category/${id}/edit/`, {name});
+        if (!result.ok) return toast(result.error || 'ویرایش ناموفق بود', true);
+
+        toast('✅ دسته‌بندی ویرایش شد');
+        setTimeout(() => location.reload(), 550);
+    };
+
     /* ------------------------------------------------------------
        9. دستگاه‌ها
        ------------------------------------------------------------ */
+
+    /* افزودن دستگاه جدید */
     window.addDevice = async function () {
         const name = $('devName')?.value.trim();
         const hourly_price = $('devPrice')?.value;
@@ -281,6 +324,7 @@
         setTimeout(() => location.reload(), 550);
     };
 
+    /* حذف دستگاه */
     window.delDevice = async function (id) {
         if (!confirm('دستگاه حذف شود؟')) return;
 
@@ -293,9 +337,91 @@
         setTimeout(() => location.reload(), 550);
     };
 
+    /* باز کردن مودال ویرایش دستگاه */
+    window.editDevice = function (id, name, price, categoryId, seats, isActive) {
+        const contentEl = $('modalContent');
+        const titleEl = $('modalTitle');
+        const modal = $('modal');
+
+        if (titleEl) titleEl.textContent = 'ویرایش دستگاه';
+
+        /* ساخت گزینه‌های دسته‌بندی بر اساس لیست موجود در صفحه */
+        let catOptions = '<option value="">بدون دسته</option>';
+        document.querySelectorAll('#devCat option').forEach((opt) => {
+            if (opt.value) {
+                const selected = String(opt.value) === String(categoryId) ? 'selected' : '';
+                catOptions += `<option value="${opt.value}" ${selected}>${opt.textContent}</option>`;
+            }
+        });
+
+        if (contentEl) {
+            contentEl.innerHTML = `
+                <div class="panel-form-grid" style="grid-template-columns:1fr 1fr">
+                    <div class="panel-field">
+                        <label>نام دستگاه</label>
+                        <input id="editDevName" value="${name}">
+                    </div>
+                    <div class="panel-field">
+                        <label>دسته</label>
+                        <select id="editDevCat">${catOptions}</select>
+                    </div>
+                    <div class="panel-field">
+                        <label>قیمت/ساعت</label>
+                        <input id="editDevPrice" type="number" min="0" value="${price}">
+                    </div>
+                    <div class="panel-field">
+                        <label>ظرفیت</label>
+                        <input id="editDevSeats" type="number" min="1" value="${seats}">
+                    </div>
+                    <div class="panel-field" style="grid-column:1/-1">
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                            <input id="editDevActive" type="checkbox" ${isActive ? 'checked' : ''}
+                                   style="width:auto;min-height:auto">
+                            فعال باشد
+                        </label>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+                    <button class="btn btn--outline" type="button" onclick="closeModal()">انصراف</button>
+                    <button class="btn btn--primary" type="button" onclick="saveEditDevice(${id})">ذخیره</button>
+                </div>
+            `;
+        }
+
+        modal?.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+
+    /* ذخیره ویرایش دستگاه */
+    window.saveEditDevice = async function (id) {
+        const name = $('editDevName')?.value.trim();
+        const category_id = $('editDevCat')?.value;
+        const hourly_price = $('editDevPrice')?.value;
+        const seat_count = $('editDevSeats')?.value;
+        const is_active = $('editDevActive')?.checked ? '1' : '0';
+
+        if (!name) return toast('نام دستگاه الزامی است', true);
+
+        const result = await post(`/panel/api/device/${id}/edit/`, {
+            name,
+            category_id,
+            hourly_price,
+            seat_count,
+            is_active,
+        });
+
+        if (!result.ok) return toast(result.error || 'ویرایش ناموفق بود', true);
+
+        toast('✅ دستگاه ویرایش شد');
+        setTimeout(() => location.reload(), 550);
+    };
+
     /* ------------------------------------------------------------
        10. محصولات بوفه
        ------------------------------------------------------------ */
+
+    /* افزودن محصول جدید */
     window.addProduct = async function () {
         const product_type = $('prodType')?.value || 'cafe';
         const name = $('prodName')?.value.trim();
@@ -325,6 +451,7 @@
         setTimeout(() => location.reload(), 550);
     };
 
+    /* حذف محصول */
     window.delProduct = async function (id) {
         if (!confirm('محصول حذف شود؟')) return;
 
@@ -337,6 +464,7 @@
         setTimeout(() => location.reload(), 550);
     };
 
+    /* تغییر موجودی محصول */
     window.changeStock = async function (id, delta) {
         const result = await post(`/panel/api/product/${id}/stock/`, {delta});
         if (!result.ok) {
@@ -347,6 +475,80 @@
         if (el) el.textContent = result.stock;
 
         toast('موجودی به‌روزرسانی شد');
+    };
+
+    /* باز کردن مودال ویرایش محصول */
+    window.editProduct = function (id, name, price, stock, type, isActive) {
+        const contentEl = $('modalContent');
+        const titleEl = $('modalTitle');
+        const modal = $('modal');
+
+        if (titleEl) titleEl.textContent = 'ویرایش محصول';
+
+        if (contentEl) {
+            contentEl.innerHTML = `
+                <div class="panel-form-grid" style="grid-template-columns:1fr 1fr">
+                    <div class="panel-field">
+                        <label>نام محصول</label>
+                        <input id="editProdName" value="${name}">
+                    </div>
+                    <div class="panel-field">
+                        <label>نوع</label>
+                        <select id="editProdType">
+                            <option value="cafe" ${type === 'cafe' ? 'selected' : ''}>کافه</option>
+                            <option value="grocery" ${type === 'grocery' ? 'selected' : ''}>فروشگاه</option>
+                        </select>
+                    </div>
+                    <div class="panel-field">
+                        <label>قیمت</label>
+                        <input id="editProdPrice" type="number" min="0" value="${price}">
+                    </div>
+                    <div class="panel-field">
+                        <label>موجودی</label>
+                        <input id="editProdStock" type="number" min="0" value="${stock}">
+                    </div>
+                    <div class="panel-field" style="grid-column:1/-1">
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                            <input id="editProdActive" type="checkbox" ${isActive ? 'checked' : ''}
+                                   style="width:auto;min-height:auto">
+                            فعال باشد
+                        </label>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+                    <button class="btn btn--outline" type="button" onclick="closeModal()">انصراف</button>
+                    <button class="btn btn--primary" type="button" onclick="saveEditProduct(${id})">ذخیره</button>
+                </div>
+            `;
+        }
+
+        modal?.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+
+    /* ذخیره ویرایش محصول */
+    window.saveEditProduct = async function (id) {
+        const name = $('editProdName')?.value.trim();
+        const product_type = $('editProdType')?.value;
+        const price = $('editProdPrice')?.value;
+        const stock = $('editProdStock')?.value;
+        const is_active = $('editProdActive')?.checked ? '1' : '0';
+
+        if (!name) return toast('نام محصول الزامی است', true);
+
+        const result = await post(`/panel/api/product/${id}/edit/`, {
+            name,
+            product_type,
+            price,
+            stock,
+            is_active,
+        });
+
+        if (!result.ok) return toast(result.error || 'ویرایش ناموفق بود', true);
+
+        toast('✅ محصول ویرایش شد');
+        setTimeout(() => location.reload(), 550);
     };
 
     /* ------------------------------------------------------------
@@ -447,6 +649,7 @@
         document.body.style.overflow = 'hidden';
     };
 
+    /* بستن مودال */
     function closeModal() {
         const modal = $('modal');
         if (!modal) return;
