@@ -1,3 +1,7 @@
+# ============================================================
+# وارد کردن کتابخانه‌ها و ابزارهای مورد نیاز جنگو
+# ============================================================
+
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
@@ -9,20 +13,41 @@ from .models import Gamenet
 
 
 # ============================================================
-# صفحه اصلی (Home)
+# صفحه اصلی سایت (Home)
 # ============================================================
 def home(request):
-    """صفحه اصلی سایت"""
+    """
+    نمایش صفحه اصلی سایت.
+
+    این صفحه برای همه قابل دسترسه (حتی بدون لاگین).
+    شامل معرفی ویژگی‌ها و دکمه‌های ورود و ثبت‌نام.
+    """
     return render(request, 'home.html')
 
 
 # ============================================================
-# ثبت‌نام
+# ثبت‌نام گیم‌نت
 # ============================================================
 def register_gamenet(request):
-    # اگه کاربر لاگینه و گیم‌نت داره → برو پنل
+    """
+    ثبت‌نام گیم‌نت جدید.
+
+    مراحل:
+        ۱. اگه کاربر لاگینه و گیم‌نت داره → مستقیم می‌ره پنل
+        ۲. اگه فرم ارسال شده (POST) → بررسی و ساخت
+        ۳. اگه GET → نمایش فرم خالی
+    """
+
+    # --------------------------------------------------------
+    # چک: اگه کاربر لاگینه و گیم‌نت داره، مستقیم بره پنل
+    # --------------------------------------------------------
     if request.user.is_authenticated and hasattr(request.user, 'gamenet'):
         return redirect('panel_dashboard')
+
+    # --------------------------------------------------------
+    # چک: اگه کاربر لاگینه ولی گیم‌نت نداره، فرم نمایش داده بشه
+    # (تا بتونه گیم‌نتش رو بسازه)
+    # --------------------------------------------------------
 
     if request.method == 'POST':
         form = GamenetRegisterForm(request.POST)
@@ -30,11 +55,17 @@ def register_gamenet(request):
         if form.is_valid():
             data = form.cleaned_data
             try:
+                # ساخت کاربر + گیم‌نت داخل یک تراکنش اتمیک
+                # اگه خطا بده، هیچ‌کدوم ساخته نمی‌شن
                 with transaction.atomic():
+
+                    # ۱. ساخت کاربر
                     user = User.objects.create_user(
                         username=data['username'],
                         password=data['password1'],
                     )
+
+                    # ۲. ساخت گیم‌نت متصل به کاربر
                     Gamenet.objects.create(
                         user=user,
                         name=data['name'],
@@ -51,12 +82,19 @@ def register_gamenet(request):
                         shop=data.get('shop', False),
                     )
 
+                    # ۳. ShopStatus به‌طور خودکار توسط سیگنال ساخته می‌شه
+                    # (تو models.py یه receiver داریم)
+
+                # ۴. لاگین خودکار بعد از ثبت‌نام
                 login(request, user)
+
+                # ۵. برو پنل
                 return redirect('panel_dashboard')
 
             except Exception as e:
                 messages.error(request, f'خطا در ثبت: {e}')
     else:
+        # GET: فرم خالی
         form = GamenetRegisterForm()
 
     return render(request, 'register.html', {'form': form})
@@ -66,19 +104,31 @@ def register_gamenet(request):
 # ورود
 # ============================================================
 def login_view(request):
+    """
+    ورود کاربر با نام کاربری و رمز عبور.
+
+    اگه کاربر قبلاً لاگین کرده، مستقیم بره پنل.
+    """
+
+    # اگه لاگین کرده، برو پنل
     if request.user.is_authenticated:
         return redirect('panel_dashboard')
 
     error = None
+
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
 
+        # بررسی اعتبار نام کاربری و رمز
         user = authenticate(request, username=username, password=password)
+
         if user is not None:
+            # لاگین موفق
             login(request, user)
             return redirect('panel_dashboard')
         else:
+            # لاگین ناموفق
             error = 'نام کاربری یا رمز عبور اشتباه است.'
 
     return render(request, 'login.html', {'error': error})
@@ -88,7 +138,11 @@ def login_view(request):
 # خروج — صفحه تأیید
 # ============================================================
 def logout_view(request):
-    """صفحه تأیید خروج"""
+    """
+    نمایش صفحه تأیید خروج.
+
+    کاربر می‌تونه «انصراف» بزنه (بره پنل) یا «بله، خروج» بزنه.
+    """
     return render(request, 'logout.html')
 
 
@@ -96,6 +150,8 @@ def logout_view(request):
 # خروج — واقعی
 # ============================================================
 def logout_confirm(request):
-    """خروج واقعی و برگشت به صفحه ورود"""
+    """
+    خروج واقعی کاربر و بازگشت به صفحه ورود.
+    """
     logout(request)
     return redirect('login')

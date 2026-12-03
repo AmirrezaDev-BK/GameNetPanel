@@ -15,7 +15,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from gamenet_info.models import Gamenet, ShopStatus
+from gamenet_info.models import ShopStatus
 from .models import (
     DeviceCategory,
     Device,
@@ -37,13 +37,21 @@ def get_my_gamenet(request):
 
     اگر کاربر هنوز گیم‌نتی ثبت نکرده باشد،
     به جای ایجاد خطا مقدار None برمی‌گرداند.
+
+    از hasattr استفاده می‌کنیم تا:
+        - اگر کاربر لاگین نکرده باشد، خطا نده
+        - اگر گیم‌نت وجود نداشته باشد، DoesNotExist نده
     """
 
-    try:
-        return Gamenet.objects.get(user=request.user)
-
-    except Gamenet.DoesNotExist:
+    # بررسی لاگین بودن کاربر
+    if not request.user.is_authenticated:
         return None
+
+    # بررسی وجود رابطه یک‌به‌یک بین کاربر و گیم‌نت
+    if hasattr(request.user, 'gamenet'):
+        return request.user.gamenet
+
+    return None
 
 
 def api_error(message, status=400):

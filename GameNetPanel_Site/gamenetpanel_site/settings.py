@@ -12,13 +12,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 
-import gamenet_info
-
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-g@z&ezj5u5f$e)*kkifzisppobok1*4g(s#n-u*y&dxgjmibeo'
@@ -28,7 +23,9 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['192.168.93.118', '127.0.0.1', 'localhost']
 
+# ============================================================
 # Application definition
+# ============================================================
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -57,8 +54,7 @@ ROOT_URLCONF = 'gamenetpanel_site.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates']
-        ,
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -72,8 +68,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'gamenetpanel_site.wsgi.application'
 
+# ============================================================
 # Database
-# https://docs.djangoproject.com/en/6.1/ref/settings/#databases
+# ============================================================
 
 DATABASES = {
     'default': {
@@ -82,8 +79,9 @@ DATABASES = {
     }
 }
 
+# ============================================================
 # Password validation
-# https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
+# ============================================================
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -100,19 +98,18 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+# ============================================================
 # Internationalization
-# https://docs.djangoproject.com/en/6.1/topics/i18n/
+# ============================================================
 
-LANGUAGE_CODE = 'en-us'
-
-TIME_ZONE = 'UTC'
-
+LANGUAGE_CODE = 'fa-ir'
+TIME_ZONE = 'Asia/Tehran'
 USE_I18N = True
-
 USE_TZ = True
 
+# ============================================================
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.1/howto/static-files/
+# ============================================================
 
 STATIC_URL = '/static/'
 
@@ -122,12 +119,25 @@ STATICFILES_DIRS = [
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# ============================================================
 # Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+# ============================================================
 
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
-STATIC_ROOT = ''
+
+# ============================================================
+# Authentication
+# ============================================================
+
+# آدرس صفحه ورود — @login_required کاربر رو می‌فرسته اینجا
+LOGIN_URL = '/login/'
+
+# آدرس بعد از لاگین موفق
+LOGIN_REDIRECT_URL = '/panel/'
+
+# آدرس بعد از خروج
+LOGOUT_REDIRECT_URL = '/login/'
