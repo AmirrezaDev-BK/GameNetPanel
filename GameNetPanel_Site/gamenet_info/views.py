@@ -155,3 +155,4 @@ def logout_confirm(request):
     """
     logout(request)
     return redirect('login')
+
