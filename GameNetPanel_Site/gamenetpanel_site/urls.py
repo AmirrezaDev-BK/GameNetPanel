@@ -20,18 +20,34 @@ from django.urls import path, include
 from panel.views import service_worker
 
 urlpatterns = [
+    # ============================================================
     # ادمین
+    # ============================================================
     path('admin/', admin.site.urls),
-    #صفحه اصلی
-    path('', include('page.urls')),
 
+    # ============================================================
     # Service Worker (برای scope=/)
+    # ============================================================
     path('sw.js', service_worker, name='service_worker'),
 
-    # اپ‌ها
-    path('gamenet/', include('gamenet_info.urls')),
+    # ============================================================
+    # صفحه اصلی سایت (home, login, register, logout)
+    # ============================================================
+    # این خط باعث می‌شه:
+    #   /                → home
+    #   /login/          → login
+    #   /register/       → register
+    #   /logout/         → logout
+    #   /logout/confirm/ → logout_confirm
+    path('', include('gamenet_info.urls')),
+
+    # ============================================================
+    # پنل مدیریت
+    # ============================================================
     path('panel/', include('panel.urls')),
 
-
+    # ============================================================
+    # جستجو
+    # ============================================================
     path('search/', include('search.urls')),
 ]

@@ -1,0 +1,302 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#7955e8">
+    <title>Game Net Panel | پنل یکپارچه مدیریت گیم نت‌ها</title>
+    <meta name="description"
+          content="پنل یکپارچه مدیریت گیم نت ها - مناسب گیم نت های شلوغ. مدیریت دستگاه‌ها، بوفه، جستجوی گیم نت و امتیازدهی.">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        /* ============================================================
+           استایل‌های اختصاصی لوگو
+           ============================================================ */
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .logo__img {
+            height: 38px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        .logo__text {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #111111;
+            white-space: nowrap;
+        }
+
+        /* لوگو داخل منوی پایین موبایل */
+        .nav__logo {
+            width: 26px;
+            height: 26px;
+            object-fit: contain;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* ============================================================
+           دکمه تغییر تم — رسپانسیو
+           ============================================================ */
+        .theme-toggle {
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            line-height: 1;
+            background: var(--surface-dark-hover, #f9fafb);
+            color: var(--color-text-main, #1f2333);
+            border: 1px solid var(--border-dark, #e5e7eb);
+            border-radius: 50%;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.2s ease, background 0.3s ease, border-color 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.08) rotate(15deg);
+            border-color: var(--color-violet, #7955e8);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        /* ============================================================
+           چیدمان هدر — دکمه تم در موبایل همیشه دیده بشه
+           ============================================================ */
+        .header__inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .header__actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-inline-start: auto;
+        }
+
+        /* ============================================================
+           ریسپانسیو — موبایل
+           ============================================================ */
+        @media (max-width: 767px) {
+            .logo__img {
+                height: 30px;
+            }
+
+            .logo__text {
+                display: none;
+            }
+
+            .theme-toggle {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .theme-toggle {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header class="header">
+    <div class="container header__inner">
+
+        <!-- لوگو + نام برند -->
+        <a href="/static" class="logo" aria-label="Game Net Panel — صفحه اصلی">
+            <img src="{% static 'photo/LOGO2.png' %}" alt="لوگو Game Net Panel" class="logo__img">
+            <span class="logo__text">Game Net Panel</span>
+        </a>
+
+        <!-- دکمه تغییر تم + ناوبری -->
+        <div class="header__actions">
+
+            <!-- دکمه تغییر تم -->
+            <button id="themeToggle" class="theme-toggle" type="button"
+                    aria-label="تغییر تم تاریک/روشن" title="تغییر تم">
+                <span id="themeIcon" aria-hidden="true">🌙</span>
+            </button>
+
+            <!-- ناوبری دسکتاپ -->
+            <nav class="header-nav" aria-label="ناوبری اصلی">
+                <a href="#features">ویژگی‌ها</a>
+                <a href="#owners">صاحبان گیم نت</a>
+                <a href="{% url 'search' %}">کاربران</a>
+                <a href="{% url 'login' %}" class="btn btn--primary btn--sm">ورود</a>
+                <a href="{% url 'register_gamenet' %}" class="btn btn--outline btn--sm">ثبت‌نام</a>
+            </nav>
+        </div>
+    </div>
+</header>
+
+<main>
+
+    <!-- ===== Hero ===== -->
+    <section class="hero">
+        <div class="container">
+            <h1 class="hero__title">پنل یکپارچه مدیریت گیم نت‌ها</h1>
+            <p class="hero__subtitle">
+                مناسب گیم نت‌های شلوغ — مدیریت دستگاه‌ها، بوفه و تجربه‌ای حرفه‌ای برای صاحبان و کاربران، همه در یک پنل.
+            </p>
+            <div class="hero__actions">
+                <a href="{% url 'register_gamenet' %}" class="btn btn--primary">شروع کنید</a>
+                <a href="{% url 'login' %}" class="btn btn--outline">ورود</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Features ===== -->
+    <section class="section" id="features">
+        <div class="container">
+            <h2 class="section__title">چرا <span>Game Net Panel</span>؟</h2>
+            <p class="section__desc">یک پنل، دو دنیا — ابزار قدرتمند برای مدیریت و تجربه‌ای روان برای کاربران.</p>
+
+            <div class="grid">
+
+                <article class="card" id="owners">
+                    <span class="card__icon" aria-hidden="true">🖥️</span>
+                    <h3 class="card__title">برای صاحبان گیم نت</h3>
+                    <p class="card__text">همه‌چیز تحت کنترل، از یک پنل واحد.</p>
+                    <ul class="feature-list">
+                        <li>مدیریت دستگاه‌ها و سیستم‌ها</li>
+                        <li>مدیریت بوفه و فروش</li>
+                        <li>گزارش‌های لحظه‌ای و دقیق</li>
+                    </ul>
+                </article>
+
+                <article class="card" id="users">
+                    <span class="card__icon" aria-hidden="true">🔍</span>
+                    <h3 class="card__title">برای کاربران</h3>
+                    <p class="card__text">گیم نت مناسب خودت رو پیدا کن.</p>
+                    <ul class="feature-list">
+                        <li>جستجو بین گیم نت‌ها</li>
+                        <li>پیدا کردن نزدیک‌ترین و بهترین گیم نت</li>
+                        <li>مشاهده امتیاز و نظرات</li>
+                    </ul>
+                </article>
+
+                <article class="card">
+                    <span class="card__icon" aria-hidden="true">⭐</span>
+                    <h3 class="card__title">نظر و امتیاز</h3>
+                    <p class="card__text">تجربه‌ات رو با دیگران به اشتراک بذار.</p>
+                    <ul class="feature-list">
+                        <li>ثبت نظر برای هر گیم نت</li>
+                        <li>امتیازدهی و رتبه‌بندی</li>
+                        <li>کمک به انتخاب بهتر کاربران</li>
+                    </ul>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Extra Features ===== -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section__title">و <span>بیشتر</span>...</h2>
+            <p class="section__desc">دو مزیت که تفاوت رو می‌سازه.</p>
+
+            <div class="grid">
+
+                <article class="card">
+                    <span class="card__icon" aria-hidden="true">✅</span>
+                    <h3 class="card__title">کمتر شدن خطا</h3>
+                    <p class="card__text">
+                        پنل یکپارچه، خطاهای انسانی و پراکندگی اطلاعات رو به حداقل می‌رسونه.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <span class="card__icon" aria-hidden="true">📱</span>
+                    <h3 class="card__title">مدیریت از روی موبایل</h3>
+                    <p class="card__text">
+                        هر جای گیم نت که باشی، پنل رو از گوشی مدیریت کن — کاملاً واکنش‌گرا.
+                    </p>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+    <div class="container">
+        ساخته شده با <span aria-hidden="true">♥</span> برای گیم نت‌های شلوغ — Game Net Panel
+    </div>
+</footer>
+
+<!-- ===== Mobile Bottom Navigation ===== -->
+<nav class="nav" aria-label="ناوبری موبایل">
+
+    <a href="/static">
+        <span class="nav__icon" aria-hidden="true">🏠</span>
+        <span class="nav__label">خانه</span>
+    </a>
+
+    <a href="#features">
+        <span class="nav__icon" aria-hidden="true">✨</span>
+        <span class="nav__label">ویژگی‌ها</span>
+    </a>
+
+    <a href="{% url 'login' %}">
+        <span class="nav__icon" aria-hidden="true">🔑</span>
+        <span class="nav__label">ورود</span>
+    </a>
+
+    <a href="{% url 'register_gamenet' %}" class="nav__cta">
+        <img src="{% static 'photo/LOGO2.png' %}" alt="" class="nav__logo">
+        <span class="nav__label">شروع</span>
+    </a>
+
+</nav>
+
+<!-- ===== اسکریپت تغییر تم ===== -->
+<script>
+    (function () {
+        const html = document.documentElement;
+        const btn = document.getElementById('themeToggle');
+        const icon = document.getElementById('themeIcon');
+
+        function applyTheme(theme) {
+            html.setAttribute('data-theme', theme);
+            icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('theme', theme);
+        }
+
+        // اعمال تم ذخیره‌شده یا پیش‌فرض روشن
+        applyTheme(localStorage.getItem('theme') || 'light');
+
+        btn.addEventListener('click', () => {
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+        });
+    })();
+</script>
+
+</body>
+</html>

@@ -9,9 +9,21 @@ from .models import Gamenet
 
 
 # ============================================================
+# صفحه اصلی (Home)
+# ============================================================
+def home(request):
+    """صفحه اصلی سایت"""
+    return render(request, 'home.html')
+
+
+# ============================================================
 # ثبت‌نام
 # ============================================================
 def register_gamenet(request):
+    # اگه کاربر لاگینه و گیم‌نت داره → برو پنل
+    if request.user.is_authenticated and hasattr(request.user, 'gamenet'):
+        return redirect('panel_dashboard')
+
     if request.method == 'POST':
         form = GamenetRegisterForm(request.POST)
 
@@ -87,5 +99,3 @@ def logout_confirm(request):
     """خروج واقعی و برگشت به صفحه ورود"""
     logout(request)
     return redirect('login')
-
-
