@@ -9,9 +9,7 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
     <style>
-        /* ============================================================
-           صفحه احراز هویت — سازگار با تم روشن/تاریک
-           ============================================================ */
+        /* صفحه ورود */
         .auth-page {
             min-height: 100vh;
             display: flex;
@@ -21,7 +19,7 @@
             position: relative;
         }
 
-        /* ----- دکمه تغییر تم (گوشه بالا چپ) ----- */
+        /* دکمه تغییر تم */
         .auth-theme-btn {
             position: absolute;
             top: 20px;
@@ -47,7 +45,12 @@
             border-color: var(--color-violet);
         }
 
-        /* ----- کارت اصلی ----- */
+        .auth-theme-btn:focus-visible {
+            outline: 2px solid var(--color-violet, #7955e8);
+            outline-offset: 3px;
+        }
+
+        /* کارت اصلی */
         .auth-card {
             max-width: 440px;
             width: 100%;
@@ -59,20 +62,42 @@
             transition: background 0.3s ease, border-color 0.3s ease;
         }
 
-        /* ----- لوگو ----- */
+        /* لوگو */
         .auth-logo {
             display: flex;
             justify-content: center;
+            align-items: center;
             margin-bottom: 20px;
         }
 
-        .auth-logo img {
-            height: 60px;
-            width: auto;
-            object-fit: contain;
+        .auth-logo a {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            cursor: pointer;
         }
 
-        /* ----- عنوان ----- */
+        .auth-logo img {
+            height: 65px;
+            width: auto;
+            max-width: 200px;
+            object-fit: contain;
+            display: block;
+            transition: transform 0.2s ease;
+        }
+
+        .auth-logo a:hover img {
+            transform: scale(1.05);
+        }
+
+        .auth-logo a:focus-visible {
+            outline: 2px solid var(--color-violet, #7955e8);
+            outline-offset: 5px;
+            border-radius: 6px;
+        }
+
+        /* عنوان */
         .auth-card__header {
             text-align: center;
             margin-bottom: 26px;
@@ -89,7 +114,7 @@
             font-size: 0.92rem;
         }
 
-        /* ----- فرم ----- */
+        /* فرم */
         .auth-form {
             display: flex;
             flex-direction: column;
@@ -133,7 +158,7 @@
             box-shadow: 0 0 0 3px rgba(121, 85, 232, 0.22);
         }
 
-        /* ----- پیام خطا ----- */
+        /* پیام خطا */
         .auth-error {
             padding: 12px 16px;
             margin-bottom: 16px;
@@ -151,7 +176,7 @@
             border-color: rgba(220, 53, 69, 0.45);
         }
 
-        /* ----- پیام موفقیت ----- */
+        /* پیام موفقیت */
         .auth-success {
             padding: 12px 16px;
             margin-bottom: 16px;
@@ -174,7 +199,7 @@
             margin-top: 6px;
         }
 
-        /* ----- فوتر ----- */
+        /* فوتر */
         .auth-footer {
             margin-top: 22px;
             text-align: center;
@@ -182,6 +207,7 @@
             color: var(--color-text-muted);
         }
 
+        /* لینک خانه */
         .home-link {
             display: inline-block;
             margin-bottom: 18px;
@@ -211,14 +237,19 @@
             color: var(--color-violet-dark);
         }
 
-        /* ----- موبایل ----- */
+        /* موبایل */
         @media (max-width: 480px) {
+            .auth-page {
+                padding: 65px 16px 30px;
+            }
+
             .auth-card {
                 padding: 30px 20px;
             }
 
             .auth-logo img {
-                height: 50px;
+                height: 52px;
+                max-width: 160px;
             }
 
             .auth-card__header h1 {
@@ -229,94 +260,163 @@
                 width: 38px;
                 height: 38px;
                 font-size: 1.05rem;
+                top: 12px;
+                left: 12px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .auth-card {
+                padding: 26px 16px;
+            }
+
+            .auth-logo img {
+                height: 46px;
+                max-width: 140px;
             }
         }
     </style>
 </head>
+
 <body>
 
 <div class="auth-page">
 
-    {# دکمه تغییر تم #}
-    <button class="auth-theme-btn" id="themeToggle" type="button"
-            aria-label="تغییر تم تاریک/روشن" title="تغییر تم">
-        <span id="themeIcon">☾</span>
+    <!-- دکمه تغییر تم -->
+    <button
+            class="auth-theme-btn"
+            id="themeToggle"
+            type="button"
+            aria-label="تغییر تم تاریک و روشن"
+            title="تغییر تم"
+    >
+        <span id="themeIcon" aria-hidden="true">🌙</span>
     </button>
 
     <div class="auth-card">
 
-        {# لوگو #}
+        <!-- لوگو با لینک به صفحه اصلی -->
         <div class="auth-logo">
-            <img src="{% static 'photo/LOGO2.png' %}" alt="لوگو Game Net Panel">
+            <a href="/" aria-label="بازگشت به صفحه اصلی Game Net Panel">
+                <img
+                        src="{% static 'photo/LOGO2.png' %}"
+                        alt="لوگو Game Net Panel"
+                >
+            </a>
         </div>
 
-        {# دکمه بازگشت به خانه #}
+        <!-- دکمه بازگشت به خانه -->
         <a class="home-link" href="/">→ خانه</a>
 
-        {# عنوان #}
+        <!-- عنوان -->
         <div class="auth-card__header">
             <h1>🎮 ورود به پنل</h1>
             <p>نام کاربری و رمز عبورت رو وارد کن</p>
         </div>
 
-        {# خطاها #}
+        <!-- خطاها -->
         {% if error %}
-            <div class="auth-error">{{ error }}</div>
+            <div class="auth-error" role="alert">
+                {{ error }}
+            </div>
         {% endif %}
 
+        <!-- پیام‌های سیستم -->
         {% if messages %}
             {% for message in messages %}
-                <div class="{% if message.tags == 'success' %}auth-success{% else %}auth-error{% endif %}">
+                <div
+                        class="{% if message.tags == 'success' %}auth-success{% else %}auth-error{% endif %}"
+                        role="status"
+                >
                     {{ message }}
                 </div>
             {% endfor %}
         {% endif %}
 
-        {# فرم ورود #}
-        <form method="post" class="auth-form" novalidate>
+        <!-- فرم ورود -->
+        <form method="post" class="auth-form">
             {% csrf_token %}
 
             <div class="form-group">
                 <label for="username">نام کاربری</label>
-                <input type="text" id="username" name="username" required autofocus
-                       placeholder="نام کاربری">
+                <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        required
+                        autofocus
+                        autocomplete="username"
+                        placeholder="نام کاربری"
+                >
             </div>
 
             <div class="form-group">
                 <label for="password">رمز عبور</label>
-                <input type="password" id="password" name="password" required
-                       placeholder="رمز عبور">
+                <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        required
+                        autocomplete="current-password"
+                        placeholder="رمز عبور"
+                >
             </div>
 
-            <button type="submit" class="btn btn--primary">ورود</button>
+            <button type="submit" class="btn btn--primary">
+                ورود
+            </button>
         </form>
 
-        {# لینک ثبت‌نام #}
+        <!-- لینک ثبت‌نام -->
         <div class="auth-footer">
-            حساب نداری؟ <a href="{% url 'register_gamenet' %}">ثبت‌نام کن</a>
+            حساب نداری؟
+            <a href="{% url 'register_gamenet' %}">ثبت‌نام کن</a>
         </div>
+
     </div>
 </div>
 
-{# اسکریپت تغییر تم #}
+<!-- اسکریپت تغییر تم -->
 <script>
     (function () {
         const html = document.documentElement;
         const btn = document.getElementById('themeToggle');
         const icon = document.getElementById('themeIcon');
 
-        function applyTheme(theme) {
-            html.setAttribute('data-theme', theme);
-            icon.textContent = theme === 'dark' ? '☀' : '☾';
-            localStorage.setItem('theme', theme);
+        if (!btn || !icon) {
+            return;
         }
 
-        // اعمال تم ذخیره‌شده (پیش‌فرض روشن)
-        applyTheme(localStorage.getItem('theme') || 'light');
+        function getSavedTheme() {
+            try {
+                return localStorage.getItem('theme') || 'light';
+            } catch (error) {
+                return 'light';
+            }
+        }
 
-        btn.addEventListener('click', () => {
-            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            applyTheme(next);
+        function applyTheme(theme) {
+            html.setAttribute('data-theme', theme);
+
+            icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+
+            try {
+                localStorage.setItem('theme', theme);
+            } catch (error) {
+                // در صورت غیرفعال بودن localStorage،
+                // تم در همین صفحه اعمال می‌شود.
+            }
+        }
+
+        // اعمال تم ذخیره‌شده
+        applyTheme(getSavedTheme());
+
+        // تغییر تم با کلیک
+        btn.addEventListener('click', function () {
+            const currentTheme = html.getAttribute('data-theme');
+            const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            applyTheme(nextTheme);
         });
     })();
 </script>

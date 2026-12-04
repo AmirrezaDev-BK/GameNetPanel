@@ -12,27 +12,39 @@
 
     <style>
         /* ============================================================
-           استایل‌های اختصاصی لوگو
+           لوگوی اصلی سایت
            ============================================================ */
         .logo {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            justify-content: center;
             text-decoration: none;
+            flex-shrink: 0;
+            cursor: pointer;
         }
 
         .logo__img {
-            height: 38px;
+            height: 48px;
             width: auto;
+            max-width: 180px;
             display: block;
             object-fit: contain;
+            transition: transform 0.2s ease;
         }
 
+        .logo:hover .logo__img {
+            transform: scale(1.05);
+        }
+
+        .logo:focus-visible {
+            outline: 2px solid var(--color-violet, #7955e8);
+            outline-offset: 4px;
+            border-radius: 6px;
+        }
+
+        /* متن کنار لوگو نمایش داده نشود */
         .logo__text {
-            font-size: 1rem;
-            font-weight: 800;
-            color: #111111;
-            white-space: nowrap;
+            display: none;
         }
 
         /* لوگو داخل منوی پایین موبایل */
@@ -75,7 +87,7 @@
         }
 
         /* ============================================================
-           چیدمان هدر — دکمه تم در موبایل همیشه دیده بشه
+           چیدمان هدر
            ============================================================ */
         .header__inner {
             display: flex;
@@ -97,10 +109,7 @@
         @media (max-width: 767px) {
             .logo__img {
                 height: 30px;
-            }
-
-            .logo__text {
-                display: none;
+                max-width: 130px;
             }
 
             .theme-toggle {
@@ -111,6 +120,11 @@
         }
 
         @media (max-width: 360px) {
+            .logo__img {
+                height: 26px;
+                max-width: 110px;
+            }
+
             .theme-toggle {
                 width: 32px;
                 height: 32px;
@@ -125,10 +139,13 @@
 <header class="header">
     <div class="container header__inner">
 
-        <!-- لوگو + نام برند — لینک به صفحه اصلی -->
-        <a href="/" class="logo" aria-label="Game Net Panel — صفحه اصلی">
-            <img src="{% static 'photo/LOGO2.png' %}" alt="لوگو Game Net Panel" class="logo__img">
-            <span class="logo__text">Game Net Panel</span>
+        <!-- لوگو — لینک به صفحه اصلی -->
+        <a href="/" class="logo" aria-label="صفحه اصلی Game Net Panel">
+            <img
+                    src="{% static 'photo/LOGO2.png' %}"
+                    alt="Game Net Panel"
+                    class="logo__img"
+            >
         </a>
 
         <!-- دکمه تغییر تم + ناوبری -->
