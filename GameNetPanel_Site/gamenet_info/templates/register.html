@@ -435,9 +435,6 @@
 {# ===== هدر ===== #}
 <header class="header">
     <div class="container header__inner">
-        <a href="/" class="logo" aria-label="صفحه اصلی Game Net Panel">
-            <img src="{% static 'photo/LOGO2.png' %}" alt="Game Net Panel">
-        </a>
         <nav class="header-nav">
             <a href="/">خانه</a>
             <a href="{% url 'login' %}" class="btn btn--primary btn--sm">ورود</a>
@@ -451,7 +448,7 @@
 
             {# لوگو #}
             <div class="form-logo">
-                <img src="{% static 'photo/LOGO2.png' %}" alt="لوگو Game Net Panel">
+                <a href="{% url 'home' %}"> <img src="{% static 'photo/LOGO2.png' %}" alt="لوگو Game Net Panel"></a>
             </div>
 
             {# عنوان #}
