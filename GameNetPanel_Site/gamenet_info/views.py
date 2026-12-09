@@ -107,11 +107,17 @@ def login_view(request):
     """
     ورود کاربر با نام کاربری و رمز عبور.
 
-    اگه کاربر قبلاً لاگین کرده، مستقیم بره پنل.
+    قوانین هدایت:
+        - اگر کاربر لاگین است و گیم‌نت دارد  → مستقیم پنل
+        - اگر کاربر لاگین است ولی گیم‌نت ندارد (مثلاً سوپریوزر ادمین)
+          → فرم لاگین نمایش داده می‌شود تا بتواند با اکانت دیگری وارد شود.
+          (این کار از تداخل session ادمین و سایت جلوگیری می‌کند)
+        - اگر کاربر لاگین نیست → فرم لاگین
     """
 
-    # اگه لاگین کرده، برو پنل
-    if request.user.is_authenticated:
+    # فقط اگر کاربر لاگین است AND گیم‌نت دارد → پنل
+    # (کاربر ادمین که گیم‌نت ندارد، باید بتواند با اکانت دیگری لاگین کند)
+    if request.user.is_authenticated and hasattr(request.user, 'gamenet'):
         return redirect('panel_dashboard')
 
     error = None
@@ -125,6 +131,8 @@ def login_view(request):
 
         if user is not None:
             # لاگین موفق
+            # (login خودش session قبلی را جایگزین می‌کند؛
+            #  پس اگر قبلاً ادمین لاگین بود، الان با کاربر جدید جایگزین می‌شود)
             login(request, user)
             return redirect('panel_dashboard')
         else:
@@ -155,4 +163,3 @@ def logout_confirm(request):
     """
     logout(request)
     return redirect('login')
-
