@@ -286,7 +286,7 @@ class IncomeRecordAdmin(admin.ModelAdmin):
         'description',
     )
 
-    # امکان مرور درآمدها بر اساس تاریخ پرداخت
+    # امکان مرور درآمدها بر اساس تاریخ   پرداخت
     date_hierarchy = 'paid_at'
 
     # جدیدترین پرداخت‌ها در ابتدا نمایش داده می‌شوند.
