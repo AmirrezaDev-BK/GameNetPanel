@@ -42,12 +42,10 @@
             border-radius: 6px;
         }
 
-        /* متن کنار لوگو نمایش داده نشود */
         .logo__text {
             display: none;
         }
 
-        /* لوگو داخل منوی پایین موبایل */
         .nav__logo {
             width: 26px;
             height: 26px;
@@ -157,14 +155,13 @@
                 <span id="themeIcon" aria-hidden="true">🌙</span>
             </button>
 
-            <!-- ناوبری دسکتاپ -->
+            <!-- ناوبری دسکتاپ — همیشه ورود و ثبت‌نام -->
             <nav class="header-nav" aria-label="ناوبری اصلی">
                 <a href="#features">ویژگی‌ها</a>
                 <a href="#owners">صاحبان گیم نت</a>
                 <a href="{% url 'search' %}">کاربران</a>
                 <a href="{% url 'login' %}" class="btn btn--primary btn--sm">ورود</a>
                 <a href="{% url 'register_gamenet' %}" class="btn btn--outline btn--sm">ثبت‌نام</a>
-                <a href="{% url 'logout_confirm' %}" class="btn btn--primary">خروج</a>
             </nav>
         </div>
     </div>
@@ -268,7 +265,7 @@
     </div>
 </footer>
 
-<!-- ===== Mobile Bottom Navigation ===== -->
+<!-- ===== Mobile Bottom Navigation — همیشه ورود و ثبت‌نام ===== -->
 <nav class="nav" aria-label="ناوبری موبایل">
 
     <!-- خانه — لینک به ریشه سایت -->
@@ -289,7 +286,7 @@
 
     <a href="{% url 'register_gamenet' %}" class="nav__cta">
         <img src="{% static 'photo/LOGO2.png' %}" alt="" class="nav__logo">
-        <span class="nav__label">شروع</span>
+        <span class="nav__label">ثبت‌نام</span>
     </a>
 
 </nav>
