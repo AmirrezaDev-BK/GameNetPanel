@@ -80,7 +80,7 @@ class GamenetAdmin(admin.ModelAdmin):
 
 
 # ============================================================
-# ادمین وضعیت مغازه
+# ادمین وضعیت مغازه ...
 # ============================================================
 @admin.register(ShopStatus)
 class ShopStatusAdmin(admin.ModelAdmin):
