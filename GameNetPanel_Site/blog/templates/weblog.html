@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>وبلاگ</title>
+</head>
+<body>
+<h1>وبلاگ من</h1>
+
+{% for post in posts %}
+<h2>{{ post.title }}</h2>
+<p>{{ post.content }}</p>
+<small>{{ post.created_at }}</small>
+<hr>
+{% empty %}
+<p>هنوز مقاله ای منتشر نشده است.</p>
+{% endfor %}
+</body>
+</html>

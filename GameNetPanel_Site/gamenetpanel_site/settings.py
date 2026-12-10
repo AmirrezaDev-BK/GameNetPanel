@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'page',
     'panel',
     'search',
+    'blog',
 ]
 
 MIDDLEWARE = [

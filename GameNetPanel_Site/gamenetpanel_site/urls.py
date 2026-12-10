@@ -34,4 +34,5 @@ urlpatterns = [
 
 
     path('search/', include('search.urls')),
+    path('blog/', include('blog.urls')),
 ]
