@@ -27,7 +27,9 @@
         el.textContent = message;
         el.className = 'toast show' + (isError ? ' err' : '');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { el.className = 'toast'; }, 2800);
+        toastTimer = setTimeout(() => {
+            el.className = 'toast';
+        }, 2800);
     }
 
     function fmt(n) {
@@ -40,6 +42,22 @@
         const m = Math.floor((seconds % 3600) / 60);
         const s = seconds % 60;
         return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    /* ذخیره و بازیابی تب فعال */
+    function saveActiveTab(tab) {
+        try {
+            localStorage.setItem('activeTab', tab);
+        } catch (e) {
+        }
+    }
+
+    function getActiveTab() {
+        try {
+            return localStorage.getItem('activeTab') || 'dash';
+        } catch (e) {
+            return 'dash';
+        }
     }
 
     /* ------------------------------------------------------------
@@ -58,12 +76,12 @@
                     type: 'QUEUE_REQUEST',
                     url: url,
                     body: data,
-                    headers: { 'X-CSRFToken': csrfToken },
+                    headers: {'X-CSRFToken': csrfToken},
                 });
                 toast('📥 آفلاین — درخواست ذخیره شد');
-                return { ok: true, queued: true };
+                return {ok: true, queued: true};
             }
-            return { ok: false, error: 'اتصال اینترنت برقرار نیست.' };
+            return {ok: false, error: 'اتصال اینترنت برقرار نیست.'};
         }
 
         try {
@@ -76,13 +94,13 @@
             const res = await fetch(url, {
                 method: 'POST',
                 body: fd,
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                headers: {'X-Requested-With': 'XMLHttpRequest'},
                 credentials: 'same-origin',
             });
             return await res.json();
         } catch (err) {
             console.error('POST error:', err);
-            return { ok: false, error: 'خطا در ارتباط با سرور' };
+            return {ok: false, error: 'خطا در ارتباط با سرور'};
         }
     }
 
@@ -148,8 +166,11 @@
         });
         const titleEl = $('pageTitle');
         if (titleEl) titleEl.textContent = tabTitles[tab] || 'پنل مدیریت';
+
+        saveActiveTab(tab);                              // ← ذخیره تب
+
         closeSidebar();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({top: 0, behavior: 'smooth'});
     }
 
     document.querySelectorAll('.panel-nav__item[data-tab]').forEach((btn) => {
@@ -203,7 +224,7 @@
     window.addCategory = async function () {
         const name = $('catName')?.value.trim();
         if (!name) return toast('نام دسته‌بندی را وارد کنید', true);
-        const result = await post('/panel/api/category/add/', { name });
+        const result = await post('/panel/api/category/add/', {name});
         if (!result.ok) return toast(result.error || 'افزودن دسته‌بندی ناموفق بود', true);
         toast('✅ دسته‌بندی اضافه شد');
         setTimeout(() => location.reload(), 550);
@@ -241,7 +262,7 @@
     window.saveEditCategory = async function (id) {
         const name = $('editCatName')?.value.trim();
         if (!name) return toast('نام دسته‌بندی الزامی است', true);
-        const result = await post(`/panel/api/category/${id}/edit/`, { name });
+        const result = await post(`/panel/api/category/${id}/edit/`, {name});
         if (!result.ok) return toast(result.error || 'ویرایش ناموفق بود', true);
         toast('✅ دسته‌بندی ویرایش شد');
         setTimeout(() => location.reload(), 550);
@@ -401,7 +422,7 @@
     };
 
     window.changeStock = async function (id, delta) {
-        const result = await post(`/panel/api/product/${id}/stock/`, { delta });
+        const result = await post(`/panel/api/product/${id}/stock/`, {delta});
         if (!result.ok) return toast(result.error || 'تغییر موجودی ناموفق بود', true);
         const stockEl = $('stock-' + id);
         if (stockEl) {
@@ -488,13 +509,15 @@
         });
         if (!result.ok) return toast(result.error || 'شروع نشست ناموفق بود', true);
         toast('✅ نشست شروع شد');
+        saveActiveTab('sess');
         setTimeout(() => location.reload(), 550);
     };
 
     window.quickStartSession = async function (deviceId) {
-        const result = await post('/panel/api/session/start/', { device_id: deviceId });
+        const result = await post('/panel/api/session/start/', {device_id: deviceId});
         if (!result.ok) return toast(result.error || 'شروع نشست ناموفق بود', true);
         toast('✅ نشست شروع شد');
+        saveActiveTab('sess');
         setTimeout(() => location.reload(), 550);
     };
 
@@ -503,6 +526,7 @@
         const result = await post(`/panel/api/session/${id}/end/`);
         if (!result.ok) return toast(result.error || 'پایان نشست ناموفق بود', true);
         toast('✅ نشست پایان یافت');
+        saveActiveTab('sess');
         setTimeout(() => location.reload(), 550);
     };
 
@@ -523,7 +547,7 @@
 
         try {
             const res = await fetch(`/panel/api/session/${id}/detail/`, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                headers: {'X-Requested-With': 'XMLHttpRequest'},
                 credentials: 'same-origin',
             });
             const data = await res.json();
@@ -678,7 +702,7 @@
         const quantity = parseInt(qty);
         if (!quantity || quantity < 1) return toast('تعداد باید حداقل ۱ باشد', true);
 
-        const result = await post(`/panel/api/item/${itemId}/quantity/`, { quantity });
+        const result = await post(`/panel/api/item/${itemId}/quantity/`, {quantity});
         if (!result.ok) return toast(result.error || 'ویرایش ناموفق بود', true);
 
         await window.openSession(currentSessionId);
@@ -721,7 +745,7 @@
 
         try {
             const res = await fetch(`/panel/api/session/${sessionId}/detail/`, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                headers: {'X-Requested-With': 'XMLHttpRequest'},
                 credentials: 'same-origin',
             });
             const data = await res.json();
@@ -877,6 +901,7 @@
         toast(`✅ تسویه شد — ${fmt(result.payable)} تومان`);
         closePayModal();
         closeModal();
+        saveActiveTab('sess');
         setTimeout(() => location.reload(), 650);
     };
 
@@ -934,6 +959,13 @@
        16. اجرای اولیه
        ------------------------------------------------------------ */
     document.addEventListener('DOMContentLoaded', () => {
+        // ← بازیابی تب ذخیره‌شده بعد از رفرش
+        const savedTab = getActiveTab();
+        if (tabTitles[savedTab] && document.getElementById('pane-' + savedTab)) {
+            switchTab(savedTab);
+        }
+
+        // انتخاب دستگاه → پر کردن قیمت
         const sessDev = $('sessDev');
         const sessPrice = $('sessPrice');
         if (sessDev && sessPrice) {
@@ -941,7 +973,7 @@
                 const opt = sessDev.selectedOptions[0];
                 if (opt?.dataset.price) {
                     sessPrice.value = opt.dataset.price;
-                    sessPrice.dispatchEvent(new Event('input', { bubbles: true }));
+                    sessPrice.dispatchEvent(new Event('input', {bubbles: true}));
                 }
             });
         }
