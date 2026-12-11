@@ -8,20 +8,19 @@
     /* ------------------------------------------------------------
        1. ابزارهای کمکی
        ------------------------------------------------------------ */
-    const $ = (id) => document.getElementById(id);   // کوتاه‌نویس getElementById
+    const $ = (id) => document.getElementById(id);
 
     const csrfToken =
         document.querySelector('meta[name="csrf-token"]')?.content ||
         document.querySelector('[name="csrfmiddlewaretoken"]')?.value ||
         '';
 
-    let currentSessionId = null;                     // شناسه نشست باز
-    let sessionTimer = null;                         // تایمر تیک
-    let sessionData = null;                          // داده‌های نشست جاری
-    let toastTimer = null;                           // تایمر پیام
-    let paySessionId = null;                         // شناسه نشست در حال تسویه
+    let currentSessionId = null;
+    let sessionTimer = null;
+    let sessionData = null;
+    let toastTimer = null;
+    let paySessionId = null;
 
-    /* نمایش پیام شناور */
     function toast(message, isError = false) {
         const el = $('toast');
         if (!el) return;
@@ -31,12 +30,10 @@
         toastTimer = setTimeout(() => { el.className = 'toast'; }, 2800);
     }
 
-    /* فرمت اعداد */
     function fmt(n) {
         return (window.toThousands ? window.toThousands(n) : String(n));
     }
 
-    /* فرمت زمان به HH:MM:SS */
     function fmtTime(seconds) {
         seconds = Math.max(0, Math.floor(seconds));
         const h = Math.floor(seconds / 3600);
@@ -46,10 +43,9 @@
     }
 
     /* ------------------------------------------------------------
-       2. POST با حذف کاما
+       2. POST
        ------------------------------------------------------------ */
     async function post(url, data = {}) {
-        // پاک کردن کاما از مقادیر رشته‌ای
         const cleaned = {};
         Object.entries(data).forEach(([k, v]) => {
             cleaned[k] = (typeof v === 'string') ? v.replace(/,/g, '') : v;
@@ -91,7 +87,7 @@
     }
 
     /* ------------------------------------------------------------
-       3. منوی کناری موبایل
+       3. منوی موبایل
        ------------------------------------------------------------ */
     const sidebar = $('sidebar');
     const overlay = $('sidebarOverlay');
@@ -478,7 +474,7 @@
     };
 
     /* ------------------------------------------------------------
-       11. نشست‌ها (شروع / پایان)
+       11. نشست‌ها
        ------------------------------------------------------------ */
     window.startSession = async function () {
         const device_id = $('sessDev')?.value;
@@ -511,7 +507,7 @@
     };
 
     /* ------------------------------------------------------------
-       12. مودال نشست — بازنویسی کامل
+       12. مودال نشست
        ------------------------------------------------------------ */
     window.openSession = async function (id) {
         const contentEl = $('modalContent');
@@ -540,9 +536,8 @@
             sessionData = data;
             renderSessionModal(data);
 
-            // تایمر
             if (!data.ended_at) {
-                startSessionTimer(data.started_at_ts || null, data.duration_seconds);
+                startSessionTimer(data.duration_seconds);
             }
 
         } catch (err) {
@@ -551,7 +546,6 @@
         }
     };
 
-    /* --- رندر محتوای مودال --- */
     function renderSessionModal(data) {
         const contentEl = $('modalContent');
         if (!contentEl) return;
@@ -560,7 +554,6 @@
             ? `<span class="session-timer stopped">${fmtTime(data.duration_seconds)}</span>`
             : `<span class="session-timer" id="sessionTimer">${fmtTime(data.duration_seconds)}</span>`;
 
-        // لیست سفارش‌ها
         let itemsHTML = '';
         if (data.items.length === 0) {
             itemsHTML = '<div class="panel-empty" style="padding:12px">سفارشی ثبت نشده است.</div>';
@@ -586,7 +579,6 @@
             `).join('');
         }
 
-        // گزینه‌های محصولات
         let productOptions = '<option value="">انتخاب محصول</option>';
         document.querySelectorAll('#modalProductSource option').forEach((opt) => {
             productOptions += `<option value="${opt.value}"
@@ -594,7 +586,6 @@
                 data-stock="${opt.dataset.stock}">${opt.textContent.trim()}</option>`;
         });
 
-        // دکمه‌های اقدام
         const actionButtons = data.ended_at
             ? `<button class="btn btn--outline" type="button" onclick="closeModal()">بستن</button>
                ${!data.is_paid ? `<button class="btn btn--primary" type="button" onclick="openPayModal(${data.id})">تسویه</button>` : ''}`
@@ -648,8 +639,7 @@
         `;
     }
 
-    /* --- تایمر زنده --- */
-    function startSessionTimer(_startedAtTs, initialSeconds) {
+    function startSessionTimer(initialSeconds) {
         stopSessionTimer();
         let seconds = initialSeconds || 0;
         const timerEl = $('sessionTimer');
@@ -659,8 +649,6 @@
             seconds++;
             if (timerEl) timerEl.textContent = fmtTime(seconds);
             if (priceEl && sessionData) {
-                // محاسبه قیمت لحظه‌ای
-                const baseMinutes = sessionData.hourly_price;  // قیمت پایه
                 const baseLabel = sessionData.base_label;
                 let baseMinutesNum = 60;
                 if (baseLabel.includes('دقیقه')) {
@@ -670,7 +658,7 @@
                     const h = baseLabel.match(/(\d+)\s*ساعت/);
                     if (h) baseMinutesNum = parseInt(h[1]) * 60;
                 }
-                const perMinute = baseMinutes / (baseMinutesNum || 60);
+                const perMinute = sessionData.hourly_price / (baseMinutesNum || 60);
                 const cost = Math.floor(perMinute * (seconds / 60));
                 priceEl.textContent = fmt(cost) + ' تومان';
             }
@@ -686,7 +674,6 @@
         }
     }
 
-    /* --- ویرایش تعداد سفارش --- */
     window.updateItemQuantity = async function (itemId, qty) {
         const quantity = parseInt(qty);
         if (!quantity || quantity < 1) return toast('تعداد باید حداقل ۱ باشد', true);
@@ -694,11 +681,9 @@
         const result = await post(`/panel/api/item/${itemId}/quantity/`, { quantity });
         if (!result.ok) return toast(result.error || 'ویرایش ناموفق بود', true);
 
-        // رفرش مودال
         await window.openSession(currentSessionId);
     };
 
-    /* --- حذف سفارش --- */
     window.deleteSessionItem = async function (itemId) {
         if (!confirm('این سفارش حذف شود؟')) return;
         const result = await post(`/panel/api/item/${itemId}/delete/`);
@@ -707,7 +692,6 @@
         await window.openSession(currentSessionId);
     };
 
-    /* --- افزودن محصول --- */
     window.addItemToSession = async function () {
         const product_id = $('sessProductSel')?.value;
         const quantity = $('sessProductQty')?.value || 1;
@@ -758,6 +742,7 @@
         if (!contentEl) return;
 
         const total = data.total_cost;
+        window._payTotal = total;
 
         contentEl.innerHTML = `
             <div class="pay-summary">
@@ -777,7 +762,7 @@
 
             <div class="discount-section">
                 <label>نوع تخفیف</label>
-                <select id="discountType" onchange="applyDiscount(${total})">
+                <select id="discountType" onchange="applyDiscount()">
                     <option value="none">بدون تخفیف</option>
                     <option value="amount">مبلغ (تومان)</option>
                     <option value="percent">درصد (%)</option>
@@ -785,18 +770,17 @@
 
                 <div id="discountValueWrap" style="display:none;margin-top:8px">
                     <label id="discountValueLabel">مقدار</label>
-                    <input id="discountValue" type="text" inputmode="numeric" value="0"
-                           oninput="applyDiscount(${total})">
+                    <input id="discountValue" type="text" inputmode="numeric"
+                           value="0" oninput="updatePayable()">
                 </div>
             </div>
 
             <div class="pay-final-section">
                 <label>مبلغ نهایی قابل پرداخت (تومان)</label>
                 <input id="finalAmount" type="text" inputmode="numeric"
-                       value="${total}" data-thousand
+                       value="${fmt(total)}" data-thousand
                        oninput="updatePayable()">
-                <small id="payableHint" style="display:block;margin-top:6px;color:var(--color-text-muted)">
-                </small>
+                <small id="payableHint" style="display:block;margin-top:6px;color:var(--color-text-muted)"></small>
             </div>
 
             <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px">
@@ -805,54 +789,45 @@
             </div>
         `;
 
-        // فعال‌سازی فرمت روی input جدید
         if (window.formatAllTextNumbers) {
-            const fa = $('finalAmount');
-            if (fa) {
-                fa.value = window.toThousands ? window.toThousands(total) : total;
-            }
+            window.formatAllTextNumbers(contentEl);
         }
     }
 
-    window.applyDiscount = function (total) {
+    window.applyDiscount = function () {
         const type = $('discountType')?.value;
         const wrap = $('discountValueWrap');
         const label = $('discountValueLabel');
         const valueInput = $('discountValue');
-        const finalInput = $('finalAmount');
-        const hint = $('payableHint');
 
-        if (!wrap || !valueInput || !finalInput) return;
+        if (!wrap || !valueInput) return;
 
         if (type === 'none') {
             wrap.style.display = 'none';
-            const v = window.toThousands ? window.toThousands(total) : total;
-            finalInput.value = v;
+            valueInput.value = '0';
             updatePayable();
             return;
         }
 
         wrap.style.display = 'block';
-        if (label) label.textContent = type === 'percent' ? 'درصد تخفیف (%)' : 'مبلغ تخفیف (تومان)';
-        if (valueInput) valueInput.value = '0';
-
+        if (label) {
+            label.textContent = type === 'percent' ? 'درصد تخفیف (%)' : 'مبلغ تخفیف (تومان)';
+        }
+        valueInput.value = '0';
+        valueInput.focus();
         updatePayable();
     };
 
     window.updatePayable = function () {
+        const total = window._payTotal || 0;
+        if (!total) return;
+
         const type = $('discountType')?.value || 'none';
         const rawDiscount = $('discountValue')?.value || '0';
         const discountVal = parseInt(String(rawDiscount).replace(/,/g, '')) || 0;
         const finalInput = $('finalAmount');
         const hint = $('payableHint');
         if (!finalInput) return;
-
-        // محاسبه مجموع اصلی از hint یا از sessionData
-        // باید total را داشته باشیم — از DOM می‌خوانیم
-        const totalStr = $('finalAmount')?.dataset?.total;
-        // بهتر: از paySessionData
-        if (!window._payTotal) return;
-        const total = window._payTotal;
 
         let discount = 0;
         if (type === 'amount') {
@@ -861,11 +836,19 @@
             discount = Math.min(Math.floor(total * discountVal / 100), total);
         }
 
-        // اگر کاربر مبلغ نهایی را دستی تغییر داده، از همان استفاده کن
-        // ولی اگر تخفیف تغییر کرد، بازمحاسبه کن
-        const payable = Math.max(0, total - discount);
+        const currentFinal = parseInt(String(finalInput.value).replace(/,/g, '')) || 0;
+
+        let payable;
+        if (type === 'none') {
+            payable = currentFinal;
+        } else {
+            payable = Math.max(0, total - discount);
+        }
+
         const v = window.toThousands ? window.toThousands(payable) : payable;
-        finalInput.value = v;
+        if (String(finalInput.value) !== String(v)) {
+            finalInput.value = v;
+        }
 
         if (hint) {
             if (discount > 0) {
@@ -880,8 +863,8 @@
         if (!paySessionId) return;
 
         const type = $('discountType')?.value || 'none';
-        const discountValue = $('discountValue')?.value || '0';
-        const finalAmount = $('finalAmount')?.value || '0';
+        const discountValue = String($('discountValue')?.value || '0').replace(/,/g, '');
+        const finalAmount = String($('finalAmount')?.value || '0').replace(/,/g, '');
 
         const result = await post(`/panel/api/session/${paySessionId}/pay/`, {
             discount_type: type,
@@ -904,6 +887,7 @@
             document.body.style.overflow = '';
         }
         paySessionId = null;
+        window._payTotal = null;
     };
 
     /* ------------------------------------------------------------
@@ -950,7 +934,6 @@
        16. اجرای اولیه
        ------------------------------------------------------------ */
     document.addEventListener('DOMContentLoaded', () => {
-        // انتخاب دستگاه → پر کردن قیمت
         const sessDev = $('sessDev');
         const sessPrice = $('sessPrice');
         if (sessDev && sessPrice) {
