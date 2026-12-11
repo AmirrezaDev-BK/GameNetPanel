@@ -1,44 +1,40 @@
-from django.urls import path
+# ============================================================
+# وارد کردن ابزار مسیر‌سازی جنگو
+# ============================================================
+from django.urls import path  # تابع ساخت مسیر
 
-from . import views
+from . import views  # ویوهای همین اپ
 
 # ============================================================
 # مسیرهای پنل مدیریت گیم‌نت
-# تمام درخواست‌های این فایل در urls.py اصلی پروژه زیر مسیر
-# /panel/ قرار می‌گیرند.
+# تمام درخواست‌های این فایل در urls.py اصلی پروژه
+# زیر مسیر /panel/ قرار می‌گیرند.
 # ============================================================
-
 urlpatterns = [
 
     # --------------------------------------------------------
     # صفحه اصلی پنل
     # --------------------------------------------------------
-    # نمایش داشبورد، دستگاه‌ها، نشست‌ها، محصولات و گزارش درآمد
     path(
-        '',
-        views.panel,
-        name='panel_dashboard'
+        '',  # مسیر خالی
+        views.panel,  # ویو پنل
+        name='panel_dashboard'  # نام مسیر
     ),
 
     # --------------------------------------------------------
     # API: مدیریت درآمد
     # --------------------------------------------------------
-    # دریافت مجموع درآمد امروز
-    path(
+    path(  # مجموع درآمد امروز
         'api/today-income/',
         views.api_today_income,
         name='api_today_income'
     ),
-
-    # دریافت تاریخچه درآمد
-    path(
+    path(  # تاریخچه درآمد
         'api/income/history/',
         views.api_income_history,
         name='api_income_history'
     ),
-
-    # صفر کردن درآمد از زمان فعلی به بعد
-    path(
+    path(  # صفر کردن درآمد
         'api/income/reset/',
         views.api_reset_income,
         name='api_reset_income'
@@ -47,8 +43,7 @@ urlpatterns = [
     # --------------------------------------------------------
     # API: وضعیت مجموعه
     # --------------------------------------------------------
-    # باز یا بسته کردن وضعیت مغازه
-    path(
+    path(  # باز/بسته کردن مغازه
         'api/shop/toggle/',
         views.api_toggle_shop,
         name='api_toggle_shop'
@@ -57,129 +52,115 @@ urlpatterns = [
     # --------------------------------------------------------
     # API: دسته‌بندی دستگاه‌ها
     # --------------------------------------------------------
-    # ایجاد دسته‌بندی جدید
-    path(
+    path(  # ایجاد دسته‌بندی
         'api/category/add/',
         views.api_add_category,
         name='api_add_category'
     ),
-
-    # ویرایش دسته‌بندی با شناسه مشخص
-    path(
+    path(  # ویرایش دسته‌بندی
         'api/category/<int:pk>/edit/',
         views.api_edit_category,
         name='api_edit_category'
     ),
-
-    # حذف دسته‌بندی با شناسه مشخص
-    path(
+    path(  # حذف دسته‌بندی
         'api/category/<int:pk>/delete/',
         views.api_delete_category,
         name='api_delete_category'
     ),
 
     # --------------------------------------------------------
-    # API: مدیریت دستگاه‌ها و کنسول‌ها
+    # API: مدیریت دستگاه‌ها
     # --------------------------------------------------------
-    # ایجاد دستگاه جدید
-    # اطلاعاتی مانند نام، قیمت ساعتی، دسته‌بندی و ظرفیت
-    # از طریق POST به ویو ارسال می‌شوند.
-    path(
+    path(  # ایجاد دستگاه
         'api/device/add/',
         views.api_add_device,
         name='api_add_device'
     ),
-
-    # ویرایش دستگاه با شناسه مشخص
-    # فیلدهای قابل ویرایش: نام، قیمت، دسته، ظرفیت، فعال
-    path(
+    path(  # ویرایش دستگاه
         'api/device/<int:pk>/edit/',
         views.api_edit_device,
         name='api_edit_device'
     ),
-
-    # حذف دستگاه
-    path(
+    path(  # حذف دستگاه
         'api/device/<int:pk>/delete/',
         views.api_delete_device,
         name='api_delete_device'
     ),
 
     # --------------------------------------------------------
-    # API: مدیریت محصولات کافه و فروشگاه
+    # API: مدیریت محصولات
     # --------------------------------------------------------
-    # افزودن محصول
-    # نوع محصول می‌تواند cafe یا grocery باشد.
-    path(
+    path(  # افزودن محصول
         'api/product/add/',
         views.api_add_product,
         name='api_add_product'
     ),
-
-    # ویرایش محصول با شناسه مشخص
-    # فیلدهای قابل ویرایش: نام، قیمت، موجودی، نوع، فعال
-    path(
+    path(  # ویرایش محصول
         'api/product/<int:pk>/edit/',
         views.api_edit_product,
         name='api_edit_product'
     ),
-
-    # حذف محصول
-    path(
+    path(  # حذف محصول
         'api/product/<int:pk>/delete/',
         views.api_delete_product,
         name='api_delete_product'
     ),
-
-    # تغییر موجودی محصول
-    # مقدار delta در درخواست POST ارسال می‌شود.
-    path(
+    path(  # تغییر موجودی محصول
         'api/product/<int:pk>/stock/',
         views.api_update_stock,
         name='api_update_stock'
     ),
 
     # --------------------------------------------------------
-    # API: مدیریت نشست‌های بازی
+    # API: مدیریت نشست‌ها
     # --------------------------------------------------------
-    # شروع نشست روی دستگاه
-    # اطلاعات قابل ارسال:
-    # device_id، hourly_price، player_count و planned_hours
-    path(
+    path(  # شروع نشست
         'api/session/start/',
         views.api_session_start,
         name='api_session_start'
     ),
-
-    # پایان نشست
-    path(
+    path(  # پایان نشست
         'api/session/<int:pk>/end/',
         views.api_session_end,
         name='api_session_end'
     ),
 
     # --------------------------------------------------------
+    # API: جزئیات کامل نشست (برای مودال)  ← جدید
+    # --------------------------------------------------------
+    path(
+        'api/session/<int:pk>/detail/',  # مسیر جزئیات
+        views.api_session_detail,  # ویو جدید
+        name='api_session_detail'  # نام مسیر
+    ),
+
+    # --------------------------------------------------------
     # API: سفارش محصولات برای نشست
     # --------------------------------------------------------
-    # افزودن محصول کافه یا فروشگاه به صورت‌حساب نشست
-    path(
+    path(  # افزودن محصول
         'api/session/<int:pk>/add-item/',
         views.api_add_item,
         name='api_add_item'
     ),
-
-    # حذف محصول از صورت‌حساب نشست
-    path(
+    path(  # حذف محصول
         'api/item/<int:pk>/delete/',
         views.api_delete_item,
         name='api_delete_item'
     ),
 
     # --------------------------------------------------------
+    # API: ویرایش تعداد سفارش  ← جدید
+    # --------------------------------------------------------
+    path(
+        'api/item/<int:pk>/quantity/',  # مسیر ویرایش تعداد
+        views.api_update_item_quantity,  # ویو جدید
+        name='api_update_item_quantity'  # نام مسیر
+    ),
+
+    # --------------------------------------------------------
     # API: تسویه حساب
     # --------------------------------------------------------
-    # ثبت پرداخت، محاسبه مبلغ نهایی و ثبت درآمد
-    path(
+    path(  # تسویه (با تخفیف)
         'api/session/<int:pk>/pay/',
         views.api_pay,
         name='api_pay'
@@ -188,8 +169,7 @@ urlpatterns = [
     # --------------------------------------------------------
     # سرویس آفلاین (Service Worker)
     # --------------------------------------------------------
-    # این مسیر فایل sw.js را با Scope اصلی سایت ارائه می‌کند.
-    path(
+    path(  # سرو فایل sw.js
         'service-worker.js',
         views.service_worker,
         name='service_worker'
