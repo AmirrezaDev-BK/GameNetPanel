@@ -307,8 +307,12 @@
 }
 
 @keyframes panelPulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.6; }
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.6;
+    }
 }
 
 .panel-income {
@@ -409,8 +413,14 @@
 }
 
 @keyframes panelFade {
-    from { opacity: 0.5; transform: translateY(6px); }
-    to { opacity: 1; transform: none; }
+    from {
+        opacity: 0.5;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 .panel-section-head {
@@ -730,6 +740,53 @@
     white-space: nowrap;
 }
 
+/* ============================================================
+   11.5. چیدمان دو ستونی نشست‌ها (فعال / آزاد)  ← جدید
+   ============================================================ */
+
+/* ظرف اصلی: دو ستون + خط جداکننده در وسط */
+.panel-sessions-split {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: 24px;
+    align-items: start;
+    margin-top: 20px;
+}
+
+/* خط جداکننده عمودی */
+.panel-sessions-divider {
+    background: var(--border-dark);
+    width: 1px;
+    align-self: stretch;
+    min-height: 200px;
+    border-radius: 1px;
+}
+
+/* هر ستون */
+.panel-sessions-col {
+    min-width: 0;
+}
+
+/* فاصله بین ردیف‌ها در ستون‌ها */
+.panel-sessions-col .panel-session-list {
+    gap: 10px;
+}
+
+/* موبایل و تبلت: یک ستونه با خط افقی */
+@media (max-width: 900px) {
+    .panel-sessions-split {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .panel-sessions-divider {
+        width: 100%;
+        height: 1px;
+        min-height: 1px;
+        margin: 4px 0;
+    }
+}
+
 /* ------------------------------------------------------------
    12. مودال
    ------------------------------------------------------------ */
@@ -764,8 +821,14 @@
 }
 
 @keyframes panelZoom {
-    from { opacity: 0; transform: scale(0.95); }
-    to { opacity: 1; transform: scale(1); }
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 .panel-modal__head {
@@ -835,13 +898,23 @@
    14. ریسپانسیو
    ------------------------------------------------------------ */
 @media (max-width: 1250px) {
-    .panel-device-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .panel-device-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 1050px) {
-    .panel { grid-template-columns: 220px minmax(0, 1fr); }
-    .panel-device-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .panel-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panel {
+        grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .panel-device-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .panel-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 760px) {
@@ -898,35 +971,127 @@
         place-items: center;
     }
 
-    .panel-topbar { gap: 8px; margin-bottom: 16px; }
-    .panel-hero { flex-direction: column; align-items: flex-start; padding: 16px; gap: 14px; }
-    .panel-hero__right { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-    .panel-income { margin-right: auto; }
-    .panel-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .panel-device-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .panel-device { padding: 12px; }
-    .panel-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .panel-session-row { align-items: stretch; }
-    .panel-session-row > div { flex: 1 1 100%; }
-    .panel-modal { padding: 10px; align-items: flex-end; }
-    .panel-modal__box { width: 100%; max-height: 92vh; border-radius: 18px 18px 12px 12px; }
-    .panel-modal__stats { grid-template-columns: 1fr; }
+    .panel-topbar {
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .panel-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 16px;
+        gap: 14px;
+    }
+
+    .panel-hero__right {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .panel-income {
+        margin-right: auto;
+    }
+
+    .panel-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .panel-device-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .panel-device {
+        padding: 12px;
+    }
+
+    .panel-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .panel-session-row {
+        align-items: stretch;
+    }
+
+    .panel-session-row > div {
+        flex: 1 1 100%;
+    }
+
+    .panel-modal {
+        padding: 10px;
+        align-items: flex-end;
+    }
+
+    .panel-modal__box {
+        width: 100%;
+        max-height: 92vh;
+        border-radius: 18px 18px 12px 12px;
+    }
+
+    .panel-modal__stats {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 420px) {
-    .panel-main { padding: 14px 10px calc(24px + env(safe-area-inset-bottom)); }
-    .panel-topbar h1 { font-size: 1.05rem; }
-    .panel-hero { padding: 14px; }
-    .panel-income strong { font-size: 1.2rem; }
-    .panel-stats { gap: 8px; }
-    .panel-stat { padding: 12px; }
-    .panel-stat__icon { width: 30px; height: 30px; font-size: 0.95rem; }
-    .panel-stat strong { font-size: 1.2rem; margin-top: 8px; }
-    .panel-device-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .panel-device { padding: 10px; }
-    .panel-device__name { font-size: 0.82rem; }
-    .panel-form-grid { grid-template-columns: 1fr; }
-    .panel-section-head { align-items: flex-start; }
+    .panel-main {
+        padding: 14px 10px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .panel-topbar h1 {
+        font-size: 1.05rem;
+    }
+
+    .panel-hero {
+        padding: 14px;
+    }
+
+    .panel-income strong {
+        font-size: 1.2rem;
+    }
+
+    .panel-stats {
+        gap: 8px;
+    }
+
+    .panel-stat {
+        padding: 12px;
+    }
+
+    .panel-stat__icon {
+        width: 30px;
+        height: 30px;
+        font-size: 0.95rem;
+    }
+
+    .panel-stat strong {
+        font-size: 1.2rem;
+        margin-top: 8px;
+    }
+
+    .panel-device-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .panel-device {
+        padding: 10px;
+    }
+
+    .panel-device__name {
+        font-size: 0.82rem;
+    }
+
+    .panel-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .panel-section-head {
+        align-items: flex-start;
+    }
 }
 
 /* ------------------------------------------------------------
