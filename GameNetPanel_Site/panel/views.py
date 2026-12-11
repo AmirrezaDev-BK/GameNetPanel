@@ -1,327 +1,165 @@
 # ============================================================
 # وارد کردن کتابخانه‌ها و ابزارهای مورد نیاز جنگو
 # ============================================================
+import os  # برای مسیر فایل Service Worker
+from decimal import Decimal, InvalidOperation  # برای تبدیل عدد اعشاری
 
-import os
-from decimal import Decimal, InvalidOperation
+from django.conf import settings  # تنظیمات پروژه
+from django.contrib import messages  # پیام‌های سیستم
+from django.contrib.auth.decorators import login_required  # الزام لاگین
+from django.db import transaction  # تراکنش دیتابیس
+from django.db.models import Sum  # جمع‌زدن
+from django.http import JsonResponse, HttpResponse, Http404  # پاسخ‌های HTTP
+from django.shortcuts import render, redirect, get_object_or_404  # ابزار ویو
+from django.utils import timezone  # زمان فعلی
+from django.views.decorators.http import require_POST  # فقط POST
 
-from django.conf import settings
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.db import transaction
-from django.db.models import Sum
-from django.http import JsonResponse, HttpResponse, Http404
-from django.shortcuts import render, redirect, get_object_or_404
-from django.utils import timezone
-from django.views.decorators.http import require_POST
-
-from gamenet_info.models import ShopStatus
-from .models import (
-    DeviceCategory,
-    Device,
-    CafeProduct,
-    Session,
-    OrderItem,
-    IncomeRecord,
+from gamenet_info.models import ShopStatus  # مدل وضعیت مغازه
+from .models import (  # مدل‌های همین اپ
+    DeviceCategory,  # مدل دسته‌بندی
+    Device,  # مدل دستگاه
+    CafeProduct,  # مدل محصول
+    Session,  # مدل نشست
+    OrderItem,  # مدل سفارش
+    IncomeRecord,  # مدل درآمد
 )
 
 
 # ============================================================
 # توابع کمکی عمومی
-# این توابع برای جلوگیری از تکرار کد در APIها نوشته شده‌اند.
 # ============================================================
 
-def get_my_gamenet(request):
-    """
-    گیم‌نت متعلق به کاربر واردشده را پیدا می‌کند.
-
-    اگر کاربر هنوز گیم‌نتی ثبت نکرده باشد،
-    به جای ایجاد خطا مقدار None برمی‌گرداند.
-
-    از hasattr استفاده می‌کنیم تا:
-        - اگر کاربر لاگین نکرده باشد، خطا نده
-        - اگر گیم‌نت وجود نداشته باشد، DoesNotExist نده
-    """
-
-    # بررسی لاگین بودن کاربر
-    if not request.user.is_authenticated:
-        return None
-
-    # بررسی وجود رابطه یک‌به‌یک بین کاربر و گیم‌نت
-    if hasattr(request.user, 'gamenet'):
-        return request.user.gamenet
-
-    return None
+def get_my_gamenet(request):  # گیم‌نت کاربر جاری
+    if not request.user.is_authenticated:  # اگر لاگین نیست
+        return None  # هیچ
+    if hasattr(request.user, 'gamenet'):  # اگر گیم‌نت دارد
+        return request.user.gamenet  # برگردان
+    return None  # وگرنه هیچ
 
 
-def api_error(message, status=400):
-    """
-    ساخت پاسخ خطای یکسان برای APIها.
-
-    message:
-        متن خطا
-
-    status:
-        کد وضعیت HTTP
-    """
-
-    return JsonResponse(
-        {
-            'ok': False,
-            'error': message,
-        },
-        status=status
+def api_error(message, status=400):  # پاسخ خطای API
+    return JsonResponse(  # ساخت JSON
+        {'ok': False, 'error': message},  # بدنه خطا
+        status=status  # کد وضعیت
     )
 
 
-def get_income_total(gamenet, shop_status):
-    """
-    محاسبه مجموع درآمد از زمان آخرین ریست.
-
-    اگر درآمد قبلاً ریست شده باشد،
-    فقط پرداخت‌های بعد از زمان ریست محاسبه می‌شوند.
-
-    در غیر این صورت درآمد امروز محاسبه می‌شود.
-    """
-
-    records = IncomeRecord.objects.filter(gamenet=gamenet)
-
-    if shop_status.income_reset_at:
-        records = records.filter(
+def get_income_total(gamenet, shop_status):  # مجموع درآمد
+    records = IncomeRecord.objects.filter(gamenet=gamenet)  # رکوردهای گیم‌نت
+    if shop_status.income_reset_at:  # اگر ریست شده
+        records = records.filter(  # فقط بعد از ریست
             paid_at__gte=shop_status.income_reset_at
         )
-    else:
-        records = records.filter(
+    else:  # اگر ریست نشده
+        records = records.filter(  # فقط امروز
             paid_at__date=timezone.localdate()
         )
-
-    return records.aggregate(
+    return records.aggregate(  # جمع مبلغ
         total=Sum('amount')
-    )['total'] or 0
+    )['total'] or 0  # اگر خالی بود صفر
 
 
-def parse_positive_int(value, default=0):
-    """
-    تبدیل مقدار دریافتی از درخواست به عدد صحیح غیرمنفی.
-
-    اگر مقدار نامعتبر باشد یا عدد منفی باشد،
-    خطای ValueError ایجاد می‌شود.
-    """
-
-    try:
-        result = int(value if value not in (None, '') else default)
-
-    except (TypeError, ValueError):
-        raise ValueError('مقدار واردشده باید عدد صحیح باشد.')
-
-    if result < 0:
-        raise ValueError('مقدار نمی‌تواند منفی باشد.')
-
-    return result
+def parse_positive_int(value, default=0):  # تبدیل به عدد صحیح غیرمنفی
+    try:  # تلاش
+        result = int(value if value not in (None, '') else default)  # تبدیل
+    except (TypeError, ValueError):  # اگر خطا
+        raise ValueError('مقدار واردشده باید عدد صحیح باشد.')  # خطا
+    if result < 0:  # اگر منفی بود
+        raise ValueError('مقدار نمی‌تواند منفی باشد.')  # خطا
+    return result  # برگردان
 
 
-def parse_positive_decimal(value):
-    """
-    تبدیل مدت رزرو به عدد اعشاری مثبت.
-
-    برای مثال:
-        1
-        1.5
-        2.25
-
-    مقدار خالی به معنی رزرو بدون محدودیت زمانی است.
-    """
-
-    if value in (None, ''):
-        return None
-
-    try:
-        result = Decimal(str(value))
-
-    except (InvalidOperation, TypeError, ValueError):
-        raise ValueError('مدت رزرو معتبر نیست.')
-
-    if not result.is_finite() or result <= 0:
-        raise ValueError('مدت رزرو باید بیشتر از صفر باشد.')
-
-    return result
+def parse_positive_decimal(value):  # تبدیل به عدد اعشاری مثبت
+    if value in (None, ''):  # اگر خالی بود
+        return None  # هیچ
+    try:  # تلاش
+        result = Decimal(str(value))  # تبدیل
+    except (InvalidOperation, TypeError, ValueError):  # اگر خطا
+        raise ValueError('مدت رزرو معتبر نیست.')  # خطا
+    if not result.is_finite() or result <= 0:  # اگر صفر یا نامعتبر
+        raise ValueError('مدت رزرو باید بیشتر از صفر باشد.')  # خطا
+    return result  # برگردان
 
 
 # ============================================================
-# ویوی اصلی پنل مدیریت گیم‌نت
+# ویوی اصلی پنل
 # ============================================================
-
-@login_required
-def panel(request):
-    """
-    اطلاعات اصلی مورد نیاز صفحه panel.html را آماده می‌کند.
-
-    اطلاعاتی مانند:
-        - دستگاه‌ها
-        - دستگاه‌های آزاد و مشغول
-        - دسته‌بندی‌ها
-        - محصولات
-        - نشست‌های فعال و تمام‌شده
-        - درآمد
-        - تاریخچه پرداخت‌ها
-    """
-
-    # دریافت گیم‌نت متعلق به کاربر
-    gamenet = get_my_gamenet(request)
-
-    # اگر کاربر گیم‌نت نداشته باشد، به صفحه ثبت گیم‌نت منتقل می‌شود.
-    if gamenet is None:
-        messages.info(
-            request,
-            'لطفاً اول گیم‌نت خود را ثبت کنید.'
-        )
-        return redirect('register_gamenet')
-
-    # دریافت یا ایجاد وضعیت مغازه
-    shop_status, _ = ShopStatus.objects.get_or_create(
-        gamenet=gamenet
-    )
-
-    # شناسایی دستگاه‌هایی که نشست فعال دارند
-    busy_device_ids = gamenet.sessions.filter(
+@login_required  # نیاز به لاگین
+def panel(request):  # ویو پنل
+    gamenet = get_my_gamenet(request)  # گیم‌نت کاربر
+    if gamenet is None:  # اگر ندارد
+        messages.info(request, 'لطفاً اول گیم‌نت خود را ثبت کنید.')  # پیام
+        return redirect('register_gamenet')  # به ثبت‌نام
+    shop_status, _ = ShopStatus.objects.get_or_create(gamenet=gamenet)  # وضعیت مغازه
+    busy_device_ids = gamenet.sessions.filter(  # دستگاه‌های مشغول
         ended_at__isnull=True
-    ).values_list(
-        'device_id',
-        flat=True
-    )
-
-    # دستگاه‌های مشغول
-    busy_devices = gamenet.devices.filter(
+    ).values_list('device_id', flat=True)
+    busy_devices = gamenet.devices.filter(  # کوئری دستگاه‌های مشغول
         id__in=busy_device_ids
     ).select_related('category')
-
-    # دستگاه‌های آزاد و فعال
-    free_devices = gamenet.devices.filter(
+    free_devices = gamenet.devices.filter(  # دستگاه‌های آزاد
         is_active=True
     ).exclude(
         id__in=busy_device_ids
     ).select_related('category')
-
-    # محاسبه مجموع درآمد از آخرین ریست یا ابتدای امروز
-    today_income = get_income_total(
-        gamenet,
-        shop_status
-    )
-
-    # دریافت ۲۰ پرداخت آخر
-    income_history = IncomeRecord.objects.filter(
+    today_income = get_income_total(gamenet, shop_status)  # درآمد امروز
+    income_history = IncomeRecord.objects.filter(  # تاریخچه درآمد
         gamenet=gamenet
     ).select_related(
-        'session',
-        'session__device'
+        'session', 'session__device'
     )[:20]
-
-    # ارسال اطلاعات به قالب اصلی پنل
-    return render(
-        request,
-        'panel.html',
-        {
-            'gamenet': gamenet,
-            'shop_status': shop_status,
-
-            # دسته‌بندی‌های دستگاه‌ها
-            'categories': gamenet.categories.all(),
-
-            # تمام دستگاه‌ها
-            'devices': gamenet.devices.select_related('category'),
-
-            # دستگاه‌های آزاد و مشغول
-            'free_devices': free_devices,
-            'busy_devices': busy_devices,
-
-            # محصولات کافه و فروشگاه
-            'products': gamenet.products.all(),
-
-            # نشست‌های فعال
-            'active_sessions': gamenet.sessions.filter(
-                ended_at__isnull=True
-            ).select_related('device'),
-
-            # نشست‌های پایان‌یافته
-            'finished_sessions': gamenet.sessions.filter(
-                ended_at__isnull=False
-            ).select_related('device')[:20],
-
-            # درآمد
-            'today_income': today_income,
-            'income_history': income_history,
-        }
-    )
-
-
-# ============================================================
-# API: دریافت درآمد امروز
-# ============================================================
-
-@login_required
-def api_today_income(request):
-    """
-    مجموع درآمد امروز یا درآمد بعد از آخرین ریست را برمی‌گرداند.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    shop_status, _ = ShopStatus.objects.get_or_create(
-        gamenet=gamenet
-    )
-
-    total = get_income_total(
-        gamenet,
-        shop_status
-    )
-
-    return JsonResponse({
-        'ok': True,
-        'today_income': total,
+    return render(request, 'panel.html', {  # رندر قالب
+        'gamenet': gamenet,  # گیم‌نت
+        'shop_status': shop_status,  # وضعیت مغازه
+        'categories': gamenet.categories.all(),  # دسته‌بندی‌ها
+        'devices': gamenet.devices.select_related('category'),  # دستگاه‌ها
+        'free_devices': free_devices,  # دستگاه‌های آزاد
+        'busy_devices': busy_devices,  # دستگاه‌های مشغول
+        'products': gamenet.products.all(),  # محصولات
+        'active_sessions': gamenet.sessions.filter(  # نشست‌های فعال
+            ended_at__isnull=True
+        ).select_related('device'),
+        'finished_sessions': gamenet.sessions.filter(  # نشست‌های پایان‌یافته
+            ended_at__isnull=False
+        ).select_related('device')[:20],
+        'today_income': today_income,  # درآمد امروز
+        'income_history': income_history,  # تاریخچه درآمد
     })
 
 
 # ============================================================
-# API: باز و بسته کردن مغازه
+# API: درآمد امروز
 # ============================================================
+@login_required  # نیاز به لاگین
+def api_today_income(request):  # ویو درآمد امروز
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    shop_status, _ = ShopStatus.objects.get_or_create(gamenet=gamenet)  # وضعیت
+    total = get_income_total(gamenet, shop_status)  # محاسبه
+    return JsonResponse({'ok': True, 'today_income': total})  # پاسخ
 
-@login_required
-@require_POST
-def api_toggle_shop(request):
-    """
-    وضعیت باز یا بسته بودن مغازه را تغییر می‌دهد.
 
-    اگر مغازه باز شود، زمان باز شدن نیز ذخیره می‌شود.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    shop_status, _ = ShopStatus.objects.get_or_create(
-        gamenet=gamenet
-    )
-
-    # تغییر وضعیت مغازه
-    shop_status.is_open = not shop_status.is_open
-
-    # اگر مغازه باز شده باشد، زمان باز شدن ثبت می‌شود.
-    if shop_status.is_open:
-        shop_status.opened_at = timezone.now()
-
-    shop_status.save()
-
-    return JsonResponse({
+# ============================================================
+# API: باز/بسته کردن مغازه
+# ============================================================
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_toggle_shop(request):  # ویو تغییر وضعیت
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    shop_status, _ = ShopStatus.objects.get_or_create(gamenet=gamenet)  # وضعیت
+    shop_status.is_open = not shop_status.is_open  # تغییر وضعیت
+    if shop_status.is_open:  # اگر باز شد
+        shop_status.opened_at = timezone.now()  # زمان ثبت
+    shop_status.save()  # ذخیره
+    return JsonResponse({  # پاسخ
         'ok': True,
         'is_open': shop_status.is_open,
         'opened_at': (
             shop_status.opened_at.strftime('%H:%M')
-            if shop_status.opened_at
-            else ''
+            if shop_status.opened_at else ''
         ),
     })
 
@@ -329,58 +167,30 @@ def api_toggle_shop(request):
 # ============================================================
 # API: ریست درآمد
 # ============================================================
-
-@login_required
-@require_POST
-def api_reset_income(request):
-    """
-    زمان ریست درآمد را ذخیره می‌کند.
-
-    رکوردهای قبلی حذف نمی‌شوند؛
-    فقط در محاسبه درآمد جاری لحاظ نخواهند شد.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    shop_status, _ = ShopStatus.objects.get_or_create(
-        gamenet=gamenet
-    )
-
-    shop_status.income_reset_at = timezone.now()
-    shop_status.save()
-
-    return JsonResponse({
-        'ok': True,
-        'today_income': 0,
-    })
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_reset_income(request):  # ویو ریست
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    shop_status, _ = ShopStatus.objects.get_or_create(gamenet=gamenet)  # وضعیت
+    shop_status.income_reset_at = timezone.now()  # زمان ریست
+    shop_status.save()  # ذخیره
+    return JsonResponse({'ok': True, 'today_income': 0})  # پاسخ
 
 
 # ============================================================
-# API: دریافت تاریخچه درآمد
+# API: تاریخچه درآمد
 # ============================================================
-
-@login_required
-def api_income_history(request):
-    """
-    حداکثر ۱۰۰ رکورد آخر درآمد را به صورت JSON برمی‌گرداند.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    records = IncomeRecord.objects.filter(
+@login_required  # نیاز به لاگین
+def api_income_history(request):  # ویو تاریخچه
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    records = IncomeRecord.objects.filter(  # رکوردها
         gamenet=gamenet
-    ).select_related(
-        'session',
-        'session__device'
-    )[:100]
-
-    data = [
+    ).select_related('session', 'session__device')[:100]
+    data = [  # ساخت لیست
         {
             'amount': record.amount,
             'device_cost': record.device_cost,
@@ -388,405 +198,245 @@ def api_income_history(request):
             'paid_at': record.paid_at.strftime('%Y/%m/%d %H:%M'),
             'description': record.description,
         }
-        for record in records
+        for record in records  # برای هر رکورد
     ]
-
-    return JsonResponse({
-        'ok': True,
-        'records': data,
-    })
+    return JsonResponse({'ok': True, 'records': data})  # پاسخ
 
 
 # ============================================================
-# API: ایجاد دسته‌بندی دستگاه
+# API: افزودن دسته‌بندی
 # ============================================================
-
-@login_required
-@require_POST
-def api_add_category(request):
-    """
-    یک دسته‌بندی جدید برای گیم‌نت کاربر ایجاد می‌کند.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    name = request.POST.get('name', '').strip()
-
-    # بررسی خالی نبودن نام
-    if not name:
-        return api_error('نام دسته‌بندی الزامی است.')
-
-    # جلوگیری از ثبت نام تکراری در یک گیم‌نت
-    if gamenet.categories.filter(name=name).exists():
-        return api_error('این دسته‌بندی قبلاً وجود دارد.')
-
-    category = DeviceCategory.objects.create(
-        gamenet=gamenet,
-        name=name
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_add_category(request):  # ویو افزودن دسته
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    name = request.POST.get('name', '').strip()  # نام دسته
+    if not name:  # اگر خالی
+        return api_error('نام دسته‌بندی الزامی است.')  # خطا
+    if gamenet.categories.filter(name=name).exists():  # اگر تکراری
+        return api_error('این دسته‌بندی قبلاً وجود دارد.')  # خطا
+    category = DeviceCategory.objects.create(  # ساخت
+        gamenet=gamenet, name=name
     )
-
-    return JsonResponse({
-        'ok': True,
-        'id': category.pk,
-        'name': category.name,
+    return JsonResponse({  # پاسخ
+        'ok': True, 'id': category.pk, 'name': category.name
     })
 
 
 # ============================================================
-# API: حذف دسته‌بندی دستگاه
+# API: حذف دسته‌بندی
 # ============================================================
-
-@login_required
-@require_POST
-def api_delete_category(request, pk):
-    """
-    دسته‌بندی انتخاب‌شده را حذف می‌کند.
-
-    چون ارتباط دسته‌بندی با دستگاه‌ها SET_NULL است،
-    دستگاه‌های مربوطه حذف نمی‌شوند و فقط دسته‌بندی آن‌ها خالی می‌شود.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    category = get_object_or_404(
-        DeviceCategory,
-        pk=pk,
-        gamenet=gamenet
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_delete_category(request, pk):  # ویو حذف دسته
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    category = get_object_or_404(  # دریافت یا ۴۰۴
+        DeviceCategory, pk=pk, gamenet=gamenet
     )
-
-    category.delete()
-
-    return JsonResponse({
-        'ok': True,
-    })
+    category.delete()  # حذف
+    return JsonResponse({'ok': True})  # پاسخ
 
 
 # ============================================================
-# API: ویرایش دسته‌بندی دستگاه
+# API: ویرایش دسته‌بندی
 # ============================================================
-
-@login_required
-@require_POST
-def api_edit_category(request, pk):
-    """
-    نام دسته‌بندی انتخاب‌شده را ویرایش می‌کند.
-
-    فقط نام قابل تغییر است.
-    نام جدید باید در همان گیم‌نت یکتا باشد.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    category = get_object_or_404(
-        DeviceCategory,
-        pk=pk,
-        gamenet=gamenet
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_edit_category(request, pk):  # ویو ویرایش دسته
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    category = get_object_or_404(  # دریافت
+        DeviceCategory, pk=pk, gamenet=gamenet
     )
-
-    name = request.POST.get('name', '').strip()
-
-    if not name:
-        return api_error('نام دسته‌بندی الزامی است.')
-
-    # جلوگیری از نام تکراری (به‌جز خودِ همین دسته‌بندی)
-    if gamenet.categories.filter(name=name).exclude(pk=category.pk).exists():
-        return api_error('دسته‌بندی دیگری با این نام وجود دارد.')
-
-    category.name = name
-    category.save()
-
-    return JsonResponse({
-        'ok': True,
-        'id': category.pk,
-        'name': category.name,
+    name = request.POST.get('name', '').strip()  # نام جدید
+    if not name:  # اگر خالی
+        return api_error('نام دسته‌بندی الزامی است.')  # خطا
+    if gamenet.categories.filter(name=name).exclude(pk=category.pk).exists():  # تکراری
+        return api_error('دسته‌بندی دیگری با این نام وجود دارد.')  # خطا
+    category.name = name  # تغییر نام
+    category.save()  # ذخیره
+    return JsonResponse({  # پاسخ
+        'ok': True, 'id': category.pk, 'name': category.name
     })
 
 
 # ============================================================
-# API: ایجاد دستگاه یا کنسول جدید
+# API: افزودن دستگاه جدید (با ساعت و دقیقه پایه)
 # ============================================================
-
-@login_required
-@require_POST
-def api_add_device(request):
-    """
-    دستگاه جدیدی برای گیم‌نت ثبت می‌کند.
-
-    اطلاعات قابل دریافت:
-        name          : نام دستگاه
-        hourly_price  : قیمت هر ساعت
-        category_id   : شناسه دسته‌بندی
-        seat_count    : ظرفیت نفرات
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    name = request.POST.get('name', '').strip()
-
-    # بررسی اطلاعات عددی
-    try:
-        price = parse_positive_int(
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_add_device(request):  # ویو افزودن دستگاه
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    name = request.POST.get('name', '').strip()  # نام دستگاه
+    try:  # تلاش تبدیل اعداد
+        price = parse_positive_int(  # قیمت
             request.POST.get('hourly_price', 0)
         )
-
-        seat_count = parse_positive_int(
+        seat_count = parse_positive_int(  # ظرفیت
             request.POST.get('seat_count', 1),
             default=1
         )
-
-    except ValueError as error:
-        return api_error(str(error))
-
-    category_id = request.POST.get('category_id') or None
-
-    # بررسی نام دستگاه
-    if not name:
-        return api_error('نام دستگاه الزامی است.')
-
-    # ظرفیت دستگاه باید حداقل یک نفر باشد.
-    if seat_count < 1:
-        return api_error('ظرفیت دستگاه باید حداقل یک نفر باشد.')
-
-    # جلوگیری از ثبت دستگاه تکراری
-    if gamenet.devices.filter(name=name).exists():
-        return api_error('این دستگاه قبلاً ثبت شده است.')
-
-    # بررسی تعلق دسته‌بندی به گیم‌نت جاری
-    category = None
-
-    if category_id:
-        category = get_object_or_404(
-            DeviceCategory,
-            pk=category_id,
-            gamenet=gamenet
+        base_hours = parse_positive_int(  # ساعت پایه (جدید)
+            request.POST.get('price_base_hours', 1),
+            default=1
         )
-
-    # ایجاد دستگاه
-    device = Device.objects.create(
+        base_minutes = parse_positive_int(  # دقیقه پایه (جدید)
+            request.POST.get('price_base_minutes', 0),
+            default=0
+        )
+    except ValueError as error:  # اگر خطا
+        return api_error(str(error))  # خطا
+    category_id = request.POST.get('category_id') or None  # شناسه دسته
+    if not name:  # اگر نام خالی
+        return api_error('نام دستگاه الزامی است.')  # خطا
+    if seat_count < 1:  # اگر ظرفیت نامعتبر
+        return api_error('ظرفیت دستگاه باید حداقل یک نفر باشد.')  # خطا
+    if base_minutes > 59:  # اگر دقیقه بیش از ۵۹
+        return api_error('دقیقه پایه باید بین ۰ تا ۵۹ باشد.')  # خطا
+    if base_hours * 60 + base_minutes <= 0:  # اگر مدت پایه صفر
+        return api_error('مدت پایه (ساعت + دقیقه) باید بیشتر از صفر باشد.')  # خطا
+    if gamenet.devices.filter(name=name).exists():  # اگر تکراری
+        return api_error('این دستگاه قبلاً ثبت شده است.')  # خطا
+    category = None  # دسته پیش‌فرض
+    if category_id:  # اگر دسته انتخاب شده
+        category = get_object_or_404(  # دریافت
+            DeviceCategory, pk=category_id, gamenet=gamenet
+        )
+    device = Device.objects.create(  # ساخت دستگاه
         gamenet=gamenet,
         name=name,
         hourly_price=price,
         category=category,
         seat_count=seat_count,
+        price_base_hours=base_hours,  # فیلد جدید
+        price_base_minutes=base_minutes,  # فیلد جدید
     )
-
-    return JsonResponse({
+    return JsonResponse({  # پاسخ
         'ok': True,
         'id': device.pk,
         'name': device.name,
         'hourly_price': device.hourly_price,
+        'price_base_hours': device.price_base_hours,
+        'price_base_minutes': device.price_base_minutes,
         'seat_count': device.seat_count,
-        'category': (
-            device.category.name
-            if device.category
-            else '—'
-        ),
+        'category': device.category.name if device.category else '—',
     })
 
 
 # ============================================================
 # API: حذف دستگاه
 # ============================================================
-
-@login_required
-@require_POST
-def api_delete_device(request, pk):
-    """
-    دستگاه انتخاب‌شده را حذف می‌کند.
-
-    دستگاه فقط متعلق به گیم‌نت کاربر جاری قابل حذف است.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    device = get_object_or_404(
-        Device,
-        pk=pk,
-        gamenet=gamenet
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_delete_device(request, pk):  # ویو حذف
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    device = get_object_or_404(  # دریافت
+        Device, pk=pk, gamenet=gamenet
     )
-
-    # جلوگیری از حذف دستگاه دارای نشست فعال
-    if device.sessions.filter(ended_at__isnull=True).exists():
-        return api_error(
-            'ابتدا نشست فعال این دستگاه را پایان دهید.'
-        )
-
-    device.delete()
-
-    return JsonResponse({
-        'ok': True,
-    })
+    if device.sessions.filter(ended_at__isnull=True).exists():  # اگر نشست فعال دارد
+        return api_error('ابتدا نشست فعال این دستگاه را پایان دهید.')  # خطا
+    device.delete()  # حذف
+    return JsonResponse({'ok': True})  # پاسخ
 
 
 # ============================================================
-# API: ویرایش دستگاه
+# API: ویرایش دستگاه (با ساعت و دقیقه پایه)
 # ============================================================
-
-@login_required
-@require_POST
-def api_edit_device(request, pk):
-    """
-    دستگاه انتخاب‌شده را ویرایش می‌کند.
-
-    فیلدهای قابل ویرایش:
-        name          : نام دستگاه
-        hourly_price  : قیمت هر ساعت
-        category_id   : شناسه دسته‌بندی (یا خالی برای بدون دسته)
-        seat_count    : ظرفیت نفرات
-        is_active     : فعال یا غیرفعال بودن
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    device = get_object_or_404(
-        Device,
-        pk=pk,
-        gamenet=gamenet
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_edit_device(request, pk):  # ویو ویرایش
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    device = get_object_or_404(  # دریافت
+        Device, pk=pk, gamenet=gamenet
     )
-
-    # ----- خواندن فیلدها -----
-    name = request.POST.get('name', '').strip()
-
-    if not name:
-        return api_error('نام دستگاه الزامی است.')
-
-    # بررسی نام تکراری (به‌جز خودِ همین دستگاه)
-    if gamenet.devices.filter(name=name).exclude(pk=device.pk).exists():
-        return api_error('دستگاه دیگری با این نام وجود دارد.')
-
-    try:
-        price = parse_positive_int(
+    name = request.POST.get('name', '').strip()  # نام جدید
+    if not name:  # اگر خالی
+        return api_error('نام دستگاه الزامی است.')  # خطا
+    if gamenet.devices.filter(name=name).exclude(pk=device.pk).exists():  # تکراری
+        return api_error('دستگاه دیگری با این نام وجود دارد.')  # خطا
+    try:  # تلاش تبدیل
+        price = parse_positive_int(  # قیمت
             request.POST.get('hourly_price', device.hourly_price)
         )
-
-        seat_count = parse_positive_int(
+        seat_count = parse_positive_int(  # ظرفیت
             request.POST.get('seat_count', device.seat_count),
             default=1
         )
-
-    except ValueError as error:
-        return api_error(str(error))
-
-    if seat_count < 1:
-        return api_error('ظرفیت دستگاه باید حداقل یک نفر باشد.')
-
-    # ----- دسته‌بندی -----
-    category_id = request.POST.get('category_id') or None
-    category = None
-
-    if category_id:
-        category = get_object_or_404(
-            DeviceCategory,
-            pk=category_id,
-            gamenet=gamenet
+        base_hours = parse_positive_int(  # ساعت پایه (جدید)
+            request.POST.get('price_base_hours', device.price_base_hours),
+            default=1
         )
-
-    # ----- وضعیت فعال -----
-    is_active = request.POST.get('is_active', '1') in ('1', 'true', 'on')
-
-    # ----- ذخیره تغییرات -----
-    device.name = name
-    device.hourly_price = price
-    device.seat_count = seat_count
-    device.category = category
-    device.is_active = is_active
-    device.save()
-
-    return JsonResponse({
-        'ok': True,
-        'id': device.pk,
-        'name': device.name,
-    })
+        base_minutes = parse_positive_int(  # دقیقه پایه (جدید)
+            request.POST.get('price_base_minutes', device.price_base_minutes),
+            default=0
+        )
+    except ValueError as error:  # اگر خطا
+        return api_error(str(error))  # خطا
+    if seat_count < 1:  # اگر ظرفیت نامعتبر
+        return api_error('ظرفیت دستگاه باید حداقل یک نفر باشد.')  # خطا
+    if base_minutes > 59:  # اگر دقیقه بیش از ۵۹
+        return api_error('دقیقه پایه باید بین ۰ تا ۵۹ باشد.')  # خطا
+    if base_hours * 60 + base_minutes <= 0:  # اگر مدت پایه صفر
+        return api_error('مدت پایه (ساعت + دقیقه) باید بیشتر از صفر باشد.')  # خطا
+    category_id = request.POST.get('category_id') or None  # شناسه دسته
+    category = None  # دسته پیش‌فرض
+    if category_id:  # اگر انتخاب شده
+        category = get_object_or_404(  # دریافت
+            DeviceCategory, pk=category_id, gamenet=gamenet
+        )
+    is_active = request.POST.get('is_active', '1') in ('1', 'true', 'on')  # فعال
+    device.name = name  # تغییر نام
+    device.hourly_price = price  # تغییر قیمت
+    device.seat_count = seat_count  # تغییر ظرفیت
+    device.price_base_hours = base_hours  # فیلد جدید
+    device.price_base_minutes = base_minutes  # فیلد جدید
+    device.category = category  # تغییر دسته
+    device.is_active = is_active  # تغییر وضعیت
+    device.save()  # ذخیره
+    return JsonResponse({'ok': True, 'id': device.pk, 'name': device.name})  # پاسخ
 
 
 # ============================================================
-# API: افزودن محصول کافه یا فروشگاه
+# API: افزودن محصول
 # ============================================================
-
-@login_required
-@require_POST
-def api_add_product(request):
-    """
-    محصول جدیدی به فهرست محصولات گیم‌نت اضافه می‌کند.
-
-    اطلاعات قابل دریافت:
-        name         : نام محصول
-        price        : قیمت
-        stock        : موجودی
-        product_type : نوع محصول (cafe یا grocery)
-
-    اگر نوع محصول ارسال نشود، به صورت پیش‌فرض کافه در نظر گرفته می‌شود.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    name = request.POST.get('name', '').strip()
-
-    # بررسی قیمت و موجودی
-    try:
-        price = parse_positive_int(
-            request.POST.get('price', 0)
-        )
-
-        stock = parse_positive_int(
-            request.POST.get('stock', 0)
-        )
-
-    except ValueError as error:
-        return api_error(str(error))
-
-    # دریافت نوع محصول
-    product_type = request.POST.get(
-        'product_type',
-        CafeProduct.ProductType.CAFE
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_add_product(request):  # ویو افزودن محصول
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    name = request.POST.get('name', '').strip()  # نام محصول
+    try:  # تلاش تبدیل
+        price = parse_positive_int(request.POST.get('price', 0))  # قیمت
+        stock = parse_positive_int(request.POST.get('stock', 0))  # موجودی
+    except ValueError as error:  # اگر خطا
+        return api_error(str(error))  # خطا
+    product_type = request.POST.get(  # نوع محصول
+        'product_type', CafeProduct.ProductType.CAFE
     )
-
-    # فقط دو نوع تعریف‌شده در مدل پذیرفته می‌شوند.
-    valid_types = [
-        choice[0]
-        for choice in CafeProduct.ProductType.choices
-    ]
-
-    if product_type not in valid_types:
-        return api_error('نوع محصول معتبر نیست.')
-
-    if not name:
-        return api_error('نام محصول الزامی است.')
-
-    # محدودیت نام تکراری مطابق ساختار فعلی مدل
-    if gamenet.products.filter(name=name).exists():
-        return api_error('این محصول قبلاً ثبت شده است.')
-
-    product = CafeProduct.objects.create(
-        gamenet=gamenet,
-        name=name,
-        price=price,
-        stock=stock,
-        product_type=product_type,
+    valid_types = [c[0] for c in CafeProduct.ProductType.choices]  # انواع معتبر
+    if product_type not in valid_types:  # اگر نامعتبر
+        return api_error('نوع محصول معتبر نیست.')  # خطا
+    if not name:  # اگر نام خالی
+        return api_error('نام محصول الزامی است.')  # خطا
+    if gamenet.products.filter(name=name).exists():  # اگر تکراری
+        return api_error('این محصول قبلاً ثبت شده است.')  # خطا
+    product = CafeProduct.objects.create(  # ساخت
+        gamenet=gamenet, name=name, price=price,
+        stock=stock, product_type=product_type,
     )
-
-    return JsonResponse({
+    return JsonResponse({  # پاسخ
         'ok': True,
         'id': product.pk,
         'name': product.name,
@@ -799,247 +449,114 @@ def api_add_product(request):
 # ============================================================
 # API: حذف محصول
 # ============================================================
-
-@login_required
-@require_POST
-def api_delete_product(request, pk):
-    """
-    محصول انتخاب‌شده را حذف می‌کند.
-
-    سفارش‌های قبلی به دلیل SET_NULL شدن ارتباط محصول
-    همچنان باقی می‌مانند و نام ذخیره‌شده محصول حفظ می‌شود.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    product = get_object_or_404(
-        CafeProduct,
-        pk=pk,
-        gamenet=gamenet
-    )
-
-    product.delete()
-
-    return JsonResponse({
-        'ok': True,
-    })
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_delete_product(request, pk):  # ویو حذف
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    product = get_object_or_404(CafeProduct, pk=pk, gamenet=gamenet)  # دریافت
+    product.delete()  # حذف
+    return JsonResponse({'ok': True})  # پاسخ
 
 
 # ============================================================
 # API: ویرایش محصول
 # ============================================================
-
-@login_required
-@require_POST
-def api_edit_product(request, pk):
-    """
-    محصول انتخاب‌شده را ویرایش می‌کند.
-
-    فیلدهای قابل ویرایش:
-        name         : نام محصول
-        price        : قیمت
-        stock        : موجودی
-        product_type : نوع محصول (cafe یا grocery)
-        is_active    : فعال یا غیرفعال بودن
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    product = get_object_or_404(
-        CafeProduct,
-        pk=pk,
-        gamenet=gamenet
-    )
-
-    name = request.POST.get('name', '').strip()
-
-    if not name:
-        return api_error('نام محصول الزامی است.')
-
-    # بررسی نام تکراری (به‌جز خودِ همین محصول)
-    if gamenet.products.filter(name=name).exclude(pk=product.pk).exists():
-        return api_error('محصول دیگری با این نام وجود دارد.')
-
-    try:
-        price = parse_positive_int(
-            request.POST.get('price', product.price)
-        )
-
-        stock = parse_positive_int(
-            request.POST.get('stock', product.stock)
-        )
-
-    except ValueError as error:
-        return api_error(str(error))
-
-    # ----- نوع محصول -----
-    product_type = request.POST.get('product_type', product.product_type)
-    valid_types = [c[0] for c in CafeProduct.ProductType.choices]
-
-    if product_type not in valid_types:
-        return api_error('نوع محصول معتبر نیست.')
-
-    # ----- وضعیت فعال -----
-    is_active = request.POST.get('is_active', '1') in ('1', 'true', 'on')
-
-    # ----- ذخیره تغییرات -----
-    product.name = name
-    product.price = price
-    product.stock = stock
-    product.product_type = product_type
-    product.is_active = is_active
-    product.save()
-
-    return JsonResponse({
-        'ok': True,
-        'id': product.pk,
-        'name': product.name,
-    })
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_edit_product(request, pk):  # ویو ویرایش
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    product = get_object_or_404(CafeProduct, pk=pk, gamenet=gamenet)  # دریافت
+    name = request.POST.get('name', '').strip()  # نام جدید
+    if not name:  # اگر خالی
+        return api_error('نام محصول الزامی است.')  # خطا
+    if gamenet.products.filter(name=name).exclude(pk=product.pk).exists():  # تکراری
+        return api_error('محصول دیگری با این نام وجود دارد.')  # خطا
+    try:  # تلاش تبدیل
+        price = parse_positive_int(request.POST.get('price', product.price))  # قیمت
+        stock = parse_positive_int(request.POST.get('stock', product.stock))  # موجودی
+    except ValueError as error:  # اگر خطا
+        return api_error(str(error))  # خطا
+    product_type = request.POST.get('product_type', product.product_type)  # نوع
+    valid_types = [c[0] for c in CafeProduct.ProductType.choices]  # انواع معتبر
+    if product_type not in valid_types:  # اگر نامعتبر
+        return api_error('نوع محصول معتبر نیست.')  # خطا
+    is_active = request.POST.get('is_active', '1') in ('1', 'true', 'on')  # فعال
+    product.name = name  # تغییر نام
+    product.price = price  # تغییر قیمت
+    product.stock = stock  # تغییر موجودی
+    product.product_type = product_type  # تغییر نوع
+    product.is_active = is_active  # تغییر وضعیت
+    product.save()  # ذخیره
+    return JsonResponse({'ok': True, 'id': product.pk, 'name': product.name})  # پاسخ
 
 
 # ============================================================
 # API: تغییر موجودی محصول
 # ============================================================
-
-@login_required
-@require_POST
-def api_update_stock(request, pk):
-    """
-    موجودی محصول را به اندازه delta تغییر می‌دهد.
-
-    مثال:
-        delta = 5   افزایش موجودی به اندازه ۵
-        delta = -2  کاهش موجودی به اندازه ۲
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    product = get_object_or_404(
-        CafeProduct,
-        pk=pk,
-        gamenet=gamenet
-    )
-
-    try:
-        delta = int(request.POST.get('delta', 0))
-
-    except (TypeError, ValueError):
-        return api_error('مقدار تغییر موجودی معتبر نیست.')
-
-    new_stock = product.stock + delta
-
-    # موجودی نباید منفی شود.
-    if new_stock < 0:
-        return api_error(
-            'موجودی محصول نمی‌تواند منفی شود.'
-        )
-
-    product.stock = new_stock
-    product.save(update_fields=['stock'])
-
-    return JsonResponse({
-        'ok': True,
-        'stock': product.stock,
-    })
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_update_stock(request, pk):  # ویو تغییر موجودی
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    product = get_object_or_404(CafeProduct, pk=pk, gamenet=gamenet)  # دریافت
+    try:  # تلاش تبدیل
+        delta = int(request.POST.get('delta', 0))  # مقدار تغییر
+    except (TypeError, ValueError):  # اگر خطا
+        return api_error('مقدار تغییر موجودی معتبر نیست.')  # خطا
+    new_stock = product.stock + delta  # موجودی جدید
+    if new_stock < 0:  # اگر منفی
+        return api_error('موجودی محصول نمی‌تواند منفی شود.')  # خطا
+    product.stock = new_stock  # تغییر
+    product.save(update_fields=['stock'])  # ذخیره
+    return JsonResponse({'ok': True, 'stock': product.stock})  # پاسخ
 
 
 # ============================================================
-# API: شروع نشست بازی
+# API: شروع نشست
 # ============================================================
-
-@login_required
-@require_POST
-def api_session_start(request):
-    """
-    یک نشست جدید برای دستگاه ایجاد می‌کند.
-
-    اطلاعات اختیاری:
-        hourly_price : قیمت ساعتی اختصاصی نشست
-        player_count : تعداد بازیکنان
-        planned_hours: مدت رزرو به ساعت
-
-    اگر قیمت اختصاصی ارسال نشود،
-    قیمت فعلی دستگاه برای نشست ذخیره می‌شود.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    device_id = request.POST.get('device_id')
-
-    if not device_id:
-        return api_error('دستگاه انتخاب نشده است.')
-
-    device = get_object_or_404(
-        Device,
-        pk=device_id,
-        gamenet=gamenet
-    )
-
-    # دستگاه غیرفعال نباید نشست جدید بگیرد.
-    if not device.is_active:
-        return api_error('این دستگاه غیرفعال است.')
-
-    # جلوگیری از شروع هم‌زمان چند نشست برای یک دستگاه
-    if device.sessions.filter(ended_at__isnull=True).exists():
-        return api_error('این دستگاه نشست فعال دارد.')
-
-    # دریافت تعداد بازیکنان
-    try:
-        player_count = parse_positive_int(
-            request.POST.get('player_count', 1),
-            default=1
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_session_start(request):  # ویو شروع
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    device_id = request.POST.get('device_id')  # شناسه دستگاه
+    if not device_id:  # اگر خالی
+        return api_error('دستگاه انتخاب نشده است.')  # خطا
+    device = get_object_or_404(Device, pk=device_id, gamenet=gamenet)  # دریافت
+    if not device.is_active:  # اگر غیرفعال
+        return api_error('این دستگاه غیرفعال است.')  # خطا
+    if device.sessions.filter(ended_at__isnull=True).exists():  # اگر نشست فعال دارد
+        return api_error('این دستگاه نشست فعال دارد.')  # خطا
+    try:  # تلاش تبدیل
+        player_count = parse_positive_int(  # تعداد بازیکن
+            request.POST.get('player_count', 1), default=1
         )
-
-        # اگر قیمت ارسال نشده باشد از قیمت دستگاه استفاده می‌شود.
-        hourly_price = parse_positive_int(
-            request.POST.get(
-                'hourly_price',
-                device.hourly_price
-            ),
+        hourly_price = parse_positive_int(  # قیمت ساعتی
+            request.POST.get('hourly_price', device.hourly_price),
             default=device.hourly_price
         )
-
-        planned_hours = parse_positive_decimal(
+        planned_hours = parse_positive_decimal(  # مدت رزرو
             request.POST.get('planned_hours')
         )
-
-    except ValueError as error:
-        return api_error(str(error))
-
-    # تعداد بازیکنان باید حداقل یک نفر باشد.
-    if player_count < 1:
-        return api_error(
-            'تعداد بازیکنان باید حداقل یک نفر باشد.'
-        )
-
-    # بررسی ظرفیت دستگاه
-    if player_count > device.seat_count:
-        return api_error(
-            f'ظرفیت این دستگاه حداکثر {device.seat_count} نفر است.'
-        )
-
-    # ایجاد نشست با ذخیره قیمت و تعداد بازیکنان
-    session = Session.objects.create(
-        gamenet=gamenet,
-        device=device,
+    except ValueError as error:  # اگر خطا
+        return api_error(str(error))  # خطا
+    if player_count < 1:  # اگر تعداد نامعتبر
+        return api_error('تعداد بازیکنان باید حداقل یک نفر باشد.')  # خطا
+    if player_count > device.seat_count:  # اگر بیش از ظرفیت
+        return api_error(f'ظرفیت این دستگاه حداکثر {device.seat_count} نفر است.')  # خطا
+    session = Session.objects.create(  # ساخت نشست
+        gamenet=gamenet, device=device,
         hourly_price=hourly_price,
         player_count=player_count,
         planned_hours=planned_hours,
     )
-
-    return JsonResponse({
+    return JsonResponse({  # پاسخ
         'ok': True,
         'id': session.pk,
         'device_name': device.name,
@@ -1048,48 +565,28 @@ def api_session_start(request):
         'player_count': session.player_count,
         'planned_hours': (
             str(session.planned_hours)
-            if session.planned_hours is not None
-            else None
+            if session.planned_hours is not None else None
         ),
     })
 
 
 # ============================================================
-# API: پایان دادن به نشست
+# API: پایان نشست
 # ============================================================
-
-@login_required
-@require_POST
-def api_session_end(request, pk):
-    """
-    زمان پایان نشست را ثبت می‌کند.
-
-    اگر نشست قبلاً پایان یافته باشد،
-    زمان پایان قبلی تغییر نمی‌کند.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    session = get_object_or_404(
-        Session,
-        pk=pk,
-        gamenet=gamenet
-    )
-
-    # ثبت زمان پایان فقط در صورت فعال بودن نشست
-    if session.ended_at is None:
-        session.ended_at = timezone.now()
-        session.save(update_fields=['ended_at'])
-
-    # محاسبه هزینه‌های نشست
-    device_cost = session.device_cost()
-    cafe_cost = session.cafe_cost()
-    total_cost = session.total_cost()
-
-    return JsonResponse({
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_session_end(request, pk):  # ویو پایان
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    session = get_object_or_404(Session, pk=pk, gamenet=gamenet)  # دریافت
+    if session.ended_at is None:  # اگر فعال است
+        session.ended_at = timezone.now()  # ثبت پایان
+        session.save(update_fields=['ended_at'])  # ذخیره
+    device_cost = session.device_cost()  # هزینه دستگاه
+    cafe_cost = session.cafe_cost()  # هزینه کافه
+    total_cost = session.total_cost()  # مجموع
+    return JsonResponse({  # پاسخ
         'ok': True,
         'ended_at': session.ended_at.strftime('%H:%M'),
         'device_cost': device_cost,
@@ -1099,100 +596,54 @@ def api_session_end(request, pk):
 
 
 # ============================================================
-# API: افزودن محصول به صورتحساب نشست
+# API: افزودن محصول به صورت‌حساب نشست
 # ============================================================
-
-@login_required
-@require_POST
-def api_add_item(request, pk):
-    """
-    محصول انتخاب‌شده را به صورتحساب نشست اضافه می‌کند.
-
-    هم‌زمان:
-        - موجودی محصول کم می‌شود.
-        - سفارش در OrderItem ذخیره می‌شود.
-        - قیمت واحد محصول هنگام سفارش ثبت می‌شود.
-
-    عملیات داخل تراکنش دیتابیس انجام می‌شود تا
-    در صورت بروز خطا، تغییرات ناقص باقی نمانند.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    session = get_object_or_404(
-        Session,
-        pk=pk,
-        gamenet=gamenet
-    )
-
-    product_id = request.POST.get('product_id')
-
-    if not product_id:
-        return api_error('محصول انتخاب نشده است.')
-
-    try:
-        quantity = parse_positive_int(
-            request.POST.get('quantity', 1),
-            default=1
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_add_item(request, pk):  # ویو افزودن
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    session = get_object_or_404(Session, pk=pk, gamenet=gamenet)  # دریافت نشست
+    product_id = request.POST.get('product_id')  # شناسه محصول
+    if not product_id:  # اگر خالی
+        return api_error('محصول انتخاب نشده است.')  # خطا
+    try:  # تلاش تبدیل
+        quantity = parse_positive_int(  # تعداد
+            request.POST.get('quantity', 1), default=1
         )
-
-    except ValueError as error:
-        return api_error(str(error))
-
-    if quantity < 1:
-        return api_error('تعداد سفارش باید حداقل یک عدد باشد.')
-
-    try:
-        with transaction.atomic():
-
-            # قفل کردن محصول هنگام تغییر موجودی
-            product = get_object_or_404(
+    except ValueError as error:  # اگر خطا
+        return api_error(str(error))  # خطا
+    if quantity < 1:  # اگر نامعتبر
+        return api_error('تعداد سفارش باید حداقل یک عدد باشد.')  # خطا
+    try:  # تلاش تراکنش
+        with transaction.atomic():  # شروع تراکنش
+            product = get_object_or_404(  # دریافت قفل‌شده
                 CafeProduct.objects.select_for_update(),
-                pk=product_id,
-                gamenet=gamenet
+                pk=product_id, gamenet=gamenet
             )
-
-            # محصول غیرفعال قابل سفارش نیست.
-            if not product.is_active:
-                return api_error('این محصول غیرفعال است.')
-
-            # بررسی موجودی
-            if product.stock < quantity:
-                return api_error('موجودی محصول کافی نیست.')
-
-            # ایجاد سفارش یا افزایش تعداد سفارش قبلی
-            item, created = OrderItem.objects.get_or_create(
-                session=session,
-                product=product,
+            if not product.is_active:  # اگر غیرفعال
+                return api_error('این محصول غیرفعال است.')  # خطا
+            if product.stock < quantity:  # اگر موجودی کم
+                return api_error('موجودی محصول کافی نیست.')  # خطا
+            item, created = OrderItem.objects.get_or_create(  # ساخت یا دریافت
+                session=session, product=product,
                 defaults={
                     'product_name': product.name,
                     'quantity': quantity,
                     'unit_price': product.price,
                 }
             )
-
-            # اگر محصول قبلاً در این نشست سفارش داده شده باشد،
-            # تعداد آن افزایش پیدا می‌کند.
-            if not created:
-                item.quantity += quantity
-
-                if not item.product_name:
-                    item.product_name = product.name
-
-                item.save()
-
-            # کم کردن موجودی محصول
-            product.stock -= quantity
-            product.save(update_fields=['stock'])
-
-    except Exception:
-        # خطاهای پیش‌بینی‌نشده توسط تراکنش برگردانده می‌شوند.
-        raise
-
-    return JsonResponse({
+            if not created:  # اگر قبلاً بود
+                item.quantity += quantity  # افزایش تعداد
+                if not item.product_name:  # اگر نام خالی
+                    item.product_name = product.name  # کپی نام
+                item.save()  # ذخیره
+            product.stock -= quantity  # کم کردن موجودی
+            product.save(update_fields=['stock'])  # ذخیره
+    except Exception:  # اگر خطای پیش‌بینی‌نشده
+        raise  # دوباره پرتاب کن
+    return JsonResponse({  # پاسخ
         'ok': True,
         'cafe_cost': session.cafe_cost(),
         'device_cost': session.device_cost(),
@@ -1202,50 +653,28 @@ def api_add_item(request, pk):
 
 
 # ============================================================
-# API: حذف محصول از صورتحساب نشست
+# API: حذف محصول از صورت‌حساب
 # ============================================================
-
-@login_required
-@require_POST
-def api_delete_item(request, pk):
-    """
-    سفارش را از صورتحساب حذف می‌کند.
-
-    اگر محصول هنوز وجود داشته باشد،
-    تعداد حذف‌شده دوباره به موجودی برگردانده می‌شود.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    item = get_object_or_404(
-        OrderItem,
-        pk=pk,
-        session__gamenet=gamenet
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_delete_item(request, pk):  # ویو حذف
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    item = get_object_or_404(  # دریافت
+        OrderItem, pk=pk, session__gamenet=gamenet
     )
-
-    session = item.session
-
-    with transaction.atomic():
-
-        # اگر محصول حذف نشده باشد، موجودی آن را برمی‌گردانیم.
-        if item.product_id:
-
-            product = CafeProduct.objects.select_for_update().filter(
-                pk=item.product_id,
-                gamenet=gamenet
+    session = item.session  # نشست
+    with transaction.atomic():  # تراکنش
+        if item.product_id:  # اگر محصول دارد
+            product = CafeProduct.objects.select_for_update().filter(  # قفل
+                pk=item.product_id, gamenet=gamenet
             ).first()
-
-            if product:
-                product.stock += item.quantity
-                product.save(update_fields=['stock'])
-
-        # حذف سفارش
-        item.delete()
-
-    return JsonResponse({
+            if product:  # اگر وجود دارد
+                product.stock += item.quantity  # برگرداندن موجودی
+                product.save(update_fields=['stock'])  # ذخیره
+        item.delete()  # حذف سفارش
+    return JsonResponse({  # پاسخ
         'ok': True,
         'cafe_cost': session.cafe_cost(),
         'device_cost': session.device_cost(),
@@ -1254,59 +683,27 @@ def api_delete_item(request, pk):
 
 
 # ============================================================
-# API: تسویه و ثبت درآمد نشست
+# API: تسویه و ثبت درآمد
 # ============================================================
-
-@login_required
-@require_POST
-def api_pay(request, pk):
-    """
-    نشست را پایان می‌دهد و مبلغ آن را تسویه می‌کند.
-
-    مراحل:
-        ۱. دریافت نشست متعلق به گیم‌نت کاربر
-        ۲. ثبت زمان پایان در صورت فعال بودن نشست
-        ۳. علامت‌گذاری نشست به عنوان پرداخت‌شده
-        ۴. ثبت تاریخچه درآمد
-        ۵. محاسبه مجموع درآمد جاری
-
-    از get_or_create استفاده شده تا برای یک نشست
-    رکورد درآمد تکراری ساخته نشود.
-    """
-
-    gamenet = get_my_gamenet(request)
-
-    if gamenet is None:
-        return api_error('گیم‌نت یافت نشد.', 404)
-
-    with transaction.atomic():
-
-        # قفل نشست برای جلوگیری از تسویه هم‌زمان
-        session = get_object_or_404(
+@login_required  # نیاز به لاگین
+@require_POST  # فقط POST
+def api_pay(request, pk):  # ویو تسویه
+    gamenet = get_my_gamenet(request)  # گیم‌نت
+    if gamenet is None:  # اگر ندارد
+        return api_error('گیم‌نت یافت نشد.', 404)  # خطا
+    with transaction.atomic():  # تراکنش
+        session = get_object_or_404(  # دریافت قفل‌شده
             Session.objects.select_for_update(),
-            pk=pk,
-            gamenet=gamenet
+            pk=pk, gamenet=gamenet
         )
-
-        # محاسبه هزینه‌ها پس از تعیین زمان پایان
-        if session.ended_at is None:
-            session.ended_at = timezone.now()
-
-        session.is_paid = True
-
-        session.save(
-            update_fields=[
-                'ended_at',
-                'is_paid',
-            ]
-        )
-
-        device_cost = session.device_cost()
-        cafe_cost = session.cafe_cost()
-        total_cost = device_cost + cafe_cost
-
-        # ثبت درآمد فقط در صورت نبود رکورد قبلی
-        IncomeRecord.objects.get_or_create(
+        if session.ended_at is None:  # اگر فعال است
+            session.ended_at = timezone.now()  # ثبت پایان
+        session.is_paid = True  # علامت تسویه
+        session.save(update_fields=['ended_at', 'is_paid'])  # ذخیره
+        device_cost = session.device_cost()  # هزینه دستگاه
+        cafe_cost = session.cafe_cost()  # هزینه کافه
+        total_cost = device_cost + cafe_cost  # مجموع
+        IncomeRecord.objects.get_or_create(  # ثبت درآمد
             session=session,
             defaults={
                 'gamenet': gamenet,
@@ -1316,18 +713,9 @@ def api_pay(request, pk):
                 'description': f'تسویه {session.device.name}',
             }
         )
-
-    # دریافت وضعیت مغازه برای محاسبه درآمد جاری
-    shop_status, _ = ShopStatus.objects.get_or_create(
-        gamenet=gamenet
-    )
-
-    today_income = get_income_total(
-        gamenet,
-        shop_status
-    )
-
-    return JsonResponse({
+    shop_status, _ = ShopStatus.objects.get_or_create(gamenet=gamenet)  # وضعیت
+    today_income = get_income_total(gamenet, shop_status)  # درآمد امروز
+    return JsonResponse({  # پاسخ
         'ok': True,
         'total_cost': total_cost,
         'device_cost': device_cost,
@@ -1338,36 +726,17 @@ def api_pay(request, pk):
 
 # ============================================================
 # سرو کردن فایل Service Worker
-#
-# فایل sw.js از مسیر static/js خوانده می‌شود.
-# هدر Service-Worker-Allowed باعث می‌شود مرورگر
-# اجازه استفاده از scope ریشه سایت را داشته باشد.
 # ============================================================
-
-def service_worker(request):
-    # مسیر واقعی فایل Service Worker
-    sw_path = os.path.join(
-        settings.BASE_DIR,
-        'static',
-        'js',
-        'sw.js'
+def service_worker(request):  # ویو سرو فایل
+    sw_path = os.path.join(  # مسیر فایل
+        settings.BASE_DIR, 'static', 'js', 'sw.js'
     )
-
-    # اگر فایل وجود نداشته باشد، پاسخ 404 ارسال می‌شود.
-    if not os.path.isfile(sw_path):
-        raise Http404('فایل Service Worker پیدا نشد.')
-
-    # خواندن محتوای فایل جاوااسکریپت
-    with open(sw_path, 'r', encoding='utf-8') as file:
-        content = file.read()
-
-    # ارسال فایل با نوع محتوای JavaScript
-    response = HttpResponse(
-        content,
-        content_type='application/javascript'
+    if not os.path.isfile(sw_path):  # اگر وجود ندارد
+        raise Http404('فایل Service Worker پیدا نشد.')  # ۴۰۴
+    with open(sw_path, 'r', encoding='utf-8') as file:  # باز کردن
+        content = file.read()  # خواندن
+    response = HttpResponse(  # ساخت پاسخ
+        content, content_type='application/javascript'
     )
-
-    # اجازه استفاده از Service Worker در scope ریشه سایت
-    response['Service-Worker-Allowed'] = '/'
-
-    return response
+    response['Service-Worker-Allowed'] = '/'  # اجازه scope
+    return response  # برگردان
