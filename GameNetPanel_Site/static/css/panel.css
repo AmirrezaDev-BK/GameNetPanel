@@ -740,11 +740,9 @@
     white-space: nowrap;
 }
 
-/* ============================================================
-   11.5. چیدمان دو ستونی نشست‌ها (فعال / آزاد)  ← جدید
-   ============================================================ */
-
-/* ظرف اصلی: دو ستون + خط جداکننده در وسط */
+/* ------------------------------------------------------------
+   11.5. چیدمان دو ستونی نشست‌ها (فعال / آزاد)
+   ------------------------------------------------------------ */
 .panel-sessions-split {
     display: grid;
     grid-template-columns: 1fr 1px 1fr;
@@ -753,7 +751,6 @@
     margin-top: 20px;
 }
 
-/* خط جداکننده عمودی */
 .panel-sessions-divider {
     background: var(--border-dark);
     width: 1px;
@@ -762,17 +759,14 @@
     border-radius: 1px;
 }
 
-/* هر ستون */
 .panel-sessions-col {
     min-width: 0;
 }
 
-/* فاصله بین ردیف‌ها در ستون‌ها */
 .panel-sessions-col .panel-session-list {
     gap: 10px;
 }
 
-/* موبایل و تبلت: یک ستونه با خط افقی */
 @media (max-width: 900px) {
     .panel-sessions-split {
         grid-template-columns: 1fr;
@@ -787,8 +781,395 @@
     }
 }
 
+/* ============================================================
+   11.6. مودال جزئیات نشست — تایمر، لیست سفارش‌ها، تسویه  ← جدید
+   ============================================================ */
+
+/* --- ردیف اطلاعات نشست --- */
+.session-info-row {
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    background: var(--surface-dark-hover);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-md);
+}
+
+.session-info-row strong {
+    display: block;
+    font-size: 1rem;
+    color: var(--color-text-main);
+    font-weight: 800;
+}
+
+.session-info-row small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+    margin-top: 4px;
+}
+
+/* --- ردیف تایمر + قیمت لحظه‌ای --- */
+.session-timer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: linear-gradient(135deg,
+    rgba(121, 85, 232, 0.10),
+    rgba(192, 82, 213, 0.06));
+    border: 1px solid var(--border-violet);
+    border-radius: var(--radius-md);
+    flex-wrap: wrap;
+}
+
+[data-theme="dark"] .session-timer-row {
+    background: linear-gradient(135deg,
+    rgba(121, 85, 232, 0.18),
+    rgba(192, 82, 213, 0.10));
+}
+
+.session-timer {
+    display: block;
+    font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+    font-weight: 800;
+    color: var(--color-violet);
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    letter-spacing: 1px;
+    margin-top: 2px;
+}
+
+.session-timer.stopped {
+    color: var(--color-text-muted);
+}
+
+.session-live-price {
+    display: block;
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    font-weight: 800;
+    color: var(--color-violet);
+    margin-top: 2px;
+    direction: ltr;
+    text-align: left;
+}
+
+/* --- عنوان لیست سفارش‌ها --- */
+.session-items-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 18px 0 10px;
+    padding-bottom: 8px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--color-text-main);
+    border-bottom: 1px solid var(--border-dark);
+}
+
+.session-items-title span {
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+    font-weight: 600;
+}
+
+/* --- لیست سفارش‌ها --- */
+.session-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 2px;
+}
+
+.session-item-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface-dark-hover);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.18s;
+}
+
+.session-item-row:hover {
+    border-color: var(--border-violet);
+}
+
+.session-item-info strong {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--color-text-main);
+    overflow-wrap: anywhere;
+}
+
+.session-item-info small {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+    margin-top: 2px;
+}
+
+.session-item-qty {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.session-item-qty input {
+    width: 52px;
+    min-height: 34px;
+    padding: 4px 6px;
+    text-align: center;
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--color-text-main);
+    background: var(--surface-dark);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-sm);
+    outline: none;
+}
+
+.session-item-qty input:focus {
+    border-color: var(--color-violet);
+}
+
+.qty-btn {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--color-violet);
+    background: var(--surface-dark);
+    border: 1px solid var(--border-dark);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+}
+
+.qty-btn:hover {
+    background: rgba(121, 85, 232, 0.12);
+    border-color: var(--color-violet);
+}
+
+.qty-btn:active {
+    transform: scale(0.92);
+}
+
+.session-item-total {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--color-violet);
+    white-space: nowrap;
+    direction: ltr;
+}
+
+/* --- خلاصه مبالغ --- */
+.session-totals {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: var(--surface-dark-hover);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.session-totals > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+}
+
+.session-totals span {
+    color: var(--color-text-muted);
+}
+
+.session-totals strong {
+    color: var(--color-text-main);
+    font-weight: 800;
+    direction: ltr;
+}
+
+.session-total-final {
+    padding-top: 8px;
+    margin-top: 4px;
+    border-top: 1px dashed var(--border-dark);
+}
+
+.session-total-final strong {
+    font-size: 1.1rem;
+    color: var(--color-violet);
+}
+
+/* --- مودال تسویه --- */
+.pay-summary {
+    padding: 14px 16px;
+    background: var(--surface-dark-hover);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-md);
+    margin-bottom: 16px;
+}
+
+.pay-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 0.85rem;
+}
+
+.pay-row span {
+    color: var(--color-text-muted);
+}
+
+.pay-row strong {
+    color: var(--color-text-main);
+    font-weight: 800;
+    direction: ltr;
+}
+
+.pay-row.pay-total {
+    padding-top: 10px;
+    margin-top: 6px;
+    border-top: 1px dashed var(--border-dark);
+}
+
+.pay-row.pay-total strong {
+    font-size: 1.1rem;
+    color: var(--color-violet);
+}
+
+/* --- بخش تخفیف --- */
+.discount-section {
+    padding: 14px 16px;
+    background: var(--surface-dark-hover);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-md);
+    margin-bottom: 16px;
+}
+
+.discount-section label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-text-main);
+    margin-bottom: 6px;
+}
+
+.discount-section select,
+.discount-section input {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--color-text-main);
+    background: var(--surface-dark);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-sm);
+    outline: none;
+}
+
+.discount-section select:focus,
+.discount-section input:focus {
+    border-color: var(--color-violet);
+    box-shadow: 0 0 0 3px rgba(121, 85, 232, 0.15);
+}
+
+.discount-section select option {
+    color: #111;
+    background: #fff;
+}
+
+/* --- بخش مبلغ نهایی --- */
+.pay-final-section {
+    padding: 14px 16px;
+    background: rgba(121, 85, 232, 0.08);
+    border: 1px solid var(--border-violet);
+    border-radius: var(--radius-md);
+    margin-bottom: 16px;
+}
+
+.pay-final-section label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--color-text-main);
+    margin-bottom: 8px;
+}
+
+.pay-final-section input {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--color-violet);
+    background: var(--surface-dark);
+    border: 1px solid var(--border-violet);
+    border-radius: var(--radius-sm);
+    outline: none;
+    direction: ltr;
+    text-align: left;
+}
+
+.pay-final-section input:focus {
+    border-color: var(--color-violet);
+    box-shadow: 0 0 0 3px rgba(121, 85, 232, 0.20);
+}
+
+/* --- موبایل: مودال نشست --- */
+@media (max-width: 600px) {
+    .session-item-row {
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+    }
+
+    .session-item-info {
+        grid-column: 1 / -1;
+    }
+
+    .session-item-qty {
+        grid-column: 1;
+    }
+
+    .session-item-total {
+        grid-column: 2;
+        text-align: left;
+    }
+
+    .session-item-row > button {
+        grid-column: 1 / -1;
+    }
+
+    .session-timer-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .session-live-price {
+        text-align: right;
+    }
+
+    .session-items-list {
+        max-height: 220px;
+    }
+}
+
 /* ------------------------------------------------------------
-   12. مودال
+   12. مودال عمومی
    ------------------------------------------------------------ */
 .panel-modal {
     display: none;
@@ -1100,14 +1481,15 @@
 .panel-nav__item:focus-visible,
 .panel-icon-btn:focus-visible,
 .panel-field input:focus-visible,
-.panel-field select:focus-visible {
+.panel-field select:focus-visible,
+.qty-btn:focus-visible {
     outline: 2px solid var(--color-violet);
     outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .panel, .panel-sidebar, .panel-device, .panel-icon-btn,
-    .panel-modal, .panel-modal__box, .panel-dot {
+    .panel-modal, .panel-modal__box, .panel-dot, .session-timer {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
     }
