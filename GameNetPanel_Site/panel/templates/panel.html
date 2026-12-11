@@ -182,6 +182,7 @@
                 {% for d in devices %}
                     <article class="panel-device
 
+
                             {% if d.is_active %}{% if d in busy_devices %}busy{% else %}free{% endif %}{% else %}off{% endif %}"
                              data-name="{{ d.name|lower }}">
                         <div class="panel-device__head">
@@ -253,7 +254,6 @@
                 </div>
             </div>
 
-            {# ----- فرم افزودن دستگاه ----- #}
             <div class="panel-card">
                 <div class="panel-form-grid">
 
@@ -530,7 +530,6 @@
                 </div>
             </div>
 
-            {# ----- فرم شروع نشست ----- #}
             <div class="panel-card">
                 <div class="panel-form-grid">
                     <div class="panel-field">
@@ -568,7 +567,6 @@
             {# ===== دو ستون: فعال / آزاد ===== #}
             <div class="panel-sessions-split">
 
-                {# --- ستون راست: نشست‌های فعال --- #}
                 <div class="panel-sessions-col">
                     <div class="panel-section-head">
                         <div>
@@ -597,10 +595,8 @@
                     </div>
                 </div>
 
-                {# --- خط جداکننده --- #}
                 <div class="panel-sessions-divider" aria-hidden="true"></div>
 
-                {# --- ستون چپ: دستگاه‌های آزاد --- #}
                 <div class="panel-sessions-col">
                     <div class="panel-section-head">
                         <div>
@@ -631,7 +627,6 @@
 
             </div>
 
-            {# ===== نشست‌های پایان‌یافته ===== #}
             <div class="panel-section-head" style="margin-top:32px">
                 <div>
                     <h2>🔴 نشست‌های پایان‌یافته</h2>
@@ -734,16 +729,40 @@
 {# لایه تیره پشت منو در موبایل #}
 <div class="panel-overlay" id="sidebarOverlay"></div>
 
-{# مودال #}
+{# ================= مودال اصلی (بازنویسی‌شده) ================= #}
 <div class="panel-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="panel-modal__box">
+
         <div class="panel-modal__head">
             <h3 id="modalTitle">جزئیات نشست</h3>
             <button class="panel-modal__close" type="button" onclick="closeModal()" aria-label="بستن">
                 ×
             </button>
         </div>
-        <div id="modalContent"></div>
+
+        {# --- محتوای مودال با JS پر می‌شود --- #}
+        <div id="modalContent">
+            <div class="panel-empty">در حال بارگذاری...</div>
+        </div>
+
+    </div>
+</div>
+
+{# ================= مودال تسویه (جدا) ================= #}
+<div class="panel-modal" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="panel-modal__box">
+
+        <div class="panel-modal__head">
+            <h3 id="payModalTitle">تسویه حساب</h3>
+            <button class="panel-modal__close" type="button" onclick="closePayModal()" aria-label="بستن">
+                ×
+            </button>
+        </div>
+
+        <div id="payModalContent">
+            {# با JS پر می‌شود #}
+        </div>
+
     </div>
 </div>
 
@@ -753,7 +772,9 @@
 {# منبع مخفی محصولات برای مودال #}
 <div id="modalProductSource" style="display:none">
     {% for p in products %}
-        <option value="{{ p.pk }}">
+        <option value="{{ p.pk }}"
+                data-price="{{ p.price }}"
+                data-stock="{{ p.stock }}">
             {{ p.name }} — {{ p.price }} تومان (موجودی: {{ p.stock }})
         </option>
     {% endfor %}
