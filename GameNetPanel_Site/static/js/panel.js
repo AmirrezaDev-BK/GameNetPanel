@@ -15,10 +15,7 @@
     const $ = (id) => document.getElementById(id);   // کوتاه‌نویس getElementById
 
     // خواندن CSRF از متا تگ یا فرم مخفی
-    const csrfToken =
-        document.querySelector('meta[name="csrf-token"]')?.content ||
-        document.querySelector('[name="csrfmiddlewaretoken"]')?.value ||
-        '';
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || document.querySelector('[name="csrfmiddlewaretoken"]')?.value || '';
 
     let currentSessionId = null;                     // شناسه نشست باز فعلی
     let toastTimer = null;                           // تایمر پیام شناور
@@ -38,39 +35,33 @@
     }
 
     /* ------------------------------------------------------------
-       1.5. فرمت سه‌رقمی اعداد
-       ------------------------------------------------------------ */
-    function formatThousands(value) {                // فرمت یک عدد
-        const num = Number(String(value).replace(/,/g, ''));  // حذف کاماهای قبلی
-        if (isNaN(num)) return value;                // اگر عدد نبود، برگردان
-        return num.toLocaleString('en-US');          // 120000 → 120,000
-    }
-
-    function formatAllNumbers(root = document) {     // فرمت همه اعداد
-        root.querySelectorAll('[data-thousand]').forEach((el) => {  // همه المان‌ها
-            el.textContent = formatThousands(el.textContent);  // فرمت
-        });
-    }
-
-    /* ------------------------------------------------------------
        2. ارسال درخواست POST
+       - حذف کاما از مقادیر قبل از ارسال
+       - اگر آفلاین بودیم، به Service Worker می‌سپارد
        ------------------------------------------------------------ */
     async function post(url, data = {}) {            // تابع POST
+
+        // --- پاک کردن کاما از مقادیر رشته‌ای ---
+        const cleaned = {};                          // آبجکت تمیز
+        Object.entries(data).forEach(([k, v]) => {   // برای هر کلید
+            cleaned[k] = (typeof v === 'string')     // اگر رشته بود
+                ? v.replace(/,/g, '')                // کاما را حذف کن
+                : v;                                 // وگرنه همان‌طور بفرست
+        });
+        data = cleaned;                              // جایگزینی
+
         // --- حالت آفلاین ---
         if (!navigator.onLine) {                     // اگر آفلاین
-            if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {  // اگر SW فعال
+            if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
                 navigator.serviceWorker.controller.postMessage({  // ارسال به SW
-                    type: 'QUEUE_REQUEST',           // نوع پیام
-                    url: url,                        // آدرس
-                    body: data,                      // بدنه
-                    headers: {                       // هدرها
-                        'X-CSRFToken': csrfToken,    // توکن
+                    type: 'QUEUE_REQUEST', url: url, body: data, headers: {                       // هدرها
+                        'X-CSRFToken': csrfToken,
                     },
                 });
                 toast('📥 آفلاین — درخواست ذخیره شد');  // پیام
                 return {ok: true, queued: true}; // پاسخ موفق
             }
-            return {ok: false, error: 'اتصال اینترنت برقرار نیست.'};  // خطا
+            return {ok: false, error: 'اتصال اینترنت برقرار نیست.'};
         }
 
         // --- حالت آنلاین ---
@@ -84,18 +75,15 @@
             fd.append('csrfmiddlewaretoken', csrfToken);  // توکن CSRF
 
             const res = await fetch(url, {           // درخواست
-                method: 'POST',
-                body: fd,
-                headers: {
+                method: 'POST', body: fd, headers: {
                     'X-Requested-With': 'XMLHttpRequest',
-                },
-                credentials: 'same-origin',          // ارسال کوکی
+                }, credentials: 'same-origin',          // ارسال کوکی
             });
 
             return await res.json();                 // پاسخ JSON
         } catch (err) {
             console.error('POST error:', err);       // لاگ خطا
-            return {ok: false, error: 'خطا در ارتباط با سرور'};  // پاسخ خطا
+            return {ok: false, error: 'خطا در ارتباط با سرور'};
         }
     }
 
@@ -115,14 +103,14 @@
         sidebar.classList.add('mobile-open');        // کلاس باز
         overlay?.classList.add('show');              // لایه تیره
         document.body.classList.add('menu-open');    // قفل اسکرول
-        menuBtn?.setAttribute('aria-expanded', 'true');  // وضعیت باز
+        menuBtn?.setAttribute('aria-expanded', 'true');
     }
 
     function closeSidebar() {                        // بستن سایدبار
         sidebar?.classList.remove('mobile-open');    // حذف کلاس
         overlay?.classList.remove('show');           // حذف لایه
         document.body.classList.remove('menu-open'); // باز کردن اسکرول
-        menuBtn?.setAttribute('aria-expanded', 'false');  // وضعیت بسته
+        menuBtn?.setAttribute('aria-expanded', 'false');
     }
 
     menuBtn?.addEventListener('click', () => {       // کلیک منو
@@ -156,16 +144,16 @@
 
     function switchTab(tab) {                        // تابع تغییر تب
         document.querySelectorAll('.panel-pane').forEach((pane) => {  // همه پنل‌ها
-            pane.classList.toggle('active', pane.id === 'pane-' + tab);  // فعال/غیرفعال
+            pane.classList.toggle('active', pane.id === 'pane-' + tab);
         });
 
         document.querySelectorAll('.panel-nav__item[data-tab]').forEach((btn) => {  // دکمه‌ها
-            btn.classList.toggle('active', btn.dataset.tab === tab);  // فعال/غیرفعال
+            btn.classList.toggle('active', btn.dataset.tab === tab);
         });
 
         const titleEl = $('pageTitle');              // عنوان صفحه
         if (titleEl) {
-            titleEl.textContent = tabTitles[tab] || 'پنل مدیریت';  // تنظیم
+            titleEl.textContent = tabTitles[tab] || 'پنل مدیریت';
         }
 
         closeSidebar();                              // بستن منو در موبایل
@@ -174,7 +162,7 @@
     }
 
     document.querySelectorAll('.panel-nav__item[data-tab]').forEach((btn) => {  // هر دکمه تب
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));  // کلیک
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
     window.switchTab = switchTab;                    // در دسترس برای HTML
@@ -203,10 +191,10 @@
     window.toggleShop = async function () {          // تابع تغییر وضعیت
         const result = await post('/panel/api/shop/toggle/');  // درخواست
         if (!result.ok) {
-            return toast(result.error || 'عملیات ناموفق بود', true);  // خطا
+            return toast(result.error || 'عملیات ناموفق بود', true);
         }
-        toast(result.is_open ? '✅ مغازه باز شد' : '🔒 مغازه بسته شد');  // موفق
-        setTimeout(() => location.reload(), 650);    // رفرش بعد از ۰.۶۵ ثانیه
+        toast(result.is_open ? '✅ مغازه باز شد' : '🔒 مغازه بسته شد');
+        setTimeout(() => location.reload(), 650);    // رفرش
     };
 
     /* ------------------------------------------------------------
@@ -217,7 +205,7 @@
 
         const result = await post('/panel/api/income/reset/');  // درخواست
         if (!result.ok) {
-            return toast(result.error || 'عملیات ناموفق بود', true);  // خطا
+            return toast(result.error || 'عملیات ناموفق بود', true);
         }
 
         const el = $('todayIncome');                 // المان درآمد
@@ -233,35 +221,35 @@
 
     window.addCategory = async function () {         // افزودن دسته
         const name = $('catName')?.value.trim();     // نام
-        if (!name) return toast('نام دسته‌بندی را وارد کنید', true);  // اعتبارسنجی
+        if (!name) return toast('نام دسته‌بندی را وارد کنید', true);
 
         const result = await post('/panel/api/category/add/', {name});  // درخواست
         if (!result.ok) {
             return toast(result.error || 'افزودن دسته‌بندی ناموفق بود', true);
         }
 
-        toast('✅ دسته‌بندی اضافه شد');              // پیام
-        setTimeout(() => location.reload(), 550);    // رفرش
+        toast('✅ دسته‌بندی اضافه شد');
+        setTimeout(() => location.reload(), 550);
     };
 
     window.delCategory = async function (id) {       // حذف دسته
-        if (!confirm('این دسته‌بندی حذف شود؟')) return;  // تایید
+        if (!confirm('این دسته‌بندی حذف شود؟')) return;
 
-        const result = await post(`/panel/api/category/${id}/delete/`);  // درخواست
+        const result = await post(`/panel/api/category/${id}/delete/`);
         if (!result.ok) {
-            return toast(result.error || 'حذف انجام نشد', true);  // خطا
+            return toast(result.error || 'حذف انجام نشد', true);
         }
 
-        toast('✅ دسته‌بندی حذف شد');                 // پیام
-        setTimeout(() => location.reload(), 550);    // رفرش
+        toast('✅ دسته‌بندی حذف شد');
+        setTimeout(() => location.reload(), 550);
     };
 
     window.editCategory = function (id, name) {      // باز کردن مودال ویرایش
-        const contentEl = $('modalContent');         // محتوای مودال
-        const titleEl = $('modalTitle');             // عنوان مودال
-        const modal = $('modal');                    // خود مودال
+        const contentEl = $('modalContent');
+        const titleEl = $('modalTitle');
+        const modal = $('modal');
 
-        if (titleEl) titleEl.textContent = 'ویرایش دسته‌بندی';  // عنوان
+        if (titleEl) titleEl.textContent = 'ویرایش دسته‌بندی';
 
         if (contentEl) {
             contentEl.innerHTML = `
@@ -276,15 +264,15 @@
             `;
         }
 
-        modal?.classList.add('open');                // باز کردن
-        document.body.style.overflow = 'hidden';     // قفل اسکرول
+        modal?.classList.add('open');
+        document.body.style.overflow = 'hidden';
     };
 
     window.saveEditCategory = async function (id) {  // ذخیره ویرایش
-        const name = $('editCatName')?.value.trim(); // نام جدید
+        const name = $('editCatName')?.value.trim();
         if (!name) return toast('نام دسته‌بندی الزامی است', true);
 
-        const result = await post(`/panel/api/category/${id}/edit/`, {name});  // درخواست
+        const result = await post(`/panel/api/category/${id}/edit/`, {name});
         if (!result.ok) return toast(result.error || 'ویرایش ناموفق بود', true);
 
         toast('✅ دسته‌بندی ویرایش شد');
@@ -297,14 +285,14 @@
 
     window.addDevice = async function () {           // افزودن دستگاه
         const name = $('devName')?.value.trim();     // نام
-        const hourly_price = $('devPrice')?.value;   // قیمت
+        const hourly_price = $('devPrice')?.value;   // قیمت (با کاما)
         const category_id = $('devCat')?.value;      // دسته
         const seat_count = $('devSeats')?.value || 1;  // ظرفیت
-        const price_base_hours = $('devBaseHours')?.value || 1;  // ساعت پایه جدید
-        const price_base_minutes = $('devBaseMinutes')?.value || 0;  // دقیقه پایه جدید
+        const price_base_hours = $('devBaseHours')?.value || 1;  // ساعت پایه
+        const price_base_minutes = $('devBaseMinutes')?.value || 0;  // دقیقه پایه
 
         if (!name) return toast('نام دستگاه را وارد کنید', true);
-        if (hourly_price === '' || Number(hourly_price) < 0) {
+        if (hourly_price === '' || Number(hourly_price.replace(/,/g, '')) < 0) {
             return toast('تعرفه معتبر نیست', true);
         }
         if (!Number.isInteger(Number(seat_count)) || Number(seat_count) < 1) {
@@ -317,13 +305,9 @@
             return toast('مدت پایه باید بیشتر از صفر باشد', true);
         }
 
-        const result = await post('/panel/api/device/add/', {  // درخواست
-            name,
-            hourly_price,
-            category_id,
-            seat_count,
-            price_base_hours,                       // فیلد جدید
-            price_base_minutes,                     // فیلد جدید
+        // post() خودش کاما را حذف می‌کند
+        const result = await post('/panel/api/device/add/', {
+            name, hourly_price, category_id, seat_count, price_base_hours, price_base_minutes,
         });
 
         if (!result.ok) {
@@ -347,10 +331,7 @@
     };
 
     /* باز کردن مودال ویرایش دستگاه */
-    window.editDevice = function (
-        id, name, price, categoryId, seats,
-        baseHours, baseMinutes, isActive       // دو پارامتر جدید
-    ) {
+    window.editDevice = function (id, name, price, categoryId, seats, baseHours, baseMinutes, isActive) {
         const contentEl = $('modalContent');
         const titleEl = $('modalTitle');
         const modal = $('modal');
@@ -378,7 +359,7 @@
                     </div>
                     <div class="panel-field">
                         <label>قیمت (تومان)</label>
-                        <input id="editDevPrice" type="number" min="0" value="${price}">
+                        <input id="editDevPrice" type="number" min="0" value="${price}" data-thousand>
                     </div>
                     <div class="panel-field">
                         <label>ساعت پایه</label>
@@ -415,10 +396,10 @@
     window.saveEditDevice = async function (id) {
         const name = $('editDevName')?.value.trim();
         const category_id = $('editDevCat')?.value;
-        const hourly_price = $('editDevPrice')?.value;
+        const hourly_price = $('editDevPrice')?.value;  // با کاما
         const seat_count = $('editDevSeats')?.value;
-        const price_base_hours = $('editDevBaseHours')?.value;  // جدید
-        const price_base_minutes = $('editDevBaseMinutes')?.value;  // جدید
+        const price_base_hours = $('editDevBaseHours')?.value;
+        const price_base_minutes = $('editDevBaseMinutes')?.value;
         const is_active = $('editDevActive')?.checked ? '1' : '0';
 
         if (!name) return toast('نام دستگاه الزامی است', true);
@@ -429,14 +410,9 @@
             return toast('مدت پایه باید بیشتر از صفر باشد', true);
         }
 
+        // post() خودش کاما را حذف می‌کند
         const result = await post(`/panel/api/device/${id}/edit/`, {
-            name,
-            category_id,
-            hourly_price,
-            seat_count,
-            price_base_hours,                       // فیلد جدید
-            price_base_minutes,                     // فیلد جدید
-            is_active,
+            name, category_id, hourly_price, seat_count, price_base_hours, price_base_minutes, is_active,
         });
 
         if (!result.ok) return toast(result.error || 'ویرایش ناموفق بود', true);
@@ -452,11 +428,12 @@
     window.addProduct = async function () {          // افزودن محصول
         const name = $('prodName')?.value.trim();
         const product_type = $('prodType')?.value;
-        const price = $('prodPrice')?.value;
+        const price = $('prodPrice')?.value;         // با کاما
         const stock = $('prodStock')?.value;
 
         if (!name) return toast('نام محصول را وارد کنید', true);
 
+        // post() خودش کاما را حذف می‌کند
         const result = await post('/panel/api/product/add/', {
             name, product_type, price, stock,
         });
@@ -489,9 +466,11 @@
 
         const stockEl = $('stock-' + id);            // المان موجودی
         if (stockEl) {
-            stockEl.textContent = result.stock;      // مقدار جدید
-            stockEl.setAttribute('data-thousand', '');  // علامت فرمت
-            formatAllNumbers(stockEl.parentElement);  // فرمت مجدد
+            stockEl.textContent = result.stock;      // مقدار جدید (بدون کاما)
+            // فرمت مجدد با helper سراسری
+            if (window.formatAllTextNumbers) {
+                window.formatAllTextNumbers(stockEl.parentElement);
+            }
         }
 
         toast('✅ موجودی به‌روزرسانی شد');
@@ -520,7 +499,7 @@
                     </div>
                     <div class="panel-field">
                         <label>قیمت (تومان)</label>
-                        <input id="editProdPrice" type="number" min="0" value="${price}">
+                        <input id="editProdPrice" type="number" min="0" value="${price}" data-thousand>
                     </div>
                     <div class="panel-field">
                         <label>موجودی</label>
@@ -548,12 +527,13 @@
     window.saveEditProduct = async function (id) {
         const name = $('editProdName')?.value.trim();
         const product_type = $('editProdType')?.value;
-        const price = $('editProdPrice')?.value;
+        const price = $('editProdPrice')?.value;     // با کاما
         const stock = $('editProdStock')?.value;
         const is_active = $('editProdActive')?.checked ? '1' : '0';
 
         if (!name) return toast('نام محصول الزامی است', true);
 
+        // post() خودش کاما را حذف می‌کند
         const result = await post(`/panel/api/product/${id}/edit/`, {
             name, product_type, price, stock, is_active,
         });
@@ -570,12 +550,13 @@
 
     window.startSession = async function () {        // شروع نشست از فرم
         const device_id = $('sessDev')?.value;
-        const hourly_price = $('sessPrice')?.value;
+        const hourly_price = $('sessPrice')?.value;  // با کاما
         const player_count = $('sessPlayers')?.value;
         const planned_hours = $('sessHours')?.value;
 
         if (!device_id) return toast('دستگاه را انتخاب کنید', true);
 
+        // post() خودش کاما را حذف می‌کند
         const result = await post('/panel/api/session/start/', {
             device_id, hourly_price, player_count, planned_hours,
         });
@@ -588,7 +569,7 @@
         setTimeout(() => location.reload(), 550);
     };
 
-    window.quickStartSession = async function (deviceId) {  // شروع سریع از ستون آزاد
+    window.quickStartSession = async function (deviceId) {  // شروع سریع
         const result = await post('/panel/api/session/start/', {
             device_id: deviceId,
         });
@@ -621,7 +602,9 @@
             return toast(result.error || 'تسویه ناموفق بود', true);
         }
 
-        toast(`✅ تسویه شد — ${formatThousands(result.total_cost)} تومان`);
+        // استفاده از toThousands سراسری برای نمایش مبلغ
+        const amount = window.toThousands ? window.toThousands(result.total_cost) : result.total_cost;
+        toast(`✅ تسویه شد — ${amount} تومان`);
         setTimeout(() => location.reload(), 650);
     };
 
@@ -638,8 +621,6 @@
         modal?.classList.add('open');
         document.body.style.overflow = 'hidden';
 
-        // در اینجا باید از API اطلاعات نشست را بگیرید.
-        // برای سادگی، از داده‌های ردیف فعلی استفاده می‌کنیم.
         currentSessionId = id;
 
         // --- ساخت گزینه‌های محصول از منبع مخفی ---
@@ -723,7 +704,7 @@
        14. اجرای اولیه و رخدادها
        ------------------------------------------------------------ */
     document.addEventListener('DOMContentLoaded', () => {
-        formatAllNumbers();                          // فرمت همه اعداد
+        // (format-number.js خودش اعداد را فرمت می‌کند)
 
         // --- منوی کشویی دستگاه آزاد → پر کردن قیمت ---
         const sessDev = $('sessDev');                // انتخاب دستگاه
@@ -733,6 +714,8 @@
                 const opt = sessDev.selectedOptions[0];  // گزینه فعلی
                 if (opt?.dataset.price) {
                     sessPrice.value = opt.dataset.price;  // پر کردن قیمت
+                    // شلیک رویداد input تا format-number.js آن را فرمت کند
+                    sessPrice.dispatchEvent(new Event('input', {bubbles: true}));
                 }
             });
         }

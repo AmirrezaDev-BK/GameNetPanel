@@ -117,7 +117,7 @@
                 </button>
                 <div class="panel-income">
                     <small>درآمد امروز</small>
-                    <strong id="todayIncome" data-thousand>{{ today_income }}</strong>
+                    <strong id="todayIncome">{{ today_income }}</strong>
                     <em>تومان</em>
                 </div>
             </div>
@@ -192,7 +192,7 @@
                                 {% else %}آزاد{% endif %}
                             </span>
                         </div>
-                        <div class="panel-device__price" data-thousand>
+                        <div class="panel-device__price">
                             {{ d.hourly_price }} تومان / {{ d.base_label }}
                         </div>
                         <div class="panel-device__timer">
@@ -228,7 +228,7 @@
                             <strong>{{ s.device.name }}</strong>
                             <small>شروع {{ s.started_at|date:"H:i" }}</small>
                         </div>
-                        <span class="panel-session-cost" data-thousand>{{ s.device_cost }} تومان</span>
+                        <span class="panel-session-cost">{{ s.device_cost }} تومان</span>
                         <button class="btn btn--primary btn--sm" type="button"
                                 onclick="openSession({{ s.pk }})">
                             مدیریت نشست
@@ -274,7 +274,7 @@
 
                     <div class="panel-field">
                         <label for="devPrice">قیمت (تومان)</label>
-                        <input id="devPrice" type="number" min="0" value="0" inputmode="numeric">
+                        <input id="devPrice" type="number" min="0" value="0" inputmode="numeric" data-thousand>
                     </div>
 
                     <div class="panel-field">
@@ -321,9 +321,7 @@
                         <tr data-name="{{ d.name|lower }}">
                             <td><strong>{{ d.name }}</strong></td>
                             <td>{{ d.category.name|default:"—" }}</td>
-                            <td data-thousand>
-                                {{ d.hourly_price }} تومان / {{ d.base_label }}
-                            </td>
+                            <td>{{ d.hourly_price }} تومان / {{ d.base_label }}</td>
                             <td>{{ d.seat_count|default:1 }} نفر</td>
                             <td>
                                 {% if d.is_active %}
@@ -449,7 +447,7 @@
                     </div>
                     <div class="panel-field">
                         <label for="prodPrice">قیمت فروش (تومان)</label>
-                        <input id="prodPrice" type="number" min="0" value="0" inputmode="numeric">
+                        <input id="prodPrice" type="number" min="0" value="0" inputmode="numeric" data-thousand>
                     </div>
                     <div class="panel-field">
                         <label for="prodStock">موجودی اولیه</label>
@@ -483,7 +481,7 @@
                         <tr data-name="{{ p.name|lower }}">
                             <td><strong>{{ p.name }}</strong></td>
                             <td>{% if p.product_type == "grocery" %}فروشگاه{% else %}کافه{% endif %}</td>
-                            <td data-thousand>{{ p.price }} تومان</td>
+                            <td>{{ p.price }} تومان</td>
                             <td><span id="stock-{{ p.pk }}">{{ p.stock }}</span></td>
                             <td>
                                 <button class="btn btn--primary btn--sm" type="button"
@@ -551,7 +549,7 @@
                     </div>
                     <div class="panel-field">
                         <label for="sessPrice">تعرفه ساعتی این نشست</label>
-                        <input id="sessPrice" type="number" min="0" inputmode="numeric">
+                        <input id="sessPrice" type="number" min="0" inputmode="numeric" data-thousand>
                     </div>
                     <div class="panel-field">
                         <label for="sessPlayers">تعداد بازیکن</label>
@@ -585,7 +583,7 @@
                                     <strong>{{ s.device.name }}</strong>
                                     <small>شروع: {{ s.started_at|date:"H:i" }}</small>
                                 </div>
-                                <span class="panel-session-cost" data-thousand>{{ s.device_cost }} تومان</span>
+                                <span class="panel-session-cost">{{ s.device_cost }} تومان</span>
                                 <button class="btn btn--primary btn--sm" type="button"
                                         onclick="openSession({{ s.pk }})">
                                     جزئیات
@@ -617,8 +615,7 @@
                                     <strong>{{ d.name }}</strong>
                                     <small>{{ d.category.name|default:"بدون دسته" }}</small>
                                 </div>
-                                <span class="panel-session-cost"
-                                      data-thousand>{{ d.hourly_price }} تومان / {{ d.base_label }}</span>
+                                <span class="panel-session-cost">{{ d.hourly_price }} تومان / {{ d.base_label }}</span>
                                 <button class="btn btn--outline btn--sm" type="button"
                                         onclick="quickStartSession({{ d.pk }})">
                                     شروع
@@ -660,7 +657,7 @@
                             <td>{{ s.device.name }}</td>
                             <td>{{ s.started_at|date:"m/d H:i" }}</td>
                             <td>{{ s.ended_at|date:"H:i" }}</td>
-                            <td data-thousand>{{ s.total_cost }} تومان</td>
+                            <td>{{ s.total_cost }} تومان</td>
                             <td>
                                 {% if s.is_paid %}
                                     <span class="panel-pill">تسویه شده</span>
@@ -714,9 +711,9 @@
                     {% for r in income_history %}
                         <tr>
                             <td>{{ r.paid_at|date:"Y/m/d H:i" }}</td>
-                            <td style="color:var(--color-violet);font-weight:800" data-thousand>{{ r.amount }}</td>
-                            <td data-thousand>{{ r.device_cost }}</td>
-                            <td data-thousand>{{ r.cafe_cost }}</td>
+                            <td style="color:var(--color-violet);font-weight:800">{{ r.amount }}</td>
+                            <td>{{ r.device_cost }}</td>
+                            <td>{{ r.cafe_cost }}</td>
                             <td>{{ r.description|default:"—" }}</td>
                         </tr>
                     {% empty %}
@@ -762,6 +759,8 @@
     {% endfor %}
 </div>
 
+{# ===== اسکریپت‌ها ===== #}
+<script src="{% static 'js/format-number.js' %}"></script>
 <script src="{% static 'js/panel.js' %}"></script>
 
 </body>
