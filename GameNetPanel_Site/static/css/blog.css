@@ -1,0 +1,15 @@
+.blog-container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 40px auto;
+}
+.blog-card {
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    background: var(--surface-dark);
+    border: 1px solid var(--border-dark);
+}
+.blog-card h2 {
+    color: var(--color-violet);
+}

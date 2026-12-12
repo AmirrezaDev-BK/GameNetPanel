@@ -34,5 +34,5 @@ urlpatterns = [
 
 
     path('search/', include('search.urls')),
-    path('blog/', include('blog.urls')),
+    path('blog/', include('gamenetpanel_blog.urls')),
 ]

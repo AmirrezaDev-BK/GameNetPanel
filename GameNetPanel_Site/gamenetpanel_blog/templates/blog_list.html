@@ -1,0 +1,19 @@
+{% load static %}
+{% extends 'home.html' %}
+{% block title %}
+وبلاگ گیم نت
+{% endblock %}
+{% block content %}
+<div class="blog-container">
+    <h1>Gamenetpanel وبلاگ</h1>
+    {% for post in posts %}
+    <div class="blog-card">
+        <h2>{{ post.title }}</h2>
+        <p>{{ post.content }}</p>
+        <small>{{ post.created_at }}</small>
+    </div>
+    {% empty %}
+    <p>هنوز مقاله ای وجود ندارد</p>
+    {% endfor %}
+</div>
+{% endblock %}
