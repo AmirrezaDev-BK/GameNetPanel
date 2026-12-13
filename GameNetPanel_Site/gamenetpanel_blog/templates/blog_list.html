@@ -73,7 +73,7 @@
                             <time class="blog-card__date" datetime="{{ post.created_at|date:'Y-m-d' }}">
                                 🗓 {{ post.created_at|date:'Y/m/d' }}
                             </time>
-                            <a href="{% url 'post_detail' post.pk %}" class="blog-card__link">
+                            <a href="{% url 'blog:post_detail' post.pk %}" class="blog-card__link">
                                 ادامه مطلب →
                             </a>
                         </div>
