@@ -758,44 +758,435 @@ a {
 /* ============================================================
    RESPONSIVE PATCH — tablet, mobile and narrow screens
    ============================================================ */
-html { -webkit-text-size-adjust: 100%; }
-body { overflow-x: hidden; }
-button, input, select, textarea { max-width: 100%; }
-.container, .wrap, .form-card, .auth-card, .logout-card { min-width: 0; }
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+button, input, select, textarea {
+    max-width: 100%;
+}
+
+.container, .wrap, .form-card, .auth-card, .logout-card {
+    min-width: 0;
+}
 
 @media (max-width: 767px) {
-  .container { padding-inline: 16px; }
-  .auth-page, .logout-page { min-height: 100svh; padding: 24px 14px; }
-  .auth-card, .logout-card { padding: 28px 20px; }
-  .auth-card__header h1 { font-size: 1.35rem; }
-  .form-page { padding-block: 22px; }
-  .form-card { padding: 22px 16px; }
-  .form-grid { grid-template-columns: minmax(0, 1fr) !important; }
-  .form-grid > *, .form-group, .form-group--full { min-width: 0; width: 100%; }
-  .form-card input, .form-card select, .form-card textarea,
-  .auth-form input, .auth-form select, .auth-form textarea { width: 100%; min-width: 0; }
-  .header__inner { flex-wrap: wrap; }
-  .header__actions { flex-wrap: wrap; gap: 8px; }
-  .header-nav { flex-wrap: wrap; }
-  .hero__actions { flex-wrap: wrap; }
-  .hero__actions .btn { flex: 1 1 140px; }
-  .logout-actions { width: 100%; }
-  .logout-actions .btn { flex: 1 1 120px; }
+    .container {
+        padding-inline: 16px;
+    }
+
+    .auth-page, .logout-page {
+        min-height: 100svh;
+        padding: 24px 14px;
+    }
+
+    .auth-card, .logout-card {
+        padding: 28px 20px;
+    }
+
+    .auth-card__header h1 {
+        font-size: 1.35rem;
+    }
+
+    .form-page {
+        padding-block: 22px;
+    }
+
+    .form-card {
+        padding: 22px 16px;
+    }
+
+    .form-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .form-grid > *, .form-group, .form-group--full {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .form-card input, .form-card select, .form-card textarea,
+    .auth-form input, .auth-form select, .auth-form textarea {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .header__inner {
+        flex-wrap: wrap;
+    }
+
+    .header__actions {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .header-nav {
+        flex-wrap: wrap;
+    }
+
+    .hero__actions {
+        flex-wrap: wrap;
+    }
+
+    .hero__actions .btn {
+        flex: 1 1 140px;
+    }
+
+    .logout-actions {
+        width: 100%;
+    }
+
+    .logout-actions .btn {
+        flex: 1 1 120px;
+    }
 }
 
 @media (max-width: 480px) {
-  body { font-size: 15px; }
-  .container { padding-inline: 12px; }
-  .auth-card, .logout-card { padding: 24px 16px; border-radius: 16px; }
-  .auth-card__header h1 { font-size: 1.2rem; }
-  .btn { max-width: 100%; white-space: normal; }
-  .form-card { padding: 18px 12px; }
-  .form-section-title { font-size: .95rem; }
+    body {
+        font-size: 15px;
+    }
+
+    .container {
+        padding-inline: 12px;
+    }
+
+    .auth-card, .logout-card {
+        padding: 24px 16px;
+        border-radius: 16px;
+    }
+
+    .auth-card__header h1 {
+        font-size: 1.2rem;
+    }
+
+    .btn {
+        max-width: 100%;
+        white-space: normal;
+    }
+
+    .form-card {
+        padding: 18px 12px;
+    }
+
+    .form-section-title {
+        font-size: .95rem;
+    }
 }
 
 @media (max-width: 360px) {
-  .auth-page, .logout-page { padding-inline: 8px; }
-  .auth-card, .logout-card { padding: 20px 12px; }
-  .header__actions { gap: 6px; }
-  .header-nav .btn { padding-inline: 8px; }
+    .auth-page, .logout-page {
+        padding-inline: 8px;
+    }
+
+    .auth-card, .logout-card {
+        padding: 20px 12px;
+    }
+
+    .header__actions {
+        gap: 6px;
+    }
+
+    .header-nav .btn {
+        padding-inline: 8px;
+    }
+}
+
+/* ============================================================
+   16. BLOG PAGE
+   ============================================================ */
+
+.blog-hero {
+    padding-block: 64px 48px;
+    text-align: center;
+    background: radial-gradient(circle at 20% 20%, rgba(121, 85, 232, 0.08), transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(57, 120, 246, 0.08), transparent 40%);
+}
+
+[data-theme="dark"] .blog-hero {
+    background: radial-gradient(circle at 20% 20%, rgba(121, 85, 232, 0.18), transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(57, 120, 246, 0.15), transparent 40%);
+}
+
+.blog-hero__badge {
+    display: inline-block;
+    padding: 6px 16px;
+    margin-bottom: 18px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--color-violet);
+    background: rgba(121, 85, 232, 0.10);
+    border: 1px solid rgba(121, 85, 232, 0.25);
+    border-radius: 999px;
+}
+
+[data-theme="dark"] .blog-hero__badge {
+    color: #b9a6ff;
+    background: rgba(121, 85, 232, 0.18);
+    border-color: rgba(121, 85, 232, 0.40);
+}
+
+.blog-hero__title {
+    font-size: 2.6rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 14px;
+    color: var(--color-text-main);
+}
+
+.blog-hero__title span {
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+.blog-hero__subtitle {
+    max-width: 600px;
+    margin-inline: auto;
+    font-size: 1.05rem;
+    color: var(--color-text-muted);
+}
+
+.blog-section {
+    padding-block: 24px 80px;
+}
+
+.blog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 28px;
+}
+
+.blog-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--surface-dark);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    transition: transform 240ms ease, box-shadow 240ms ease,
+    border-color 240ms ease, background 240ms ease;
+}
+
+.blog-card:hover {
+    transform: translateY(-6px);
+    background: var(--surface-dark-hover);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--border-violet);
+}
+
+.blog-card__media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: rgba(121, 85, 232, 0.06);
+}
+
+.blog-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 400ms ease;
+}
+
+.blog-card:hover .blog-card__img {
+    transform: scale(1.06);
+}
+
+.blog-card__placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: var(--color-text-muted);
+    background: linear-gradient(135deg, rgba(121, 85, 232, 0.08), rgba(57, 120, 246, 0.08));
+}
+
+[data-theme="dark"] .blog-card__placeholder {
+    background: linear-gradient(135deg, rgba(121, 85, 232, 0.18), rgba(57, 120, 246, 0.15));
+}
+
+.blog-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 22px 22px 20px;
+}
+
+.blog-card__title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--color-text-main);
+    margin-bottom: 10px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.blog-card__excerpt {
+    font-size: 0.93rem;
+    color: var(--color-text-muted);
+    line-height: 1.8;
+    margin-bottom: 18px;
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.blog-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-dark);
+    font-size: 0.85rem;
+}
+
+.blog-card__date {
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.blog-card__link {
+    font-weight: 700;
+    color: var(--color-violet);
+    transition: color 160ms ease, transform 160ms ease;
+    white-space: nowrap;
+}
+
+.blog-card__link:hover {
+    color: var(--color-pink);
+    transform: translateX(-4px);
+}
+
+[data-theme="dark"] .blog-card__link {
+    color: #b9a6ff;
+}
+
+[data-theme="dark"] .blog-card__link:hover {
+    color: #f0a0ff;
+}
+
+.blog-empty {
+    grid-column: 1 / -1;
+    padding: 64px 24px;
+    text-align: center;
+    background: var(--surface-dark);
+    border: 2px dashed var(--border-dark);
+    border-radius: var(--radius-lg);
+}
+
+.blog-empty__icon {
+    font-size: 3rem;
+    margin-bottom: 12px;
+}
+
+.blog-empty__title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--color-text-main);
+    margin-bottom: 8px;
+}
+
+.blog-empty__text {
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+}
+
+/* ============================================================
+   17. BLOG — RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 991px) {
+    .blog-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 22px;
+    }
+
+    .blog-hero {
+        padding-block: 48px 36px;
+    }
+
+    .blog-hero__title {
+        font-size: 2.1rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .blog-hero {
+        padding-block: 40px 28px;
+    }
+
+    .blog-hero__title {
+        font-size: 1.7rem;
+    }
+
+    .blog-hero__subtitle {
+        font-size: 0.95rem;
+    }
+
+    .blog-section {
+        padding-block: 16px 56px;
+    }
+
+    .blog-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .blog-card__body {
+        padding: 18px 16px 16px;
+    }
+
+    .blog-card__title {
+        font-size: 1.1rem;
+    }
+
+    .blog-card__excerpt {
+        font-size: 0.9rem;
+        -webkit-line-clamp: 2;
+    }
+
+    .blog-card__footer {
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .blog-hero__title {
+        font-size: 1.45rem;
+    }
+
+    .blog-card__body {
+        padding: 16px 14px 14px;
+    }
+
+    .blog-card__title {
+        font-size: 1.02rem;
+    }
+
+    .blog-empty {
+        padding: 40px 16px;
+    }
+
+    .blog-empty__icon {
+        font-size: 2.4rem;
+    }
 }

@@ -1,18 +1,145 @@
 {% load static %}
-{% block title %}
-وبلاگ گیم نت
-{% endblock %}
-{% block content %}
-<div class="blog-container">
-    <h1>Gamenetpanel وبلاگ</h1>
-    {% for post in posts %}
-    <div class="blog-card">
-        <h2>{{ post.title }}</h2>
-        <p>{{ post.content }}</p>
-        <small>{{ post.created_at }}</small>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وبلاگ گیم نت</title>
+
+    <!-- فونت وزیر -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="header">
+    <div class="container header__inner">
+        <a href="/" class="logo">
+            <img src="{% static 'images/logo.png' %}" alt="Gamenetpanel" class="logo__img">
+            <span class="logo__text">Gamenetpanel</span>
+        </a>
+
+        <nav class="header-nav">
+            <a href="/">خانه</a>
+            <a href="/blog/">وبلاگ</a>
+            <a href="/contact/">تماس با ما</a>
+
+            <!-- دکمه تغییر تم -->
+            <button class="theme-toggle" id="themeToggle" aria-label="تغییر تم">
+                🌙
+            </button>
+        </nav>
     </div>
-    {% empty %}
-    <p>هنوز مقاله ای وجود ندارد</p>
-    {% endfor %}
-</div>
-{% endblock %}
+</header>
+
+<!-- ================= BLOG HERO ================= -->
+<section class="blog-hero">
+    <div class="container">
+        <span class="blog-hero__badge">📝 وبلاگ</span>
+        <h1 class="blog-hero__title">
+            <span>Gamenetpanel</span> وبلاگ
+        </h1>
+        <p class="blog-hero__subtitle">
+            جدیدترین مقالات، آموزشها و اخبار دنیای گیم و تکنولوژی
+        </p>
+    </div>
+</section>
+
+<!-- ================= BLOG LIST ================= -->
+<section class="blog-section">
+    <div class="container">
+        <div class="blog-grid">
+            {% for post in posts %}
+                <article class="blog-card">
+                    <!-- تصویر پست -->
+                    <div class="blog-card__media">
+                        {% if post.blog_image %}
+                            <img src="{{ post.blog_image.url }}"
+                                 alt="{{ post.title }}"
+                                 class="blog-card__img"
+                                 loading="lazy">
+                        {% else %}
+                            <div class="blog-card__placeholder">
+                                <span>📷</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- بدنه -->
+                    <div class="blog-card__body">
+                        <h2 class="blog-card__title">{{ post.title }}</h2>
+                        <p class="blog-card__excerpt">{{ post.content|truncatewords:25 }}</p>
+                        <div class="blog-card__footer">
+                            <time class="blog-card__date" datetime="{{ post.created_at|date:'Y-m-d' }}">
+                                🗓 {{ post.created_at|date:'Y/m/d' }}
+                            </time>
+                            <a href="{% url 'post_detail' post.pk %}" class="blog-card__link">
+                                ادامه مطلب →
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="blog-empty">
+                    <div class="blog-empty__icon">📭</div>
+                    <h3 class="blog-empty__title">هنوز مقالهای وجود ندارد</h3>
+                    <p class="blog-empty__text">بهزودی مقالات جدیدی منتشر خواهد شد.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+    <div class="container">
+        ساخته شده با <span>♥</span> برای گیمرها — Gamenetpanel
+    </div>
+</footer>
+
+<!-- ================= MOBILE BOTTOM NAV ================= -->
+<nav class="nav">
+    <a href="/">
+        <span class="nav__icon">🏠</span>
+        <span class="nav__label">خانه</span>
+    </a>
+    <a href="/blog/">
+        <span class="nav__icon">📝</span>
+        <span class="nav__label">وبلاگ</span>
+    </a>
+    <a href="/" class="nav__cta">
+        <span class="nav__icon">🎮</span>
+        <span class="nav__label">شروع</span>
+    </a>
+    <a href="/contact/">
+        <span class="nav__icon">✉️</span>
+        <span class="nav__label">تماس</span>
+    </a>
+    <a href="/panel/">
+        <span class="nav__icon">👤</span>
+        <span class="nav__label">پنل</span>
+    </a>
+</nav>
+
+<!-- ================= THEME SCRIPT ================= -->
+<script>
+    (function () {
+        const root = document.documentElement;
+        const toggle = document.getElementById('themeToggle');
+        const saved = localStorage.getItem('theme') || 'light';
+
+        root.setAttribute('data-theme', saved);
+        toggle.textContent = saved === 'dark' ? '☀️' : '🌙';
+
+        toggle.addEventListener('click', function () {
+            const current = root.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        });
+    })();
+</script>
+
+</body>
+</html>
