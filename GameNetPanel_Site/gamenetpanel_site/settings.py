@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'gamenet_info',
     'panel',
     'search',
+    'gamenetpanel_blog'
 ]
 
 MIDDLEWARE = [
