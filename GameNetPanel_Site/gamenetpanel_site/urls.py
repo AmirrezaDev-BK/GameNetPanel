@@ -56,4 +56,5 @@ urlpatterns = [
     # جستجوی گیم‌نت‌ها (اپ search)
     # ============================================================
     path('search/', include('search.urls')),
+    path('blog/', include('gamenetpanel_blog.urls')),
 ]
