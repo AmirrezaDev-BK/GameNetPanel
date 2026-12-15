@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'search',
     'gamenetpanel_blog',
     'accounts',
+    'mapgame',
 ]
 
 MIDDLEWARE = [

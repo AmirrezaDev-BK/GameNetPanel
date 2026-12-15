@@ -79,6 +79,8 @@ urlpatterns = [
     #   /blog/           → blog_list
     #   /blog/<pk>/      → post_detail
     path('', include('gamenetpanel_blog.urls')),
+
+    path('map/', include('mapgame.urls')),
 ]
 
 # ============================================================
