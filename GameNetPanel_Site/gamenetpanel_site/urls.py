@@ -42,6 +42,7 @@ urlpatterns = [
     # تا Service Worker بتواند کل سایت را کنترل کند.
     path('sw.js', service_worker, name='service_worker'),
 
+    path('accounts/', include('accounts.urls')),
     # ============================================================
     # ۳. صفحه اصلی سایت + احراز هویت
     # ============================================================

@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>تأیید کد</title></head><body>
+<h1>کد پیامک‌شده را وارد کنید</h1><p>کد ۳ دقیقه اعتبار دارد و حداکثر ۵ بار می‌توانید آن را وارد کنید.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">تأیید کد</button></form>
+</body></html>

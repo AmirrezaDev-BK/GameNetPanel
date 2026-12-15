@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ورود</title></head>
+<body>
+<h1>ورود به حساب</h1>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form %}<p><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</p>{% endfor %}
+<button type="submit">ورود</button></form>
+<p><a href="{% url 'accounts:forgot_password' %}">فراموشی رمز عبور؟ ورود/بازیابی با پیامک</a></p>
+<p>حساب ندارید؟ <a href="{% url 'accounts:register' %}">ثبت‌نام</a></p>
+</body></html>

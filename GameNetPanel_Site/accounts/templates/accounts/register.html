@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ثبت‌نام</title></head>
+<body>
+<h1>ایجاد حساب کاربری</h1>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form %}<p><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</p>{% endfor %}
+<button type="submit">ثبت‌نام</button></form>
+<p>حساب دارید؟ <a href="{% url 'accounts:login' %}">ورود</a></p>
+</body></html>
