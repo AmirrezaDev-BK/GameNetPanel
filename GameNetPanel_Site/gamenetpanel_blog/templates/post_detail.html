@@ -8,6 +8,162 @@
 
     <!-- فونت وزیر -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- استایل اختصاصی صفحه جزئیات پست -->
+    <style>
+        /* ============================================================
+           صفحه جزئیات پست — تمام‌عرض و رسپانسیو
+           ============================================================ */
+
+        /* بخش اصلی مقاله: تمام‌عرض */
+        .post-page {
+            width: 100%;
+            padding: 32px 0 56px;
+        }
+
+        /* کانتینر محتوا: عرض خوانا، وسط‌چین */
+        .post-page__container {
+            width: 100%;
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* دکمه بازگشت */
+        .post-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 24px;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            text-decoration: none;
+            color: inherit;
+            background: rgba(127, 127, 127, 0.12);
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .post-back:hover {
+            background: rgba(127, 127, 127, 0.22);
+            transform: translateX(-3px);
+        }
+
+        /* سربرگ مقاله */
+        .post-header {
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(127, 127, 127, 0.2);
+        }
+
+        .post-title {
+            font-size: 2rem;
+            line-height: 1.5;
+            font-weight: 800;
+            margin: 0 0 14px;
+        }
+
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            font-size: 0.88rem;
+            opacity: 0.72;
+        }
+
+        /* ============================================================
+           تصویر شاخص — بدون قاب ثابت، هماهنگ با نسبت اصلی عکس
+           ============================================================ */
+        .post-cover {
+            width: 100%;
+            margin: 0 0 28px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(127, 127, 127, 0.1);
+            /* aspect-ratio حذف شد تا قاب با نسبت اصلی عکس هماهنگ شود */
+        }
+
+        .post-cover img {
+            width: 100%;
+            height: auto; /* ارتفاع با نسبت اصلی عکس تنظیم می‌شود */
+            display: block;
+            margin: 0 auto; /* وسط‌چین */
+            border-radius: 16px;
+        }
+
+        /* محتوای مقاله */
+        .post-content {
+            font-size: 1.08rem;
+            line-height: 2.15;
+            text-align: justify;
+            word-break: break-word;
+        }
+
+        .post-content p {
+            margin: 0 0 20px;
+        }
+
+        .post-content h2,
+        .post-content h3 {
+            margin: 28px 0 12px;
+            line-height: 1.6;
+        }
+
+        .post-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            margin: 18px 0;
+            display: block;
+        }
+
+        .post-content ul,
+        .post-content ol {
+            padding-right: 22px;
+            margin: 0 0 20px;
+        }
+
+        .post-content blockquote {
+            margin: 20px 0;
+            padding: 12px 18px;
+            border-right: 4px solid rgba(127, 127, 127, 0.4);
+            background: rgba(127, 127, 127, 0.08);
+            border-radius: 8px;
+        }
+
+        /* ============================================================
+           رسپانسیو
+           ============================================================ */
+        @media (max-width: 768px) {
+            .post-page {
+                padding: 20px 0 40px;
+            }
+
+            .post-page__container {
+                padding: 0 14px;
+            }
+
+            .post-title {
+                font-size: 1.5rem;
+            }
+
+            .post-content {
+                font-size: 1rem;
+                line-height: 2.05;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .post-title {
+                font-size: 1.25rem;
+            }
+
+            .post-meta {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -33,42 +189,40 @@
 </header>
 
 <!-- ================= POST DETAIL ================= -->
-<section class="blog-section">
-    <div class="container">
+<main class="post-page">
+    <div class="post-page__container">
 
         <!-- دکمه بازگشت -->
-        <a href="{% url 'blog:blog_list' %}" class="blog-card__link" style="display:inline-block; margin-bottom:20px;">
+        <a href="{% url 'blog:blog_list' %}" class="post-back">
             ← بازگشت به لیست مقالات
         </a>
 
-        <article class="blog-card" style="max-width: 800px; margin: 0 auto;">
-
-            <!-- تصویر پست -->
-            {% if post.blog_image %}
-                <div class="blog-card__media">
-                    <img src="{{ post.blog_image.url }}"
-                         alt="{{ post.title }}"
-                         class="blog-card__img">
-                </div>
-            {% endif %}
-
-            <!-- بدنه -->
-            <div class="blog-card__body">
-                <h1 class="blog-card__title">{{ post.title }}</h1>
-
-                <time class="blog-card__date" datetime="{{ post.created_at|date:'Y-m-d' }}">
+        <!-- سربرگ مقاله -->
+        <header class="post-header">
+            <h1 class="post-title">{{ post.title }}</h1>
+            <div class="post-meta">
+                <time datetime="{{ post.created_at|date:'Y-m-d' }}">
                     🗓 {{ post.created_at|date:'Y/m/d' }}
                 </time>
-
-                <div class="blog-card__content" style="margin-top: 20px; line-height: 2;">
-                    {{ post.content|linebreaks }}
-                </div>
             </div>
+        </header>
 
+        <!-- تصویر شاخص (با نسبت اصلی خودش، بدون بریدگی) -->
+        {% if post.blog_image %}
+            <figure class="post-cover">
+                <img src="{{ post.blog_image.url }}"
+                     alt="{{ post.title }}"
+                     loading="lazy">
+            </figure>
+        {% endif %}
+
+        <!-- محتوای مقاله -->
+        <article class="post-content">
+            {{ post.content|linebreaks }}
         </article>
 
     </div>
-</section>
+</main>
 
 <!-- ================= FOOTER ================= -->
 <footer class="footer">

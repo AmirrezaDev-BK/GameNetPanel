@@ -8,6 +8,50 @@
 
     <!-- فونت وزیر -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- استایل تکمیلی برای هماهنگی کارت‌ها با نسبت اصلی عکس -->
+    <style>
+        /* ============================================================
+           کارت‌های وبلاگ — هماهنگ با نسبت اصلی عکس
+           ============================================================ */
+
+        /* رسانه کارت: بدون قاب ثابت */
+        .blog-card__media {
+            width: 100%;
+            background: rgba(127, 127, 127, 0.1);
+            border-radius: 16px 16px 0 0;
+            overflow: hidden;
+            /* aspect-ratio حذف شد تا قاب با نسبت اصلی عکس هماهنگ شود */
+        }
+
+        .blog-card__img {
+            width: 100%;
+            height: auto; /* ارتفاع با نسبت اصلی عکس تنظیم می‌شود */
+            display: block;
+            object-fit: contain; /* عکس کامل دیده شود */
+        }
+
+        /* placeholder وقتی عکس نیست */
+        .blog-card__placeholder {
+            width: 100%;
+            aspect-ratio: 16 / 9; /* فقط برای حالت بدون عکس */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            opacity: 0.4;
+        }
+
+        /* ============================================================
+           رسپانسیو
+           ============================================================ */
+        @media (max-width: 768px) {
+            .blog-card__img {
+                width: 100%;
+                height: auto;
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -15,15 +59,16 @@
 <header class="header">
     <div class="container header__inner">
         <a href="/" class="logo">
-            <img src="{% static 'photo/LOGO2.png' %}" alt="Gamenetpanel" class="logo__img">
+            <img src="{% static 'photo/LOGO2.webp' %}" alt="Gamenetpanel" class="logo__img">
             <span class="logo__text">Gamenetpanel</span>
         </a>
 
-        <nav class="header-nav" aria-label="ناوبری اصلی">
-            <a href="{% url 'search' %}">کاربران</a>
-            <a href="{% url 'login' %}" class="btn btn--primary btn--sm">ورود</a>
-            <a href="{% url 'register_gamenet' %}" class="btn btn--outline btn--sm">ثبت‌نام</a>
+        <nav class="header-nav">
+            <a href="/">خانه</a>
+            <a href="/blog/">وبلاگ</a>
+            <a href="/contact/">تماس با ما</a>
 
+            <!-- دکمه تغییر تم -->
             <button class="theme-toggle" id="themeToggle" aria-label="تغییر تم">
                 🌙
             </button>
@@ -39,7 +84,7 @@
             <span>Gamenetpanel</span> وبلاگ
         </h1>
         <p class="blog-hero__subtitle">
-            جدیدترین مقالات، آموزشها و اخبار دنیای گیم و تکنولوژی
+            جدیدترین مقالات، آموزش‌ها و اخبار دنیای گیم و تکنولوژی
         </p>
     </div>
 </section>
@@ -81,8 +126,8 @@
             {% empty %}
                 <div class="blog-empty">
                     <div class="blog-empty__icon">📭</div>
-                    <h3 class="blog-empty__title">هنوز مقالهای وجود ندارد</h3>
-                    <p class="blog-empty__text">بهزودی مقالات جدیدی منتشر خواهد شد.</p>
+                    <h3 class="blog-empty__title">هنوز مقاله‌ای وجود ندارد</h3>
+                    <p class="blog-empty__text">به‌زودی مقالات جدیدی منتشر خواهد شد.</p>
                 </div>
             {% endfor %}
         </div>
