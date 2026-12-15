@@ -126,7 +126,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 
 # مسیر ذخیره تصاویر آپلودی (همان مسیری که خواسته بودید)
-MEDIA_ROOT = r'E:\GameNetPanel\GameNetPanel_Site\gamenetpanel_blog\blog_image'
+MEDIA_ROOT = BASE_DIR / 'media'
 # ============================================================
 # Email
 # ============================================================

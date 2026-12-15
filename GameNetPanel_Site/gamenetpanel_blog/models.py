@@ -15,7 +15,7 @@ class Post(models.Model):
     # null=True → در دیتابیس میتواند خالی (NULL) باشد
     # verbose_name='تصویر' → نام نمایشی فیلد در فرم ادمین
     blog_image = models.ImageField(
-        upload_to=r'E:\GameNetPanel\GameNetPanel_Site\static\blog_image',
+        upload_to='blog_image/',
         blank=True,
         null=True,
         verbose_name='تصویر',
