@@ -36,7 +36,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'gamenet_info',
     'panel',
-    'search',
     'gamenetpanel_blog'
 ]
 
