@@ -1,10 +1,928 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#7955e8">
+    <title>درباره ما | Game Net Panel</title>
+    <meta name="description"
+          content="درباره تیم TIN و Game Net Panel — پنل یکپارچه مدیریت گیم نت‌ها و نقشه کامل گیم نت‌ها. راهکاری حرفه‌ای برای صاحبان گیم نت و کاربران.">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        /* ============================================================
+           استایل‌های اختصاصی صفحه درباره ما
+           ============================================================ */
+
+        /* --- لوگو --- */
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .logo__img {
+            height: 48px;
+            width: auto;
+            max-width: 180px;
+            display: block;
+            object-fit: contain;
+            transition: transform 0.2s ease;
+        }
+
+        .logo:hover .logo__img {
+            transform: scale(1.05);
+        }
+
+        .logo:focus-visible {
+            outline: 2px solid var(--color-violet, #7955e8);
+            outline-offset: 4px;
+            border-radius: 6px;
+        }
+
+        .logo__text {
+            display: none;
+        }
+
+        /* --- هدر --- */
+        .header__inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .header__actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-inline-start: auto;
+        }
+
+        /* --- دکمه تغییر تم --- */
+        .theme-toggle {
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            line-height: 1;
+            background: var(--surface-dark-hover, #f9fafb);
+            color: var(--color-text-main, #1f2333);
+            border: 1px solid var(--border-dark, #e5e7eb);
+            border-radius: 50%;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.2s ease, background 0.3s ease, border-color 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.08) rotate(15deg);
+            border-color: var(--color-violet, #7955e8);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        /* --- Hero صفحه درباره ما --- */
+        .about-hero {
+            padding-block: 72px 48px;
+            text-align: center;
+            background: radial-gradient(circle at 15% 20%, rgba(121, 85, 232, 0.10), transparent 42%),
+            radial-gradient(circle at 85% 80%, rgba(57, 120, 246, 0.10), transparent 42%);
+        }
+
+        [data-theme="dark"] .about-hero {
+            background: radial-gradient(circle at 15% 20%, rgba(121, 85, 232, 0.20), transparent 42%),
+            radial-gradient(circle at 85% 80%, rgba(57, 120, 246, 0.18), transparent 42%);
+        }
+
+        .about-hero__badge {
+            display: inline-block;
+            padding: 6px 16px;
+            margin-bottom: 18px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--color-violet);
+            background: rgba(121, 85, 232, 0.10);
+            border: 1px solid rgba(121, 85, 232, 0.25);
+            border-radius: 999px;
+        }
+
+        [data-theme="dark"] .about-hero__badge {
+            color: #b9a6ff;
+            background: rgba(121, 85, 232, 0.18);
+            border-color: rgba(121, 85, 232, 0.40);
+        }
+
+        .about-hero__title {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--color-text-main);
+            margin-bottom: 16px;
+        }
+
+        .about-hero__title span {
+            background: var(--gradient-brand);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        .about-hero__subtitle {
+            max-width: 680px;
+            margin-inline: auto;
+            font-size: 1.05rem;
+            color: var(--color-text-muted);
+        }
+
+        /* --- بخش داستان ما --- */
+        .about-story {
+            padding-block: 56px;
+        }
+
+        .about-story__grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 32px;
+            align-items: center;
+        }
+
+        .about-story__text p {
+            font-size: 0.98rem;
+            color: var(--color-text-muted);
+            line-height: 1.9;
+        }
+
+        .about-story__text p strong {
+            color: var(--color-text-main);
+        }
+
+        .about-story__media {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .about-story__logo {
+            width: 100%;
+            max-width: 340px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            object-fit: contain;
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            padding: 18px;
+        }
+
+        /* --- کارت‌های آماری --- */
+        .stats {
+            padding-block: 40px 64px;
+        }
+
+        .stats__grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 18px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 26px 16px;
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            transition: transform 220ms ease, box-shadow 220ms ease,
+            border-color 220ms ease, background 220ms ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-6px);
+            background: var(--surface-dark-hover);
+            box-shadow: var(--shadow-card-hover);
+            border-color: var(--border-violet);
+        }
+
+        .stat-card__num {
+            display: block;
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: var(--gradient-brand);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .stat-card__label {
+            font-size: 0.9rem;
+            color: var(--color-text-muted);
+        }
+
+        /* --- بخش تیم --- */
+        .team-section {
+            padding-block: 64px;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 22px;
+        }
+
+        .team-card {
+            padding: 28px 22px;
+            text-align: center;
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            transition: transform 220ms ease, box-shadow 220ms ease,
+            border-color 220ms ease, background 220ms ease;
+        }
+
+        .team-card:hover {
+            transform: translateY(-6px);
+            background: var(--surface-dark-hover);
+            box-shadow: var(--shadow-card-hover);
+            border-color: var(--border-violet);
+        }
+
+        .team-card__avatar {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            border: 3px solid rgba(121, 85, 232, 0.25);
+            background: var(--surface-dark-hover);
+        }
+
+        .team-card__name {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--color-text-main);
+            margin-bottom: 4px;
+        }
+
+        .team-card__role {
+            font-size: 0.86rem;
+            color: var(--color-violet);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        [data-theme="dark"] .team-card__role {
+            color: #b9a6ff;
+        }
+
+        .team-card__bio {
+            font-size: 0.9rem;
+            color: var(--color-text-muted);
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* --- بخش نقشه گیم نت‌ها --- */
+        .map-section {
+            padding-block: 64px;
+        }
+
+        .map-box {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 28px;
+            align-items: center;
+            padding: 32px 28px;
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+        }
+
+        .map-box__icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            margin-bottom: 14px;
+            font-size: 1.8rem;
+            border-radius: 16px;
+            background: rgba(121, 85, 232, 0.10);
+            border: 1px solid rgba(121, 85, 232, 0.25);
+        }
+
+        [data-theme="dark"] .map-box__icon {
+            background: rgba(121, 85, 232, 0.22);
+            border-color: rgba(121, 85, 232, 0.40);
+        }
+
+        .map-box__title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--color-text-main);
+            margin-bottom: 10px;
+        }
+
+        .map-box__title span {
+            background: var(--gradient-brand);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        .map-box__text {
+            font-size: 0.96rem;
+            color: var(--color-text-muted);
+            line-height: 1.9;
+            margin-bottom: 14px;
+        }
+
+        .map-box__list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 18px;
+            padding: 0;
+        }
+
+        .map-box__list li {
+            position: relative;
+            padding-right: 22px;
+            font-size: 0.92rem;
+            color: var(--color-text-main);
+        }
+
+        .map-box__list li::before {
+            content: "✓";
+            position: absolute;
+            right: 0;
+            top: 0;
+            color: var(--color-violet);
+            font-weight: 800;
+        }
+
+        [data-theme="dark"] .map-box__list li::before {
+            color: #b9a6ff;
+        }
+
+        .map-box__preview {
+            width: 100%;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(135deg, rgba(121, 85, 232, 0.10), rgba(57, 120, 246, 0.10));
+            padding: 22px;
+            text-align: center;
+        }
+
+        [data-theme="dark"] .map-box__preview {
+            background: linear-gradient(135deg, rgba(121, 85, 232, 0.18), rgba(57, 120, 246, 0.15));
+        }
+
+        .map-box__preview-icon {
+            font-size: 3.2rem;
+            margin-bottom: 8px;
+        }
+
+        .map-box__preview-text {
+            font-size: 0.9rem;
+            color: var(--color-text-muted);
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* --- بخش ارزش‌ها --- */
+        .values-section {
+            padding-block: 64px;
+        }
+
+        .value-card {
+            padding: 28px 24px;
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            transition: transform 220ms ease, box-shadow 220ms ease,
+            border-color 220ms ease, background 220ms ease;
+        }
+
+        .value-card:hover {
+            transform: translateY(-6px);
+            background: var(--surface-dark-hover);
+            box-shadow: var(--shadow-card-hover);
+            border-color: var(--border-violet);
+        }
+
+        .value-card__icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            margin-bottom: 14px;
+            font-size: 1.6rem;
+            border-radius: 14px;
+            background: rgba(121, 85, 232, 0.10);
+            border: 1px solid rgba(121, 85, 232, 0.25);
+        }
+
+        [data-theme="dark"] .value-card__icon {
+            background: rgba(121, 85, 232, 0.22);
+            border-color: rgba(121, 85, 232, 0.40);
+        }
+
+        .value-card__title {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--color-text-main);
+            margin-bottom: 8px;
+        }
+
+        .value-card__text {
+            font-size: 0.94rem;
+            color: var(--color-text-muted);
+            line-height: 1.85;
+            margin: 0;
+        }
+
+        /* --- بخش چشم‌انداز / CTA --- */
+        .vision-section {
+            padding-block: 56px 72px;
+        }
+
+        .vision-box {
+            padding: 44px 32px;
+            text-align: center;
+            background: radial-gradient(circle at 20% 20%, rgba(121, 85, 232, 0.12), transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(57, 120, 246, 0.12), transparent 50%),
+            var(--surface-dark);
+            border: 1px solid var(--border-violet);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+        }
+
+        [data-theme="dark"] .vision-box {
+            background: radial-gradient(circle at 20% 20%, rgba(121, 85, 232, 0.22), transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(57, 120, 246, 0.18), transparent 50%),
+            var(--surface-dark);
+        }
+
+        .vision-box__title {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--color-text-main);
+            margin-bottom: 12px;
+        }
+
+        .vision-box__title span {
+            background: var(--gradient-brand);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        .vision-box__text {
+            max-width: 640px;
+            margin-inline: auto;
+            font-size: 1rem;
+            color: var(--color-text-muted);
+            line-height: 1.9;
+            margin-bottom: 24px;
+        }
+
+        .vision-box__actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        /* --- ریسپانسیو --- */
+        @media (max-width: 767px) {
+            .logo__img {
+                height: 30px;
+                max-width: 130px;
+            }
+
+            .theme-toggle {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+
+            .about-hero {
+                padding-block: 44px 32px;
+            }
+
+            .about-hero__title {
+                font-size: 1.7rem;
+            }
+
+            .about-hero__subtitle {
+                font-size: 0.95rem;
+            }
+
+            .about-story__grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .about-story__media {
+                order: -1;
+            }
+
+            .about-story__logo {
+                max-width: 240px;
+            }
+
+            .map-box {
+                grid-template-columns: 1fr;
+                padding: 24px 18px;
+            }
+
+            .vision-box {
+                padding: 32px 18px;
+            }
+
+            .vision-box__title {
+                font-size: 1.35rem;
+            }
+
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .logo__img {
+                height: 26px;
+                max-width: 110px;
+            }
+
+            .theme-toggle {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
+            }
+
+            .about-hero__title {
+                font-size: 1.45rem;
+            }
+
+            .stat-card__num {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
 </head>
 <body>
+
+<!-- ===== Header (مطابق home.html) ===== -->
+<header class="header">
+    <div class="container header__inner">
+
+        <a href="/" class="logo" aria-label="صفحه اصلی Game Net Panel">
+            <img
+                    src="{% static 'photo/LOGO2.png' %}"
+                    alt="Game Net Panel"
+                    class="logo__img"
+            >
+        </a>
+
+        <div class="header__actions">
+
+            <button id="themeToggle" class="theme-toggle" type="button"
+                    aria-label="تغییر تم تاریک/روشن" title="تغییر تم">
+                <span id="themeIcon" aria-hidden="true">🌙</span>
+            </button>
+
+            <nav class="header-nav" aria-label="ناوبری اصلی">
+                <a href="/#features">ویژگی‌ها</a>
+                <a href="/#owners">صاحبان گیم نت</a>
+                <a href="{% url 'AboutUs:AboutUs_page' %}">درباره ما</a>
+                <a href="{% url 'blog:blog_list' %}">وبلاگ</a>
+                <a href="{% url 'login' %}" class="btn btn--primary btn--sm">ورود</a>
+                <a href="{% url 'register_gamenet' %}" class="btn btn--outline btn--sm">ثبت‌نام</a>
+            </nav>
+        </div>
+    </div>
+</header>
+
+<main>
+
+    <!-- ===== Hero ===== -->
+    <section class="about-hero">
+        <div class="container">
+            <span class="about-hero__badge">درباره ما</span>
+            <h1 class="about-hero__title">راهکاری حرفه‌ای برای <span>گیم نت‌ها</span></h1>
+            <p class="about-hero__subtitle">
+                Game Net Panel با یک هدف ساده اما بزرگ ساخته شد: حل مشکل گیم نت‌ها.
+                مدیریت یکپارچه دستگاه‌ها، بوفه و فروش، همراه با نقشه کامل گیم نت‌ها برای کاربران.
+            </p>
+        </div>
+    </section>
+
+    <!-- ===== داستان ما ===== -->
+    <section class="about-story">
+        <div class="container">
+            <div class="about-story__grid">
+
+                <div class="about-story__text">
+                    <h2 class="section__title" style="text-align:right;">
+                        داستان <span>ما</span>
+                    </h2>
+                    <p>
+                        <strong>Game Net Panel</strong> با یک هدف مشخص متولد شد:
+                        <strong>حل مشکل گیم نت‌ها</strong>. گیم نت‌های شلوغ با دفتر و کاغذ مدیریت می‌شدند،
+                        دستگاه‌ها و بوفه پراکنده بود، خطاهای انسانی زیاد بود و کاربران هم راهی برای
+                        پیدا کردن گیم نت مناسب خود نداشتند.
+                    </p>
+                    <p>
+                        ما یک پنل یکپارچه طراحی کردیم که مدیریت دستگاه‌ها، بوفه، فروش و گزارش‌ها را
+                        ساده و دقیق می‌کند. در کنار آن، <strong>نقشه کامل گیم نت‌ها</strong> را ارائه
+                        دادیم تا کاربران بتوانند تمام گیم نت‌های موجود در سایت را با اطلاعات کامل
+                        روی نقشه ببینند.
+                    </p>
+                    <p>
+                        هدف ما این است که صاحبان گیم نت با خیال راحت مدیریت کنند، خطاها به حداقل برسد
+                        و کاربران بهترین تجربه را پیدا کنند. Game Net Panel یک راهکار حرفه‌ای برای
+                        رشد و بهره‌وری گیم نت‌هاست.
+                    </p>
+                </div>
+
+                <div class="about-story__media">
+                    <img
+                            src="{% static 'photo/TinLOGO.jpg' %}"
+                            alt="تیم TIN — طراحان ایده‌های نوین"
+                            class="about-story__logo"
+                    >
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== آمار ===== -->
+    <section class="stats">
+        <div class="container">
+            <div class="stats__grid">
+
+                <div class="stat-card">
+                    <span class="stat-card__num">+۱</span>
+                    <span class="stat-card__label">پنل یکپارچه</span>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-card__num">∞</span>
+                    <span class="stat-card__label">دستگاه قابل مدیریت</span>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-card__num">🗺️</span>
+                    <span class="stat-card__label">نقشه کامل گیم نت‌ها</span>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-card__num">۱۰۰٪</span>
+                    <span class="stat-card__label">واکنش‌گرا</span>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== نقشه گیم نت‌ها ===== -->
+    <section class="map-section" id="map-game">
+        <div class="container">
+            <h2 class="section__title">نقشه <span>گیم نت‌ها</span></h2>
+            <p class="section__desc">
+                تمام گیم نت‌های موجود در سایت را روی نقشه ببین؛ با اطلاعات کامل و دسترسی سریع.
+            </p>
+
+            <div class="map-box">
+
+                <div>
+                    <span class="map-box__icon" aria-hidden="true">🗺️</span>
+                    <h3 class="map-box__title">Map <span>Game</span></h3>
+                    <p class="map-box__text">
+                        بخش <strong>Map Game</strong> یکی از قابلیت‌های کلیدی Game Net Panel است.
+                        روی یک نقشه تعاملی، همه گیم نت‌های ثبت‌شده در سایت نمایش داده می‌شوند و
+                        می‌توانی با یک نگاه، نزدیک‌ترین و بهترین گیم نت‌ها را پیدا کنی.
+                    </p>
+                    <ul class="map-box__list">
+                        <li>نمایش تمام گیم نت‌های موجود در سایت روی نقشه</li>
+                        <li>مشاهده اطلاعات کامل هر گیم نت (نام، آدرس، امتیاز و نظرات)</li>
+                        <li>پیدا کردن نزدیک‌ترین گیم نت به موقعیت فعلی</li>
+                        <li>جستجو و فیلتر گیم نت‌ها بر اساس نیاز</li>
+                    </ul>
+                    <a href="#" class="btn btn--primary btn--sm">مشاهده نقشه گیم نت‌ها</a>
+                </div>
+
+                <div class="map-box__preview" aria-hidden="true">
+                    <div class="map-box__preview-icon">🗺️</div>
+                    <p class="map-box__preview-text">
+                        نقشه تعاملی گیم نت‌ها<br>
+                        با اطلاعات کامل و امکان جستجو
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== تیم ما ===== -->
+    <section class="team-section">
+        <div class="container">
+            <h2 class="section__title">تیم <span>ما</span></h2>
+            <p class="section__desc">
+                تیم TIN — طراحان ایده‌های نوین؛ تیمی که با تمرکز بر حل مشکل گیم نت‌ها
+                Game Net Panel را ساخت.
+            </p>
+
+            <div class="team-grid">
+
+                <article class="team-card">
+                    <img src="{% static 'photo/TinLOGO.jpg' %}" alt="تیم TIN" class="team-card__avatar">
+                    <h3 class="team-card__name">تیم TIN</h3>
+                    <p class="team-card__role">طراحان ایده‌های نوین</p>
+                    <p class="team-card__bio">
+                        تیمی با تمرکز بر ایده‌پردازی و طراحی راهکارهای نوین برای حل مشکل گیم نت‌ها.
+                    </p>
+                </article>
+
+                <article class="team-card">
+                    <img src="{% static 'photo/TinLOGO.jpg' %}" alt="توسعه‌دهندگان" class="team-card__avatar">
+                    <h3 class="team-card__name">توسعه‌دهندگان</h3>
+                    <p class="team-card__role">Backend & Frontend</p>
+                    <p class="team-card__bio">
+                        ساخت زیرساخت پنل، APIها، نقشه تعاملی گیم نت‌ها و رابط کاربری واکنش‌گرا
+                        برای دسکتاپ و موبایل.
+                    </p>
+                </article>
+
+                <article class="team-card">
+                    <img src="{% static 'photo/TinLOGO.jpg' %}" alt="طراحان تجربه" class="team-card__avatar">
+                    <h3 class="team-card__name">طراحان تجربه</h3>
+                    <p class="team-card__role">UX / UI</p>
+                    <p class="team-card__bio">
+                        طراحی مسیرهای ساده برای صاحبان گیم نت و کاربران؛ از مدیریت دستگاه‌ها تا
+                        پیدا کردن گیم نت روی نقشه.
+                    </p>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== ارزش‌ها ===== -->
+    <section class="values-section">
+        <div class="container">
+            <h2 class="section__title">ارزش‌های <span>ما</span></h2>
+            <p class="section__desc">چیزهایی که در ساخت Game Net Panel به آن‌ها پایبندیم.</p>
+
+            <div class="grid">
+
+                <article class="value-card">
+                    <span class="value-card__icon" aria-hidden="true">🎯</span>
+                    <h3 class="value-card__title">سادگی</h3>
+                    <p class="value-card__text">
+                        پنل باید بدون آموزش طولانی قابل استفاده باشد؛ هر کاری در کمترین کلیک.
+                    </p>
+                </article>
+
+                <article class="value-card">
+                    <span class="value-card__icon" aria-hidden="true">🔒</span>
+                    <h3 class="value-card__title">اعتماد</h3>
+                    <p class="value-card__text">
+                        اطلاعات گیم نت و کاربران نزد ما امن است و گزارش‌ها دقیق و شفاف ارائه می‌شوند.
+                    </p>
+                </article>
+
+                <article class="value-card">
+                    <span class="value-card__icon" aria-hidden="true">⚡</span>
+                    <h3 class="value-card__title">بهره‌وری</h3>
+                    <p class="value-card__text">
+                        مدیریت لحظه‌ای دستگاه‌ها و بوفه؛ بدون توقف و بدون کاغذبازی.
+                    </p>
+                </article>
+
+                <article class="value-card">
+                    <span class="value-card__icon" aria-hidden="true">🗺️</span>
+                    <h3 class="value-card__title">نقشه کامل</h3>
+                    <p class="value-card__text">
+                        همه گیم نت‌های سایت روی نقشه، با اطلاعات کامل و قابل جستجو.
+                    </p>
+                </article>
+
+                <article class="value-card">
+                    <span class="value-card__icon" aria-hidden="true">🤝</span>
+                    <h3 class="value-card__title">همکاری</h3>
+                    <p class="value-card__text">
+                        بازخورد صاحبان گیم نت و کاربران، مسیر توسعه ما را شکل می‌دهد.
+                    </p>
+                </article>
+
+                <article class="value-card">
+                    <span class="value-card__icon" aria-hidden="true">🚀</span>
+                    <h3 class="value-card__title">نوآوری</h3>
+                    <p class="value-card__text">
+                        تیم TIN همیشه به دنبال ایده‌های نوین برای بهتر کردن تجربه گیم نت است.
+                    </p>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== چشم‌انداز / CTA ===== -->
+    <section class="vision-section">
+        <div class="container">
+            <div class="vision-box">
+                <h2 class="vision-box__title">چشم‌انداز <span>ما</span></h2>
+                <p class="vision-box__text">
+                    می‌خواهیم Game Net Panel به استانداردی برای مدیریت گیم نت‌ها تبدیل شود؛
+                    جایی که هر صاحب گیم نت بتواند با خیال راحت مدیریت کند و هر کاربر بهترین
+                    تجربه را پیدا کند. نقشه کامل گیم نت‌ها فقط یکی از قدم‌های ماست.
+                    اگر صاحب گیم نت هستی یا ایده‌ای برای بهتر شدن پنل داری، خوشحال می‌شویم بشنویم.
+                </p>
+                <div class="vision-box__actions">
+                    <a href="{% url 'register_gamenet' %}" class="btn btn--primary">شروع کنید</a>
+                    <a href="{% url 'login' %}" class="btn btn--outline">ورود</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+    <div class="container">
+        ساخته شده با <span aria-hidden="true">♥</span> برای گیم نت‌های شلوغ — Game Net Panel
+    </div>
+</footer>
+
+<!-- ===== Mobile Bottom Navigation ===== -->
+<nav class="nav" aria-label="ناوبری موبایل">
+
+    <a href="/">
+        <span class="nav__icon" aria-hidden="true">🏠</span>
+        <span class="nav__label">خانه</span>
+    </a>
+
+    <a href="/#features">
+        <span class="nav__icon" aria-hidden="true">✨</span>
+        <span class="nav__label">ویژگی‌ها</span>
+    </a>
+
+    <a href="{% url 'login' %}">
+        <span class="nav__icon" aria-hidden="true">🔑</span>
+        <span class="nav__label">ورود</span>
+    </a>
+
+    <a href="{% url 'register_gamenet' %}" class="nav__cta">
+        <img src="{% static 'photo/LOGO2.png' %}" alt="" class="nav__logo">
+        <span class="nav__label">ثبت‌نام</span>
+    </a>
+
+</nav>
+
+<!-- ===== اسکریپت تغییر تم ===== -->
+<script>
+    (function () {
+        const html = document.documentElement;
+        const btn = document.getElementById('themeToggle');
+        const icon = document.getElementById('themeIcon');
+
+        function applyTheme(theme) {
+            html.setAttribute('data-theme', theme);
+            icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('theme', theme);
+        }
+
+        applyTheme(localStorage.getItem('theme') || 'light');
+
+        btn.addEventListener('click', () => {
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+        });
+    })();
+</script>
 
 </body>
 </html>
