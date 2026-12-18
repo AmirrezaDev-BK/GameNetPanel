@@ -36,7 +36,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'gamenet_info',
     'panel',
-    'gamenetpanel_blog'
+    'gamenetpanel_blog',
+    'AboutUs'
 ]
 
 MIDDLEWARE = [
