@@ -72,7 +72,7 @@ urlpatterns = [
     #   /blog/           → blog_list
     #   /blog/<pk>/      → post_detail
     path('', include('gamenetpanel_blog.urls')),
-    path('AU', include('AboutUs.urls')),
+    path('', include('AboutUs.urls')),
 ]
 
 # ============================================================
