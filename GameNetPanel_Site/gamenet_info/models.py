@@ -18,7 +18,7 @@ class Gamenet(models.Model):
     """
 
     # ----- اتصال به کاربر -----
-    user = models.OneToOneField(
+    user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,  # اگه کاربر حذف شد، گیم‌نت هم حذف بشه
         related_name='gamenet',  # دسترسی از سمت کاربر: user.gamenet

@@ -11,6 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
+<link rel="stylesheet" href="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.css">
+<script src="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.js"></script>
+
 <script>
 try {
   const savedTheme = localStorage.getItem('mapGameTheme');
@@ -127,7 +130,8 @@ try {
 :root[data-theme="light"] .leaflet-popup-content-wrapper,
 :root[data-theme="light"] .leaflet-popup-tip{background:#fff;color:#17233b}
 :root[data-theme="light"] .leaflet-control-zoom a{background:#fff;color:#27344c;border-color:#e3e8f1}
-:root[data-theme="light"] .card-cover-overlay{background:rgba(15,23,42,.68)}
+:root[data-theme="light"] .card-cover-overlay{background: rgb(251 251 251 / 0)
+}
 :root[data-theme="light"] .card-cover-overlay .status-open{color:#6ee7b7}
 :root[data-theme="light"] .card-cover-overlay .status-closed{color:#fca5a5}
 :root[data-theme="light"] .leaflet-control-attribution{background:rgba(255,255,255,.88)!important}
@@ -358,7 +362,7 @@ img,svg{display:block;max-width:100%}
 @media (min-width:900px){
   .layout{
     display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,420px);
+    grid-template-columns:minmax(0,1fr) minmax(0,660px);
     gap:var(--sp-5);
     align-items:start;
   }
@@ -467,7 +471,7 @@ img,svg{display:block;max-width:100%}
 }
 .card-cover-overlay .status-open{color:#34d399}
 .card-cover-overlay .status-closed{color:#f87171}
-.card-cover-overlay .card-rating{color:var(--text)}
+.card-cover-overlay .card-rating{color:#ffffff}
 .card-cover-overlay .card-rating .star{color:var(--warning)}
 .card-gallery-count{
   position:absolute;
@@ -1323,7 +1327,7 @@ body:has(.main.view-map) .view-toggle-btn{
 <header class="header">
   <div class="container header-inner">
     <a href="#" class="logo" aria-label="mapGame - صفحه اصلی">
-      <span class="logo-mark" aria-hidden="true">🎮</span>
+      <span class="logo-mark" aria-hidden="true"><img src="{% static 'img/logoMapgame.png' %}" alt="logo"></span>
       <span class="logo-text">map<span class="accent">Game</span></span>
     </a>
 
@@ -1662,11 +1666,16 @@ const IRAN_BOUNDS = [[24.5, 43.5], [40.5, 64.5]];
 
 function initMap() {
   if (typeof L === 'undefined') {
-    mapLoading.innerHTML = '<div>⚠️ برای نمایش نقشه به اتصال اینترنت نیاز است.</div>';
+    mapLoading.innerHTML = '<div>⚠️ کتابخانه نقشه نشان بارگذاری نشد. اتصال اینترنت را بررسی کنید.</div>';
     return;
   }
 
-  map = L.map('map', {
+  if (mapInitialized) return;
+
+  // نقشه پایه از سرویس نشان دریافت می‌شود؛ نیازی به tileLayer جداگانه نیست.
+  map = new L.Map('map', {
+    key: 'web.b0b9d9d585c44a869f9049a4225bafaa',
+    maptype: 'dreamy',
     center: [32.4279, 53.6880],
     zoom: 5,
     minZoom: 5,
@@ -1677,15 +1686,14 @@ function initMap() {
     scrollWheelZoom: true
   });
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '© OpenStreetMap'
-  }).addTo(map);
-
   markersLayer = L.layerGroup().addTo(map);
   mapInitialized = true;
   mapLoading.style.display = 'none';
-  map.fitBounds(L.latLngBounds(IRAN_BOUNDS), { padding: [12, 12], animate: false });
+
+  map.fitBounds(L.latLngBounds(IRAN_BOUNDS), {
+    padding: [12, 12],
+    animate: false
+  });
 
   window.addEventListener('resize', debounce(() => {
     if (map) map.invalidateSize();
@@ -2470,53 +2478,33 @@ locateBtn.addEventListener('click', () => {
 /* ===================================================
    BOOT
    =================================================== */
-let leafletLoadStarted = false;
 function loadLeafletInBackground() {
-  if (leafletLoadStarted || window.L) {
-    if (window.L && !mapInitialized) initMap();
+  // SDK نشان در head صفحه بارگذاری شده است.
+  if (typeof L === 'undefined') {
+    mapLoading.innerHTML = '<div>⚠️ SDK نشان بارگذاری نشد. آدرس‌های SDK و دسترسی دامنه را بررسی کنید.</div>';
+    console.error('Neshan Leaflet SDK is not available (window.L is undefined).');
     return;
   }
-  leafletLoadStarted = true;
-  const mapLoadFallback = setTimeout(() => {
-    if (!mapInitialized && mapLoading) mapLoading.style.display = 'none';
-  }, 9000);
 
-  const css = document.createElement('link');
-  css.rel = 'stylesheet';
-  css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-  css.media = 'print';
-  css.onload = () => { css.media = 'all'; };
-  document.head.appendChild(css);
+  try {
+    initMap();
+    const current = getFiltered();
+    renderMarkers(current);
 
-  const script = document.createElement('script');
-  script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-  script.async = true;
-  script.onload = () => {
-    clearTimeout(mapLoadFallback);
-    try {
-      initMap();
-      const current = getFiltered();
-      renderMarkers(current);
-      setTimeout(() => {
-        if (!mapInitialized) return;
-        map.invalidateSize({ pan: false });
-        if (pendingMapFocusId !== null) {
-          const idToFocus = pendingMapFocusId;
-          pendingMapFocusId = null;
-          focusMarker(idToFocus, true);
-        }
-      }, 100);
-    } catch (error) {
-      console.error('Map initialization failed:', error);
-      mapLoading.style.display = 'none';
-    }
-  };
-  script.onerror = () => {
-    clearTimeout(mapLoadFallback);
-    mapLoading.style.display = 'none';
-    console.warn('Leaflet could not be loaded; the game-net list remains available.');
-  };
-  document.head.appendChild(script);
+    setTimeout(() => {
+      if (!mapInitialized) return;
+      map.invalidateSize({ pan: false });
+
+      if (pendingMapFocusId !== null) {
+        const idToFocus = pendingMapFocusId;
+        pendingMapFocusId = null;
+        focusMarker(idToFocus, true);
+      }
+    }, 150);
+  } catch (error) {
+    console.error('Neshan map initialization failed:', error);
+    mapLoading.innerHTML = '<div>⚠️ راه‌اندازی نقشه نشان ناموفق بود. کلید API و تنظیمات پنل نشان را بررسی کنید.</div>';
+  }
 }
 
 async function boot() {

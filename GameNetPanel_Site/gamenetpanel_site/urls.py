@@ -80,6 +80,8 @@ urlpatterns = [
     #   /blog/<pk>/      → post_detail
     path('', include('gamenetpanel_blog.urls')),
 
+    path('game-center/', include('page.urls')),
+
     path('map/', include('mapgame.urls')),
 ]
 

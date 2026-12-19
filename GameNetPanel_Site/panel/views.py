@@ -27,12 +27,11 @@ from .models import (                             # مدل‌های همین ا�
 # توابع کمکی عمومی
 # ============================================================
 
-def get_my_gamenet(request):                      # گیم‌نت کاربر جاری
-    if not request.user.is_authenticated:         # اگر لاگین نیست
-        return None                               # هیچ
-    if hasattr(request.user, 'gamenet'):          # اگر گیم‌نت دارد
-        return request.user.gamenet               # برگردان
-    return None                                   # وگرنه هیچ
+def get_my_gamenet(request):
+    if not request.user.is_authenticated:
+        return None
+
+    return request.user.gamenet.order_by('-created_at').first()                                  # وگرنه هیچ
 
 
 def api_error(message, status=400):               # پاسخ خطای API

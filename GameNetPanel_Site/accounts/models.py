@@ -3,6 +3,8 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
+
+# پروفایل قدیمی برای حفظ سازگاری و داده‌های قبلی
 class UserProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
                                 related_name="profile", verbose_name="کاربر")
@@ -14,6 +16,7 @@ class UserProfile(models.Model):
         return f"{self.user.username} - {self.phone}"
 
 
+# کدهای قبلی OTP برای توسعه احراز هویت آینده نگه داشته شده‌اند
 class VerificationCode(models.Model):
     class Purpose(models.TextChoices):
         LOGIN = "login", "ورود پیامکی"
@@ -34,8 +37,7 @@ class VerificationCode(models.Model):
 
     @property
     def is_valid(self):
-        return (not self.is_used and self.attempts < 5
-                and timezone.now() < self.expires_at)
+        return not self.is_used and self.attempts < 5 and timezone.now() < self.expires_at
 
     @classmethod
     def expiry_time(cls):

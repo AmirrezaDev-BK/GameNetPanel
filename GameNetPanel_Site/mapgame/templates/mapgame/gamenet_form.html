@@ -1,0 +1,9 @@
+{% extends 'mapgame/base.html' %}
+{% block title %}{{ page_title }}{% endblock %}{% block heading %}{{ page_title }}{% endblock %}
+{% block content %}<div class="form-wrap"><div class="section-head"><div><h2>{{ page_title }}</h2><p>اطلاعات مجموعه و موقعیت آن روی نقشه را وارد کنید.</p></div><a class="button button-outline" href="{% url 'mapgame:dashboard' %}">بازگشت</a></div>
+<form method="post" class="panel-form">{% csrf_token %}
+  <h3>اطلاعات اصلی</h3><div class="form-grid">{% for field in gamenet_form %}<div class="field {% if field.name == 'address' or field.name == 'bio' or field.name == 'extra_info' %}full{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<small class="error">{{ field.errors|striptags }}</small>{% endif %}</div>{% endfor %}</div>
+  <h3>اطلاعات نقشه</h3><div class="form-grid">{% for field in profile_form %}<div class="field {% if field.name == 'features' %}full{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% if field.errors %}<small class="error">{{ field.errors|striptags }}</small>{% endif %}</div>{% endfor %}</div>
+  {% if gamenet_form.non_field_errors or profile_form.non_field_errors %}<div class="error">{{ gamenet_form.non_field_errors }} {{ profile_form.non_field_errors }}</div>{% endif %}
+  <div class="form-actions"><button class="button button-primary" type="submit">ذخیره اطلاعات</button><a class="button button-outline" href="{% url 'mapgame:dashboard' %}">انصراف</a></div>
+</form></div>{% endblock %}

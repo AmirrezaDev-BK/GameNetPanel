@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Net Panel | مدیریت دستگاه‌ها</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&family=Orbitron:wght@600;800&display=swap"
+          rel="stylesheet">
+    <style>
+        /* ===================== Base ===================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #070b14;
+            --panel: #0f172a;
+            --line: rgba(148, 163, 184, .14);
+            --text: #e2e8f0;
+            --muted: #8b9bb4;
+            --cyan: #22d3ee;
+            --purple: #a855f7;
+            --green: #22c55e;
+            --amber: #f59e0b;
+            --red: #ef4444;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: radial-gradient(900px 520px at 88% -12%, rgba(168, 85, 247, .16), transparent 60%),
+            radial-gradient(900px 520px at -10% 0%, rgba(34, 211, 238, .14), transparent 60%),
+            var(--bg);
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image: linear-gradient(rgba(148, 163, 184, .05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(148, 163, 184, .05) 1px, transparent 1px);
+            background-size: 44px 44px;
+            -webkit-mask-image: radial-gradient(circle at 50% 0%, #000 25%, transparent 75%);
+            mask-image: radial-gradient(circle at 50% 0%, #000 25%, transparent 75%);
+        }
+
+        body.no-scroll {
+            overflow: hidden;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        .mono {
+            font-family: 'Orbitron', monospace;
+            letter-spacing: .5px;
+        }
+
+        .container {
+            width: min(1280px, 100% - 32px);
+            margin-inline: auto;
+        }
+
+        /* ===================== Topbar ===================== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(7, 11, 20, .78);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .topbar__inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 66px;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 900;
+            font-size: 1.05rem;
+            color: #fff;
+        }
+
+        .brand span {
+            background: linear-gradient(90deg, var(--cyan), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .topbar__meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .live-clock {
+            font-family: 'Orbitron', monospace;
+            font-size: .82rem;
+            color: var(--cyan);
+            background: rgba(34, 211, 238, .08);
+            border: 1px solid rgba(34, 211, 238, .25);
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .badge-admin {
+            font-size: .72rem;
+            font-weight: 700;
+            color: #c4b5fd;
+            background: rgba(168, 85, 247, .12);
+            border: 1px solid rgba(168, 85, 247, .35);
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        /* ===================== Stats ===================== */
+        .stats {
+            display: grid;
+            grid-template-columns:repeat(6, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(160deg, rgba(17, 28, 51, .85), rgba(11, 17, 32, .9));
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 12px 14px;
+        }
+
+        .stat__dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--c, #94a3b8);
+            box-shadow: 0 0 10px var(--c, #94a3b8);
+            flex: none;
+        }
+
+        .stat__num {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.25rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .stat__label {
+            font-size: .7rem;
+            color: var(--muted);
+        }
+
+        /* ===================== Tabs / Toolbar ===================== */
+        .tabs {
+            display: inline-flex;
+            gap: 6px;
+            margin: 22px 0 16px;
+            padding: 5px;
+            background: rgba(15, 23, 42, .7);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+        }
+
+        .tab {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font-weight: 700;
+            padding: 9px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: .2s;
+            font-size: .88rem;
+        }
+
+        .tab.is-active {
+            background: linear-gradient(135deg, rgba(34, 211, 238, .18), rgba(168, 85, 247, .18));
+            color: #fff;
+            box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .35);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar__hint {
+            font-size: .75rem;
+            color: var(--muted);
+        }
+
+        .chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            border: 1px solid var(--line);
+            background: rgba(15, 23, 42, .6);
+            color: var(--muted);
+            font-size: .82rem;
+            font-weight: 600;
+            padding: 7px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .chip:hover {
+            color: #fff;
+            border-color: rgba(148, 163, 184, .35);
+        }
+
+        .chip.is-active {
+            color: #fff;
+            border-color: rgba(34, 211, 238, .5);
+            background: rgba(34, 211, 238, .12);
+            box-shadow: 0 0 16px rgba(34, 211, 238, .15);
+        }
+
+        .chips--sm .chip {
+            font-size: .75rem;
+            padding: 6px 11px;
+        }
+
+        .tabpane {
+            display: none;
+        }
+
+        .tabpane.is-active {
+            display: block;
+            animation: fadeUp .3s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+        }
+
+        /* ===================== Device grid ===================== */
+        .device-grid {
+            display: grid;
+            grid-template-columns:repeat(auto-fill, minmax(205px, 1fr));
+            gap: 14px;
+        }
+
+        .dev {
+            position: relative;
+            overflow: hidden;
+            text-align: right;
+            font: inherit;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            min-height: 172px;
+            background: linear-gradient(165deg, rgba(17, 28, 51, .92), rgba(9, 14, 26, .96));
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 14px;
+            transition: transform .18s ease, border-color .18s, box-shadow .18s;
+            --accent: #64748b;
+        }
+
+        .dev::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent);
+            box-shadow: 0 0 18px var(--accent);
+            opacity: .85;
+        }
+
+        .dev:hover {
+            transform: translateY(-3px);
+            border-color: rgba(148, 163, 184, .35);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .45), 0 0 22px rgba(34, 211, 238, .12);
+        }
+
+        .dev--free {
+            --accent: var(--green);
+        }
+
+        .dev--busy {
+            --accent: var(--cyan);
+        }
+
+        .dev--hold {
+            --accent: var(--amber);
+        }
+
+        .dev--offline {
+            --accent: #64748b;
+        }
+
+        .dev.is-expired {
+            --accent: var(--red);
+        }
+
+        .dev__top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .dev__name {
+            font-family: 'Orbitron', monospace;
+            font-weight: 800;
+            font-size: .98rem;
+            letter-spacing: .5px;
+        }
+
+        .dev__zone {
+            font-size: .64rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            color: var(--muted);
+        }
+
+        .zone--vip {
+            color: #c4b5fd;
+            border-color: rgba(168, 85, 247, .4);
+            background: rgba(168, 85, 247, .12);
+        }
+
+        .zone--standard {
+            color: #67e8f9;
+            border-color: rgba(34, 211, 238, .3);
+            background: rgba(34, 211, 238, .1);
+        }
+
+        .zone--tournament {
+            color: #fcd34d;
+            border-color: rgba(245, 158, 11, .35);
+            background: rgba(245, 158, 11, .12);
+        }
+
+        .dev__status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: .76rem;
+            color: var(--muted);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent, #64748b);
+            box-shadow: 0 0 8px var(--accent, #64748b);
+            display: inline-block;
+            flex: none;
+        }
+
+        .dev--busy .dot {
+            animation: pulse 1.6s infinite;
+        }
+
+        @keyframes pulse {
+            50% {
+                opacity: .3;
+            }
+        }
+
+        .dev__player {
+            margin-top: 8px;
+            font-size: .84rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dev__timer {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #a5f3fc;
+            margin-top: 2px;
+        }
+
+        .dev__timer.is-expired {
+            color: #f87171;
+        }
+
+        .dev__bar {
+            height: 5px;
+            border-radius: 99px;
+            background: rgba(148, 163, 184, .15);
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .dev__bar span {
+            display: block;
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--accent), var(--purple));
+            transition: width .5s linear;
+        }
+
+        .dev__foot {
+            display: flex;
+            justify-content: space-between;
+            font-size: .71rem;
+            color: var(--muted);
+            margin-top: auto;
+        }
+
+        .dev__empty {
+            font-size: .78rem;
+            color: var(--muted);
+            padding: 18px 0 10px;
+        }
+
+        /* ===================== Monitor ===================== */
+        .monitor-grid {
+            display: grid;
+            grid-template-columns:repeat(auto-fill, minmax(255px, 1fr));
+            gap: 14px;
+        }
+
+        .mon {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 14px;
+            background: linear-gradient(165deg, rgba(17, 28, 51, .9), rgba(9, 14, 26, .95));
+            border: 1px solid var(--line);
+            border-radius: 16px;
+        }
+
+        .mon__head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mon__name {
+            font-family: 'Orbitron', monospace;
+            font-weight: 800;
+        }
+
+        .mon .btn {
+            margin-top: auto;
+        }
+
+        .badge {
+            font-size: .64rem;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            color: var(--muted);
+        }
+
+        .badge--free {
+            color: #86efac;
+            border-color: rgba(34, 197, 94, .35);
+            background: rgba(34, 197, 94, .1);
+        }
+
+        .badge--busy {
+            color: #67e8f9;
+            border-color: rgba(34, 211, 238, .35);
+            background: rgba(34, 211, 238, .1);
+        }
+
+        .badge--hold {
+            color: #fcd34d;
+            border-color: rgba(245, 158, 11, .35);
+            background: rgba(245, 158, 11, .1);
+        }
+
+        .badge--offline {
+            color: #94a3b8;
+            border-color: rgba(100, 116, 139, .4);
+            background: rgba(100, 116, 139, .12);
+        }
+
+        /* ===================== Hardware bars ===================== */
+        .hw {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .hw__row {
+            display: grid;
+            grid-template-columns:56px 1fr 48px;
+            align-items: center;
+            gap: 10px;
+            font-size: .74rem;
+        }
+
+        .hw__label {
+            color: var(--muted);
+        }
+
+        .hw__track {
+            height: 7px;
+            background: rgba(148, 163, 184, .14);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .hw__track i {
+            display: block;
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #22d3ee, #3b82f6);
+            transition: width .6s ease;
+        }
+
+        .hw__track i.is-warn, .hw__track i.is-hot {
+            background: linear-gradient(90deg, #f59e0b, #ef4444);
+        }
+
+        .hw__val {
+            text-align: left;
+            color: #cbd5e1;
+            font-size: .74rem;
+        }
+
+        /* ===================== Buttons ===================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: .84rem;
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn--primary {
+            background: linear-gradient(135deg, #06b6d4, #7c3aed);
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(34, 211, 238, .25);
+        }
+
+        .btn--primary:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .btn--ghost {
+            background: rgba(148, 163, 184, .08);
+            border-color: var(--line);
+            color: #cbd5e1;
+        }
+
+        .btn--ghost:hover {
+            background: rgba(148, 163, 184, .16);
+            color: #fff;
+        }
+
+        .btn--danger {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(239, 68, 68, .25);
+        }
+
+        .btn--danger:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn--sm {
+            font-size: .76rem;
+            padding: 7px 12px;
+            border-radius: 10px;
+        }
+
+        /* ===================== Drawer ===================== */
+        .drawer-backdrop, .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 6, 12, .72);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s;
+        }
+
+        .drawer-backdrop {
+            z-index: 55;
+        }
+
+        .drawer-backdrop.is-open, .modal-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100vh;
+            height: 100dvh;
+            width: min(420px, 92vw);
+            z-index: 60;
+            background: linear-gradient(180deg, #0d1526, #070b14);
+            border-left: 1px solid var(--line);
+            transform: translateX(105%);
+            transition: transform .3s cubic-bezier(.4, 0, .2, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .drawer.is-open {
+            transform: translateX(0);
+        }
+
+        .drawer__head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .drawer__title {
+            margin: 0;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.12rem;
+        }
+
+        .drawer__body {
+            padding: 16px 18px 28px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: rgba(148, 163, 184, .08);
+            color: var(--muted);
+            cursor: pointer;
+            transition: .2s;
+            flex: none;
+        }
+
+        .icon-btn:hover {
+            color: #fff;
+            border-color: rgba(239, 68, 68, .5);
+            background: rgba(239, 68, 68, .12);
+        }
+
+        .dr-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            margin-bottom: 14px;
+            border-radius: 999px;
+            font-size: .78rem;
+            font-weight: 700;
+            border: 1px solid var(--line);
+        }
+
+        .dr-status--free {
+            --accent: var(--green);
+            color: #86efac;
+            border-color: rgba(34, 197, 94, .35);
+            background: rgba(34, 197, 94, .1);
+        }
+
+        .dr-status--busy {
+            --accent: var(--cyan);
+            color: #67e8f9;
+            border-color: rgba(34, 211, 238, .35);
+            background: rgba(34, 211, 238, .1);
+        }
+
+        .dr-status--hold {
+            --accent: var(--amber);
+            color: #fcd34d;
+            border-color: rgba(245, 158, 11, .35);
+            background: rgba(245, 158, 11, .1);
+        }
+
+        .dr-status--offline {
+            --accent: #64748b;
+            color: #94a3b8;
+            border-color: rgba(100, 116, 139, .4);
+            background: rgba(100, 116, 139, .12);
+        }
+
+        .dr-status--expired {
+            --accent: var(--red);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, .4);
+            background: rgba(239, 68, 68, .12);
+        }
+
+        .dr-hero {
+            background: rgba(15, 23, 42, .7);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .dr-hero--empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 26px 16px;
+        }
+
+        .dr-empty-icon {
+            font-size: 2rem;
+            margin-bottom: 6px;
+        }
+
+        .dr-timer {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .dr-timer__label {
+            font-size: .74rem;
+            color: var(--muted);
+        }
+
+        .dr-timer__value {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #a5f3fc;
+        }
+
+        .dr-timer__value.is-expired {
+            color: #f87171;
+        }
+
+        .dr-bar {
+            height: 6px;
+            background: rgba(148, 163, 184, .15);
+            border-radius: 99px;
+            overflow: hidden;
+            margin: 10px 0 14px;
+        }
+
+        .dr-bar span {
+            display: block;
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #22d3ee, #a855f7);
+            transition: width .5s linear;
+        }
+
+        .dr-grid {
+            display: grid;
+            grid-template-columns:1fr 1fr;
+            gap: 10px;
+        }
+
+        .dr-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 8px 10px;
+            background: rgba(2, 6, 16, .5);
+            border: 1px solid rgba(148, 163, 184, .08);
+            border-radius: 10px;
+        }
+
+        .dr-cell span {
+            font-size: .66rem;
+            color: var(--muted);
+        }
+
+        .dr-cell b {
+            font-size: .84rem;
+        }
+
+        .dr-section {
+            margin-top: 18px;
+        }
+
+        .dr-h {
+            font-size: .78rem;
+            color: var(--muted);
+            font-weight: 700;
+            margin: 0 0 10px;
+        }
+
+        .dr-actions {
+            display: grid;
+            grid-template-columns:1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .dr-actions .btn--primary, .dr-actions .btn--danger {
+            grid-column: 1 / -1;
+        }
+
+        /* ===================== Modal ===================== */
+        .modal-backdrop {
+            z-index: 70;
+        }
+
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            z-index: 75;
+            width: min(460px, calc(100vw - 32px));
+            max-height: 88vh;
+            max-height: 88dvh;
+            overflow: auto;
+            transform: translate(-50%, -50%) scale(.95);
+            opacity: 0;
+            pointer-events: none;
+            background: linear-gradient(180deg, #101a2e, #0a1020);
+            border: 1px solid rgba(148, 163, 184, .18);
+            border-radius: 20px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+            transition: opacity .22s, transform .22s;
+        }
+
+        .modal.is-open {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .modal__head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .modal__head h3 {
+            margin: 0;
+            font-size: .98rem;
+        }
+
+        .modal__body {
+            padding: 18px;
+        }
+
+        .modal__foot {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-start;
+            padding: 0 18px 18px;
+        }
+
+        .modal__foot .btn {
+            flex: 1;
+        }
+
+        /* ===================== Forms ===================== */
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            font-size: .78rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .input {
+            width: 100%;
+            font: inherit;
+            font-size: .86rem;
+            color: var(--text);
+            background: rgba(2, 6, 16, .6);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 10px 12px;
+            outline: none;
+            transition: .2s;
+        }
+
+        .input:focus {
+            border-color: rgba(34, 211, 238, .55);
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, .12);
+        }
+
+        select.input {
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .input--sm {
+            padding: 8px 12px;
+            font-size: .8rem;
+        }
+
+        /* ===================== Pick list / Summary ===================== */
+        .pick-list {
+            display: grid;
+            grid-template-columns:1fr 1fr;
+            gap: 8px;
+            max-height: 260px;
+            overflow: auto;
+            padding: 2px;
+        }
+
+        .pick {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            text-align: right;
+            cursor: pointer;
+            font: inherit;
+            color: #cbd5e1;
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: rgba(2, 6, 16, .5);
+            border: 1px solid var(--line);
+            transition: .2s;
+        }
+
+        .pick:hover {
+            border-color: rgba(34, 211, 238, .4);
+        }
+
+        .pick.is-active {
+            border-color: var(--cyan);
+            background: rgba(34, 211, 238, .12);
+            box-shadow: 0 0 16px rgba(34, 211, 238, .15);
+        }
+
+        .pick__name {
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: .84rem;
+            color: #fff;
+        }
+
+        .pick__meta {
+            font-size: .66rem;
+            color: var(--muted);
+        }
+
+        .sum {
+            background: rgba(2, 6, 16, .5);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 4px 14px;
+            margin-bottom: 16px;
+        }
+
+        .sum__row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 0;
+            font-size: .84rem;
+            border-bottom: 1px dashed rgba(148, 163, 184, .12);
+        }
+
+        .sum__row:last-child {
+            border: 0;
+        }
+
+        .sum__row span {
+            color: var(--muted);
+        }
+
+        .sum__row--total b {
+            color: var(--cyan);
+            font-size: .98rem;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: .84rem;
+        }
+
+        /* ===================== Toasts ===================== */
+        .toasts {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            pointer-events: none;
+            width: min(420px, calc(100vw - 24px));
+        }
+
+        .toast {
+            width: 100%;
+            text-align: center;
+            font-size: .82rem;
+            font-weight: 600;
+            background: rgba(15, 23, 42, .96);
+            border: 1px solid var(--line);
+            border-inline-start: 3px solid var(--cyan);
+            color: var(--text);
+            padding: 10px 16px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+            animation: toastIn .25s ease;
+        }
+
+        .toast--success {
+            border-inline-start-color: var(--green);
+        }
+
+        .toast--warn {
+            border-inline-start-color: var(--amber);
+        }
+
+        .toast--error {
+            border-inline-start-color: var(--red);
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+        }
+
+        /* ===================== Responsive ===================== */
+        @media (max-width: 1024px) {
+            .stats {
+                grid-template-columns:repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .stats {
+                grid-template-columns:repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .topbar__inner {
+                height: 58px;
+            }
+
+            .badge-admin {
+                display: none;
+            }
+
+            .toolbar__hint {
+                display: none;
+            }
+
+            .dr-grid {
+                grid-template-columns:1fr;
+            }
+
+            .pick-list {
+                grid-template-columns:1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .device-grid {
+                grid-template-columns:repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .dev {
+                padding: 11px;
+                min-height: 160px;
+                border-radius: 14px;
+            }
+
+            .dev__timer {
+                font-size: 1.12rem;
+                letter-spacing: 0;
+            }
+
+            .dev__name {
+                font-size: .86rem;
+            }
+
+            .dev__zone {
+                font-size: .58rem;
+                padding: 1px 6px;
+            }
+
+            .monitor-grid {
+                grid-template-columns:1fr;
+            }
+
+            .tab {
+                padding: 8px 12px;
+                font-size: .8rem;
+            }
+
+            .tabs {
+                width: 100%;
+            }
+
+            .tab {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===================== Header ===================== -->
+<header class="topbar">
+    <div class="container topbar__inner">
+        <div class="brand">🎮 <span>GameNet</span> Panel</div>
+        <div class="topbar__meta">
+            <span class="live-clock" id="clock">--:--:--</span>
+            <span class="badge-admin">مدیر سالن</span>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- ===================== Stats ===================== -->
+    <section class="stats">
+        <div class="stat"><span class="stat__dot" style="--c:#94a3b8"></span>
+            <div>
+                <div class="stat__num" id="statTotal">0</div>
+                <div class="stat__label">کل دستگاه‌ها</div>
+            </div>
+        </div>
+        <div class="stat"><span class="stat__dot" style="--c:var(--cyan)"></span>
+            <div>
+                <div class="stat__num" id="statBusy">0</div>
+                <div class="stat__label">در حال استفاده</div>
+            </div>
+        </div>
+        <div class="stat"><span class="stat__dot" style="--c:var(--green)"></span>
+            <div>
+                <div class="stat__num" id="statFree">0</div>
+                <div class="stat__label">آزاد</div>
+            </div>
+        </div>
+        <div class="stat"><span class="stat__dot" style="--c:var(--amber)"></span>
+            <div>
+                <div class="stat__num" id="statHold">0</div>
+                <div class="stat__label">در حالت مکث</div>
+            </div>
+        </div>
+        <div class="stat"><span class="stat__dot" style="--c:#64748b"></span>
+            <div>
+                <div class="stat__num" id="statOffline">0</div>
+                <div class="stat__label">آفلاین</div>
+            </div>
+        </div>
+        <div class="stat"><span class="stat__dot" style="--c:var(--purple)"></span>
+            <div>
+                <div class="stat__num" id="statIncome">0</div>
+                <div class="stat__label">درآمد امروز (تومان)</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== Tabs ===================== -->
+    <nav class="tabs">
+        <button type="button" class="tab is-active" data-tab="hall">🖥️ سالن</button>
+        <button type="button" class="tab" data-tab="monitor">📊 مانیتورینگ</button>
+    </nav>
+
+    <!-- ===================== Hall ===================== -->
+    <section class="tabpane is-active" id="tab-hall">
+        <div class="toolbar">
+            <div class="chips" id="zoneFilters">
+                <button type="button" class="chip is-active" data-zone="all">همه</button>
+                <button type="button" class="chip" data-zone="vip">VIP</button>
+                <button type="button" class="chip" data-zone="standard">استاندارد</button>
+                <button type="button" class="chip" data-zone="tournament">تورنمنت</button>
+            </div>
+            <div class="toolbar__hint">برای مدیریت، روی کارت دستگاه کلیک کنید</div>
+        </div>
+        <div class="device-grid" id="deviceGrid"></div>
+    </section>
+
+    <!-- ===================== Monitor ===================== -->
+    <section class="tabpane" id="tab-monitor">
+        <div class="monitor-grid" id="monitorGrid"></div>
+    </section>
+
+</main>
+
+<!-- ===================== Drawer ===================== -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer__head">
+        <div>
+            <h2 class="drawer__title" id="drawerTitle">—</h2>
+            <span class="badge" id="drawerZone">—</span>
+        </div>
+        <button type="button" class="icon-btn" id="drawerClose" aria-label="بستن">✕</button>
+    </div>
+    <div class="drawer__body" id="drawerBody"></div>
+</aside>
+
+<!-- ===================== Modal ===================== -->
+<div class="modal-backdrop" id="modalBackdrop"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="modal__head">
+        <h3 id="modalTitle"></h3>
+        <button type="button" class="icon-btn" id="modalClose" aria-label="بستن">✕</button>
+    </div>
+    <div class="modal__body" id="modalBody"></div>
+    <div class="modal__foot" id="modalFoot"></div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+    /* =========================================================
+       Helpers
+       ========================================================= */
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const now = () => Date.now();
+    const money = n => Math.round(n).toLocaleString('en-US');
+    const escapeHTML = s => String(s ?? '').replace(/[&<>"']/g, m => (
+        {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m]
+    ));
+
+    function fmtTime(ms) {
+        const neg = ms < 0;
+        const total = Math.floor(Math.abs(ms) / 1000);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        const p = v => String(v).padStart(2, '0');
+        return (neg ? '+' : '') + `${p(h)}:${p(m)}:${p(s)}`;
+    }
+
+    const timeOf = ts => new Date(ts).toLocaleTimeString('fa-IR', {hour: '2-digit', minute: '2-digit'});
+
+    /* =========================================================
+       Data model
+       ========================================================= */
+    const ZONES = {
+        vip: {label: 'VIP', tariff: 'vip'},
+        standard: {label: 'استاندارد', tariff: 'std'},
+        tournament: {label: 'تورنمنت', tariff: 'tour'}
+    };
+    const TARIFFS = {
+        std: {label: 'استاندارد', pricePerHour: 50000},
+        vip: {label: 'VIP', pricePerHour: 90000},
+        tour: {label: 'تورنمنت', pricePerHour: 70000}
+    };
+    const STATUS = {
+        free: {label: 'آزاد', cls: 'free'},
+        busy: {label: 'در حال استفاده', cls: 'busy'},
+        hold: {label: 'مکث', cls: 'hold'},
+        offline: {label: 'آفلاین', cls: 'offline'}
+    };
+
+    const state = {income: 1850000};
+    const devices = [];
+    let activeZone = 'all';
+    let currentId = null;
+
+    function getDevice(id) {
+        return devices.find(d => d.id === id);
+    }
+
+    /* ---------- device factory ---------- */
+    (function seedDevices() {
+        const defs = [];
+        for (let i = 1; i <= 10; i++) defs.push([`PC-${String(i).padStart(2, '0')}`, 'standard']);
+        for (let i = 1; i <= 4; i++) defs.push([`VIP-${String(i).padStart(2, '0')}`, 'vip']);
+        for (let i = 1; i <= 2; i++) defs.push([`TRN-${String(i).padStart(2, '0')}`, 'tournament']);
+        for (let i = 1; i <= 2; i++) defs.push([`PS-${String(i).padStart(2, '0')}`, 'standard']);
+
+        defs.forEach(([id, zone]) => devices.push({
+            id, zone,
+            status: 'free',
+            player: null,
+            session: null,
+            expiredNotified: false,
+            hw: {
+                cpu: Math.round(10 + Math.random() * 55),
+                ram: Math.round(30 + Math.random() * 50),
+                net: Math.round(5 + Math.random() * 40),
+                temp: Math.round(40 + Math.random() * 18)
+            }
+        }));
+    })();
+
+    /* ---------- session helpers ---------- */
+    function usedMs(d) {
+        const s = d.session;
+        if (!s) return 0;
+        const ref = s.pausedAt ?? now();
+        return Math.max(0, ref - s.startAt - s.pausedTotal);
+    }
+
+    function remainingMs(d) {
+        return d.session ? d.session.plannedMs - usedMs(d) : 0;
+    }
+
+    function progressPct(d) {
+        if (!d.session || d.session.plannedMs <= 0) return 0;
+        return Math.max(0, Math.min(100, (usedMs(d) / d.session.plannedMs) * 100));
+    }
+
+    function costOf(d) {
+        if (!d.session) return 0;
+        const t = TARIFFS[d.session.tariffId];
+        return Math.round((usedMs(d) / 3600000) * t.pricePerHour / 1000) * 1000;
+    }
+
+    function startSession(d, {player, mins, tariffId, startedAgo = 0}) {
+        d.player = player;
+        d.status = 'busy';
+        d.expiredNotified = false;
+        d.session = {
+            tariffId,
+            plannedMs: mins * 60000,
+            startAt: now() - startedAgo,
+            pausedTotal: 0,
+            pausedAt: null
+        };
+    }
+
+    /* ---------- seed some live sessions ---------- */
+    (function seedSessions() {
+        const seeds = [
+            ['PC-01', 'آرش', 120, 47],
+            ['PC-02', 'سارا', 60, 61],   // overtime
+            ['PC-04', 'مهیار', 180, 90],
+            ['PC-06', 'پویا', 90, 12],
+            ['VIP-01', 'کیان', 120, 35],
+            ['VIP-03', 'نیما', 240, 155],
+            ['TRN-01', 'تیم آلفا', 180, 70],
+            ['PS-01', 'رضا', 90, 20]
+        ];
+        seeds.forEach(([id, player, mins, ago]) => {
+            const d = getDevice(id);
+            startSession(d, {player, mins, tariffId: ZONES[d.zone].tariff, startedAgo: ago * 60000});
+        });
+
+        const holdDev = getDevice('VIP-02');
+        startSession(holdDev, {player: 'امیر', mins: 120, tariffId: 'vip', startedAgo: 40 * 60000});
+        holdDev.status = 'hold';
+        holdDev.session.pausedAt = now() - 5 * 60000;
+
+        getDevice('PC-10').status = 'offline';
+    })();
+
+    /* =========================================================
+       Rendering
+       ========================================================= */
+    function renderStats() {
+        const c = {free: 0, busy: 0, hold: 0, offline: 0};
+        devices.forEach(d => c[d.status]++);
+        $('#statTotal').textContent = devices.length;
+        $('#statBusy').textContent = c.busy;
+        $('#statFree').textContent = c.free;
+        $('#statHold').textContent = c.hold;
+        $('#statOffline').textContent = c.offline;
+        $('#statIncome').textContent = money(state.income);
+    }
+
+    function devCardHTML(d) {
+        const z = ZONES[d.zone];
+        const s = d.session;
+        const expired = !!s && remainingMs(d) <= 0;
+        const statusLabel = expired ? 'اتمام زمان' : STATUS[d.status].label;
+        const tariff = s ? TARIFFS[s.tariffId] : TARIFFS[z.tariff];
+
+        return `
+  <button type="button" class="dev dev--${d.status} ${expired ? 'is-expired' : ''}" data-device="${d.id}">
+    <div class="dev__top">
+      <span class="dev__name">${d.id}</span>
+      <span class="dev__zone zone--${d.zone}">${z.label}</span>
+    </div>
+    <div class="dev__status"><i class="dot"></i>${statusLabel}</div>
+    ${s ? `
+      <div class="dev__player">🎮 ${escapeHTML(d.player)}</div>
+      <div class="dev__timer mono ${expired ? 'is-expired' : ''}" data-timer="${d.id}">${fmtTime(remainingMs(d))}</div>
+      <div class="dev__bar"><span data-progress="${d.id}" style="width:${progressPct(d)}%"></span></div>
+      <div class="dev__foot">
+        <span>${tariff.label}</span>
+        <span class="mono"><span data-cost="${d.id}">${money(costOf(d))}</span> ت</span>
+      </div>
+    ` : `
+      <div class="dev__empty">${d.status === 'offline' ? 'دستگاه خاموش است' : 'دستگاه آماده استفاده است'}</div>
+      <div class="dev__foot">
+        <span>${tariff.label}</span>
+        <span class="mono">${money(tariff.pricePerHour)}/ساعت</span>
+      </div>
+    `}
+  </button>`;
+    }
+
+    function renderCards() {
+        const list = devices.filter(d => activeZone === 'all' || d.zone === activeZone);
+        $('#deviceGrid').innerHTML = list.map(devCardHTML).join('');
+    }
+
+    function hwRow(label, val, key, id, unit = '%') {
+        return `
+  <div class="hw__row">
+    <span class="hw__label">${label}</span>
+    <div class="hw__track"><i data-hw="${id}-${key}" style="width:${val}%"></i></div>
+    <b class="hw__val mono"><span data-hwv="${id}-${key}">${Math.round(val)}</span>${unit}</b>
+  </div>`;
+    }
+
+    function monitorCardHTML(d) {
+        return `
+  <div class="mon" data-mon="${d.id}">
+    <div class="mon__head">
+      <span class="mon__name">${d.id}</span>
+      <span class="badge badge--${d.status}">${STATUS[d.status].label}</span>
+    </div>
+    <div class="hw">
+      ${hwRow('CPU', d.hw.cpu, 'cpu', d.id)}
+      ${hwRow('RAM', d.hw.ram, 'ram', d.id)}
+      ${hwRow('شبکه', d.hw.net, 'net', d.id)}
+      ${hwRow('دما', d.hw.temp, 'temp', d.id, '°')}
+    </div>
+    <button type="button" class="btn btn--ghost btn--sm" data-open="${d.id}">مدیریت دستگاه</button>
+  </div>`;
+    }
+
+    function renderMonitor() {
+        $('#monitorGrid').innerHTML = devices.map(monitorCardHTML).join('');
+    }
+
+    /* ---------- drawer ---------- */
+    function renderDrawer(d) {
+        const z = ZONES[d.zone];
+        const s = d.session;
+        const expired = !!s && remainingMs(d) <= 0;
+
+        $('#drawerTitle').textContent = d.id;
+        const zb = $('#drawerZone');
+        zb.textContent = z.label;
+        zb.className = 'badge zone--' + d.zone;
+
+        let html = `
+    <div class="dr-status dr-status--${expired ? 'expired' : d.status}">
+      <i class="dot"></i>${expired ? 'اتمام زمان جلسه' : STATUS[d.status].label}
+    </div>`;
+
+        if (s) {
+            const t = TARIFFS[s.tariffId];
+            html += `
+    <div class="dr-hero">
+      <div class="dr-timer">
+        <span class="dr-timer__label">زمان باقی‌مانده${s.pausedAt ? ' (متوقف)' : ''}</span>
+        <span class="dr-timer__value mono ${expired ? 'is-expired' : ''}" data-timer="${d.id}">${fmtTime(remainingMs(d))}</span>
+      </div>
+      <div class="dr-bar"><span data-progress="${d.id}" style="width:${progressPct(d)}%"></span></div>
+      <div class="dr-grid">
+        <div class="dr-cell"><span>بازیکن</span><b>${escapeHTML(d.player)}</b></div>
+        <div class="dr-cell"><span>تعرفه</span><b>${t.label}</b></div>
+        <div class="dr-cell"><span>زمان شروع</span><b class="mono">${timeOf(s.startAt)}</b></div>
+        <div class="dr-cell"><span>مدت جلسه</span><b class="mono">${Math.round(s.plannedMs / 60000)} دقیقه</b></div>
+        <div class="dr-cell"><span>هزینه تاکنون</span><b class="mono"><span data-cost="${d.id}">${money(costOf(d))}</span> ت</b></div>
+        <div class="dr-cell"><span>وضعیت زمان</span><b>${s.pausedAt ? 'متوقف شده' : (expired ? 'منقضی' : 'در حال محاسبه')}</b></div>
+      </div>
+    </div>`;
+        } else {
+            html += `
+    <div class="dr-hero dr-hero--empty">
+      <div class="dr-empty-icon">${d.status === 'offline' ? '🔌' : '🖥️'}</div>
+      <p>${d.status === 'offline'
+                ? 'این دستگاه خاموش است. برای استفاده، آن را روشن کنید.'
+                : 'این دستگاه آزاد است و آماده شروع جلسه است.'}</p>
+    </div>`;
+        }
+
+        html += `
+    <div class="dr-section">
+      <h4 class="dr-h">سلامت سخت‌افزار</h4>
+      <div class="hw">
+        ${hwRow('CPU', d.hw.cpu, 'cpu', d.id)}
+        ${hwRow('RAM', d.hw.ram, 'ram', d.id)}
+        ${hwRow('شبکه', d.hw.net, 'net', d.id)}
+        ${hwRow('دما', d.hw.temp, 'temp', d.id, '°')}
+      </div>
+    </div>`;
+
+        const actions = [];
+        if (d.status === 'free') actions.push(['start', '▶ شروع جلسه', 'primary']);
+        if (d.status === 'busy' || d.status === 'hold') {
+            actions.push(['extend', '⏱ تمدید جلسه', 'ghost']);
+            if (d.status === 'busy') actions.push(['hold', '⏸ مکث', 'ghost']);
+            if (d.status === 'hold') actions.push(['resume', '▶ ادامه', 'ghost']);
+            actions.push(['transfer', '🔀 انتقال بازیکن', 'ghost']);
+            actions.push(['end', '⏹ پایان جلسه و تسویه', 'danger']);
+        }
+        if (d.status === 'offline') actions.push(['poweron', '🔌 روشن کردن', 'primary']);
+        if (d.status !== 'offline') actions.push(['restart', '🔄 ری‌استارت', 'ghost']);
+        if (d.status === 'free') actions.push(['shutdown', '⏻ خاموش کردن', 'ghost']);
+
+        html += `<div class="dr-actions">
+    ${actions.map(([a, t, c]) => `<button type="button" class="btn btn--${c}" data-action="${a}">${t}</button>`).join('')}
+  </div>`;
+
+        $('#drawerBody').innerHTML = html;
+    }
+
+    /* ---------- full refresh ---------- */
+    function refreshUI() {
+        renderStats();
+        renderCards();
+        renderMonitor();
+        if (currentId) renderDrawer(getDevice(currentId));
+    }
+
+    /* =========================================================
+       Drawer open / close
+       ========================================================= */
+    function openDrawer(id) {
+        currentId = id;
+        renderDrawer(getDevice(id));
+        $('#drawer').classList.add('is-open');
+        $('#drawer').setAttribute('aria-hidden', 'false');
+        $('#drawerBackdrop').classList.add('is-open');
+        document.body.classList.add('no-scroll');
+    }
+
+    function closeDrawer() {
+        currentId = null;
+        $('#drawer').classList.remove('is-open');
+        $('#drawer').setAttribute('aria-hidden', 'true');
+        $('#drawerBackdrop').classList.remove('is-open');
+        if (!$('#modal').classList.contains('is-open')) document.body.classList.remove('no-scroll');
+    }
+
+    /* =========================================================
+       Modal system
+       ========================================================= */
+    let modalOnConfirm = null;
+
+    function openModal({
+                           title,
+                           body,
+                           confirmText = 'تایید',
+                           cancelText = 'انصراف',
+                           danger = false,
+                           onMount,
+                           onConfirm
+                       }) {
+        modalOnConfirm = onConfirm || null;
+        $('#modalTitle').textContent = title || '';
+        $('#modalBody').innerHTML = body || '';
+        $('#modalFoot').innerHTML = `
+    <button type="button" class="btn btn--ghost" data-modal="cancel">${cancelText}</button>
+    <button type="button" class="btn ${danger ? 'btn--danger' : 'btn--primary'}" data-modal="confirm">${confirmText}</button>
+  `;
+        $('#modal').classList.add('is-open');
+        $('#modalBackdrop').classList.add('is-open');
+        document.body.classList.add('no-scroll');
+        if (onMount) onMount();
+    }
+
+    function closeModal() {
+        $('#modal').classList.remove('is-open');
+        $('#modalBackdrop').classList.remove('is-open');
+        if (!$('#drawer').classList.contains('is-open')) document.body.classList.remove('no-scroll');
+        modalOnConfirm = null;
+    }
+
+    $('#modalFoot').addEventListener('click', e => {
+        const b = e.target.closest('[data-modal]');
+        if (!b) return;
+        if (b.dataset.modal === 'cancel') return closeModal();
+        const fn = modalOnConfirm;
+        if (!fn || fn() !== false) closeModal();
+    });
+
+    /* =========================================================
+       Toasts
+       ========================================================= */
+    function toast(msg, type = 'info') {
+        const el = document.createElement('div');
+        el.className = 'toast toast--' + type;
+        el.textContent = msg;
+        $('#toasts').appendChild(el);
+        setTimeout(() => {
+            el.style.transition = 'opacity .3s, transform .3s';
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(8px)';
+            setTimeout(() => el.remove(), 320);
+        }, 3200);
+    }
+
+    /* =========================================================
+       Actions
+       ========================================================= */
+    $('#drawerBody').addEventListener('click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn || !currentId) return;
+        handleAction(btn.dataset.action, currentId);
+    });
+
+    function handleAction(action, id) {
+        const d = getDevice(id);
+        if (!d) return;
+        switch (action) {
+            case 'start':
+                openStartModal(d);
+                break;
+            case 'extend':
+                openExtendModal(d);
+                break;
+            case 'hold':
+                setHold(d, true);
+                break;
+            case 'resume':
+                setHold(d, false);
+                break;
+            case 'transfer':
+                openTransferModal(d);
+                break;
+            case 'end':
+                openEndModal(d);
+                break;
+            case 'restart':
+                confirmRestart(d);
+                break;
+            case 'shutdown':
+                confirmShutdown(d);
+                break;
+            case 'poweron':
+                powerOn(d);
+                break;
+        }
+    }
+
+    /* ---------- start ---------- */
+    function openStartModal(d) {
+        const z = ZONES[d.zone];
+        const defaultTariff = z.tariff;
+        let selectedMin = 60;
+
+        const body = `
+    <div class="field">
+      <label for="mPlayer">نام بازیکن</label>
+      <input id="mPlayer" class="input" placeholder="نام بازیکن را وارد کنید" maxlength="24" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="mTariff">تعرفه</label>
+      <select id="mTariff" class="input">
+        ${Object.entries(TARIFFS).map(([k, t]) =>
+            `<option value="${k}" ${k === defaultTariff ? 'selected' : ''}>${t.label} — ${money(t.pricePerHour)} تومان/ساعت</option>`
+        ).join('')}
+      </select>
+    </div>
+    <div class="field">
+      <label>مدت جلسه</label>
+      <div class="chips chips--sm" id="mDurations">
+        ${[30, 60, 90, 120, 180].map(m =>
+            `<button type="button" class="chip ${m === 60 ? 'is-active' : ''}" data-min="${m}">${m} دقیقه</button>`
+        ).join('')}
+      </div>
+      <input id="mCustomMin" class="input input--sm" type="number" min="5" step="5" placeholder="یا مدت دلخواه (دقیقه)">
+    </div>`;
+
+        openModal({
+            title: `شروع جلسه — ${d.id}`,
+            body,
+            confirmText: 'شروع جلسه',
+            onMount() {
+                const chips = $('#mDurations');
+                chips.addEventListener('click', e => {
+                    const b = e.target.closest('[data-min]');
+                    if (!b) return;
+                    selectedMin = +b.dataset.min;
+                    chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('is-active', c === b));
+                    $('#mCustomMin').value = '';
+                });
+                setTimeout(() => $('#mPlayer').focus(), 60);
+            },
+            onConfirm() {
+                const player = $('#mPlayer').value.trim();
+                const custom = parseInt($('#mCustomMin').value, 10);
+                const mins = custom > 0 ? custom : selectedMin;
+                if (!player) {
+                    toast('نام بازیکن را وارد کنید', 'error');
+                    return false;
+                }
+                if (!mins || mins < 5) {
+                    toast('مدت جلسه باید حداقل ۵ دقیقه باشد', 'error');
+                    return false;
+                }
+                startSession(d, {player, mins, tariffId: $('#mTariff').value});
+                toast(`جلسه ${d.id} برای «${player}» شروع شد`, 'success');
+                refreshUI();
+                return true;
+            }
+        });
+    }
+
+    /* ---------- extend ---------- */
+    function openExtendModal(d) {
+        let selected = 30;
+        const body = `
+    <div class="field">
+      <label>مدت افزودنی</label>
+      <div class="chips chips--sm" id="mExtend">
+        ${[15, 30, 60, 120].map(m =>
+            `<button type="button" class="chip ${m === 30 ? 'is-active' : ''}" data-min="${m}">+${m} دقیقه</button>`
+        ).join('')}
+      </div>
+      <input id="mExtendCustom" class="input input--sm" type="number" min="5" step="5" placeholder="یا مقدار دلخواه (دقیقه)">
+    </div>`;
+
+        openModal({
+            title: `تمدید جلسه — ${d.id}`,
+            body,
+            confirmText: 'افزودن زمان',
+            onMount() {
+                const chips = $('#mExtend');
+                chips.addEventListener('click', e => {
+                    const b = e.target.closest('[data-min]');
+                    if (!b) return;
+                    selected = +b.dataset.min;
+                    chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('is-active', c === b));
+                    $('#mExtendCustom').value = '';
+                });
+            },
+            onConfirm() {
+                const custom = parseInt($('#mExtendCustom').value, 10);
+                const mins = custom > 0 ? custom : selected;
+                if (!mins || mins < 5) {
+                    toast('مقدار معتبر وارد کنید', 'error');
+                    return false;
+                }
+                d.session.plannedMs += mins * 60000;
+                d.expiredNotified = false;
+                toast(`${mins} دقیقه به ${d.id} اضافه شد`, 'success');
+                refreshUI();
+                return true;
+            }
+        });
+    }
+
+    /* ---------- hold / resume ---------- */
+    function setHold(d, hold) {
+        const s = d.session;
+        if (!s) return;
+        if (hold) {
+            if (s.pausedAt) return;
+            s.pausedAt = now();
+            d.status = 'hold';
+            toast(`${d.id} در حالت مکث قرار گرفت`, 'warn');
+        } else {
+            if (s.pausedAt) {
+                s.pausedTotal += now() - s.pausedAt;
+                s.pausedAt = null;
+            }
+            d.status = 'busy';
+            toast(`${d.id} از حالت مکث خارج شد`, 'success');
+        }
+        refreshUI();
+    }
+
+    /* ---------- transfer ---------- */
+    function openTransferModal(d) {
+        const targets = devices
+            .filter(x => x.id !== d.id && x.status === 'free')
+            .sort((a, b) => (a.zone === d.zone ? 0 : 1) - (b.zone === d.zone ? 0 : 1));
+
+        if (!targets.length) {
+            openModal({
+                title: `انتقال بازیکن — ${d.id}`,
+                body: `<p class="muted">در حال حاضر هیچ دستگاه آزادی برای انتقال وجود ندارد.</p>`,
+                confirmText: 'متوجه شدم'
+            });
+            return;
+        }
+
+        const body = `
+    <p class="muted" style="margin-top:0">دستگاه مقصد را انتخاب کنید؛ جلسه بدون از دست رفتن زمان منتقل می‌شود.</p>
+    <div class="pick-list" id="mTargets">
+      ${targets.map(t => `
+        <button type="button" class="pick" data-target="${t.id}">
+          <span class="pick__name">${t.id}</span>
+          <span class="pick__meta">${ZONES[t.zone].label} • ${TARIFFS[ZONES[t.zone].tariff].label}</span>
+        </button>`).join('')}
+    </div>`;
+
+        openModal({
+            title: `انتقال بازیکن — ${d.id}`,
+            body,
+            confirmText: 'انتقال',
+            onMount() {
+                $('#mTargets').addEventListener('click', e => {
+                    const b = e.target.closest('[data-target]');
+                    if (!b) return;
+                    $$('#mTargets .pick').forEach(p => p.classList.toggle('is-active', p === b));
+                });
+            },
+            onConfirm() {
+                const sel = $('#mTargets .pick.is-active');
+                if (!sel) {
+                    toast('یک دستگاه مقصد انتخاب کنید', 'error');
+                    return false;
+                }
+                const target = getDevice(sel.dataset.target);
+
+                target.session = d.session;
+                target.player = d.player;
+                target.status = 'busy';
+                target.expiredNotified = false;
+                if (target.session.pausedAt) {
+                    target.session.pausedTotal += now() - target.session.pausedAt;
+                    target.session.pausedAt = null;
+                }
+
+                d.session = null;
+                d.player = null;
+                d.status = 'free';
+                d.expiredNotified = false;
+
+                toast(`بازیکن با موفقیت به ${target.id} منتقل شد`, 'success');
+                refreshUI();
+                return true;
+            }
+        });
+    }
+
+    /* ---------- end ---------- */
+    function openEndModal(d) {
+        const s = d.session;
+        if (!s) return;
+        const body = `
+    <div class="sum">
+      <div class="sum__row"><span>بازیکن</span><b>${escapeHTML(d.player)}</b></div>
+      <div class="sum__row"><span>مدت مصرف‌شده</span><b class="mono">${fmtTime(usedMs(d))}</b></div>
+      <div class="sum__row"><span>تعرفه</span><b>${TARIFFS[s.tariffId].label}</b></div>
+      <div class="sum__row sum__row--total"><span>مبلغ قابل پرداخت</span><b class="mono">${money(costOf(d))} تومان</b></div>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label for="mPay">روش پرداخت</label>
+      <select id="mPay" class="input">
+        <option value="cash">نقدی</option>
+        <option value="card">کارت به کارت</option>
+        <option value="wallet">از موجودی حساب</option>
+      </select>
+    </div>`;
+
+        openModal({
+            title: `پایان جلسه — ${d.id}`,
+            body,
+            confirmText: 'تایید و تسویه',
+            danger: true,
+            onConfirm() {
+                const cost = costOf(d);
+                state.income += cost;
+                d.session = null;
+                d.player = null;
+                d.status = 'free';
+                d.expiredNotified = false;
+                toast(`جلسه ${d.id} تسویه شد — ${money(cost)} تومان`, 'success');
+                refreshUI();
+                return true;
+            }
+        });
+    }
+
+    /* ---------- remote control ---------- */
+    function confirmRestart(d) {
+        openModal({
+            title: 'ری‌استارت دستگاه',
+            body: `<p>دستگاه <b>${d.id}</b> ری‌استارت شود؟ اتصال دستگاه حدود ۴ ثانیه قطع می‌شود.</p>`,
+            confirmText: 'ری‌استارت',
+            onConfirm() {
+                simulateOffline(d, 4000, 'دستور ری‌استارت');
+                return true;
+            }
+        });
+    }
+
+    function simulateOffline(d, ms, label) {
+        const prevStatus = d.status;
+        d.status = 'offline';
+        toast(`${label} برای ${d.id} ارسال شد...`, 'info');
+        refreshUI();
+        setTimeout(() => {
+            d.status = prevStatus;
+            toast(`${d.id} دوباره آنلاین شد`, 'success');
+            refreshUI();
+        }, ms);
+    }
+
+    function confirmShutdown(d) {
+        openModal({
+            title: 'خاموش کردن دستگاه',
+            body: `<p>دستگاه <b>${d.id}</b> خاموش شود؟ تا روشن‌کردن مجدد از پنل، آفلاین می‌ماند.</p>`,
+            confirmText: 'خاموش کن',
+            danger: true,
+            onConfirm() {
+                d.status = 'offline';
+                toast(`${d.id} خاموش شد`, 'warn');
+                refreshUI();
+                return true;
+            }
+        });
+    }
+
+    function powerOn(d) {
+        d.status = 'free';
+        toast(`${d.id} روشن شد و آماده استفاده است`, 'success');
+        refreshUI();
+    }
+
+    /* =========================================================
+       Live tick (timers, costs, progress, clock)
+       ========================================================= */
+    function tick() {
+        $('#clock').textContent = new Date().toLocaleTimeString('fa-IR');
+
+        devices.forEach(d => {
+            if (!d.session) return;
+            const rem = remainingMs(d);
+            const expired = rem <= 0;
+
+            document.querySelectorAll(`[data-timer="${d.id}"]`).forEach(el => {
+                el.textContent = fmtTime(rem);
+                el.classList.toggle('is-expired', expired);
+            });
+            document.querySelectorAll(`[data-cost="${d.id}"]`).forEach(el => {
+                el.textContent = money(costOf(d));
+            });
+            document.querySelectorAll(`[data-progress="${d.id}"]`).forEach(el => {
+                el.style.width = progressPct(d) + '%';
+            });
+            document.querySelectorAll(`.dev[data-device="${d.id}"]`).forEach(card => {
+                card.classList.toggle('is-expired', expired);
+            });
+
+            if (expired && !d.expiredNotified) {
+                d.expiredNotified = true;
+                toast(`زمان ${d.id} به پایان رسید`, 'warn');
+            } else if (!expired && d.expiredNotified) {
+                d.expiredNotified = false;
+            }
+        });
+    }
+
+    /* =========================================================
+       Hardware simulation
+       ========================================================= */
+    function walk(v, min, max, step) {
+        return Math.max(min, Math.min(max, v + (Math.random() * 2 - 1) * step));
+    }
+
+    function hwTick() {
+        devices.forEach(d => {
+            if (d.status === 'offline') {
+                d.hw = {cpu: 0, ram: 0, net: 0, temp: 33};
+            } else {
+                const free = d.status === 'free';
+                d.hw.cpu = walk(d.hw.cpu, 3, free ? 35 : 96, 7);
+                d.hw.ram = walk(d.hw.ram, 18, 92, 3);
+                d.hw.net = walk(d.hw.net, 2, free ? 30 : 95, 8);
+                d.hw.temp = walk(d.hw.temp, 34, free ? 56 : 84, 2);
+            }
+
+            ['cpu', 'ram', 'net', 'temp'].forEach(k => {
+                document.querySelectorAll(`[data-hw="${d.id}-${k}"]`).forEach(el => {
+                    el.style.width = Math.round(d.hw[k]) + '%';
+                    el.classList.toggle('is-hot', k === 'temp' && d.hw[k] > 78);
+                    el.classList.toggle('is-warn', k !== 'temp' && d.hw[k] > 85);
+                });
+                document.querySelectorAll(`[data-hwv="${d.id}-${k}"]`).forEach(el => {
+                    el.textContent = Math.round(d.hw[k]);
+                });
+            });
+        });
+    }
+
+    /* =========================================================
+       Wiring
+       ========================================================= */
+    // device cards
+    $('#deviceGrid').addEventListener('click', e => {
+        const card = e.target.closest('[data-device]');
+        if (card) openDrawer(card.dataset.device);
+    });
+
+    // monitor manage buttons
+    $('#monitorGrid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-open]');
+        if (btn) openDrawer(btn.dataset.open);
+    });
+
+    // tabs
+    $$('.tab').forEach(tab => tab.addEventListener('click', () => {
+        $$('.tab').forEach(t => t.classList.toggle('is-active', t === tab));
+        $$('.tabpane').forEach(p => p.classList.toggle('is-active', p.id === 'tab-' + tab.dataset.tab));
+    }));
+
+    // zone filter
+    $('#zoneFilters').addEventListener('click', e => {
+        const chip = e.target.closest('[data-zone]');
+        if (!chip) return;
+        activeZone = chip.dataset.zone;
+        $$('#zoneFilters .chip').forEach(c => c.classList.toggle('is-active', c === chip));
+        renderCards();
+    });
+
+    // drawer close
+    $('#drawerClose').addEventListener('click', closeDrawer);
+    $('#drawerBackdrop').addEventListener('click', closeDrawer);
+
+    // modal close
+    $('#modalClose').addEventListener('click', closeModal);
+    $('#modalBackdrop').addEventListener('click', closeModal);
+
+    // escape
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if ($('#modal').classList.contains('is-open')) closeModal();
+        else if ($('#drawer').classList.contains('is-open')) closeDrawer();
+    });
+
+    /* =========================================================
+       Init
+       ========================================================= */
+    renderStats();
+    renderCards();
+    renderMonitor();
+    tick();
+    setInterval(tick, 1000);
+    setInterval(hwTick, 3000);
+</script>
+</body>
+</html>

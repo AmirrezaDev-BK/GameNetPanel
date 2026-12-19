@@ -24,7 +24,11 @@ SECRET_KEY = 'django-insecure-g@z&ezj5u5f$e)*kkifzisppobok1*4g(s#n-u*y&dxgjmibeo
 DEBUG = True
 
 ALLOWED_HOSTS = ['192.168.93.118', '127.0.0.1', 'localhost']
-
+CSRF_TRUSTED_ORIGINS = [
+    'http://127.0.0.1:8000',
+    'http://localhost:8000',
+    'http://192.168.93.118:8000',
+]
 # ============================================================
 # Application definition
 # ============================================================
@@ -42,6 +46,7 @@ INSTALLED_APPS = [
     'gamenetpanel_blog',
     'accounts',
     'mapgame',
+    'page',
 ]
 
 MIDDLEWARE = [

@@ -11,7 +11,6 @@ from django.shortcuts import render, redirect
 from .forms import GamenetRegisterForm
 from .models import Gamenet
 
-
 # ============================================================
 # صفحه اصلی سایت (Home)
 # ============================================================
@@ -41,7 +40,7 @@ def register_gamenet(request):
     # --------------------------------------------------------
     # چک: اگه کاربر لاگینه و گیم‌نت داره، مستقیم بره پنل
     # --------------------------------------------------------
-    if request.user.is_authenticated and hasattr(request.user, 'gamenet'):
+    if request.user.is_authenticated and request.user.gamenet.exists():
         return redirect('panel_dashboard')
 
     # --------------------------------------------------------
@@ -117,7 +116,7 @@ def login_view(request):
 
     # فقط اگر کاربر لاگین است AND گیم‌نت دارد → پنل
     # (کاربر ادمین که گیم‌نت ندارد، باید بتواند با اکانت دیگری لاگین کند)
-    if request.user.is_authenticated and hasattr(request.user, 'gamenet'):
+    if request.user.is_authenticated and request.user.gamenet.exists():
         return redirect('panel_dashboard')
 
     error = None
@@ -134,7 +133,11 @@ def login_view(request):
             # (login خودش session قبلی را جایگزین می‌کند؛
             #  پس اگر قبلاً ادمین لاگین بود، الان با کاربر جدید جایگزین می‌شود)
             login(request, user)
-            return redirect('panel_dashboard')
+
+            # کاربر دارای گیم‌نت وارد پنل شود؛ در غیر این صورت ثبت‌نام گیم‌نت را انجام دهد.
+            if user.gamenet.exists():
+                return redirect('panel_dashboard')
+            return redirect('register_gamenet')
         else:
             # لاگین ناموفق
             error = 'نام کاربری یا رمز عبور اشتباه است.'
